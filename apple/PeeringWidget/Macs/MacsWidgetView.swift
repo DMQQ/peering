@@ -75,7 +75,7 @@ struct MacsWidgetView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            MacFigure(wallpaper: row.wallpaper, width: 150, isAsleep: row.status.isAsleep)
+            MacFigure(frame: row.mac.frame, wallpaper: row.wallpaper, width: 150, isAsleep: row.status.isAsleep)
                 .frame(maxHeight: .infinity, alignment: .bottomTrailing)
         }
         .widgetURL(open.url)
@@ -94,14 +94,14 @@ struct MacsWidgetView: View {
         return VStack(alignment: .leading, spacing: 0) {
             if others.isEmpty {
                 Spacer(minLength: 0)
-                MacFigure(wallpaper: row.wallpaper, width: 250, isAsleep: row.status.isAsleep)
+                MacFigure(frame: row.mac.frame, wallpaper: row.wallpaper, width: 250, isAsleep: row.status.isAsleep)
                     .frame(maxWidth: .infinity)
                 Spacer(minLength: 20)
                 hero(row, nameSize: 26)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(spacing: 20) {
-                    MacFigure(wallpaper: row.wallpaper, width: 158, isAsleep: row.status.isAsleep)
+                    MacFigure(frame: row.mac.frame, wallpaper: row.wallpaper, width: 158, isAsleep: row.status.isAsleep)
                     hero(row, nameSize: 24)
                 }
                 .frame(height: 158)
@@ -165,7 +165,7 @@ private struct MacListRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            MacFigure(wallpaper: row.wallpaper, width: 56, isAsleep: row.status.isAsleep)
+            MacFigure(frame: row.mac.frame, wallpaper: row.wallpaper, width: 56, isAsleep: row.status.isAsleep)
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.mac.name)
                     .font(WidgetStyle.rowTitle)

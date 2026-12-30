@@ -12,6 +12,7 @@ struct SessionActivityCard: View {
     var work: [SessionActivityAttributes.ContentState.Work] = []
     /// In colour in every state: a card offering Restore is about a Mac that is still there.
     var wallpaper: CGImage?
+    var frame: ComputerFrame?
 
     struct Background: View {
         let wallpaper: CGImage?
@@ -37,7 +38,7 @@ struct SessionActivityCard: View {
                     .padding(.top, 6)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            MacFigure(wallpaper: wallpaper, width: 132)
+            MacFigure(frame: frame, wallpaper: wallpaper, width: 132)
         }
         .foregroundStyle(ActivityPaint.ink)
     }

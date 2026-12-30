@@ -1,7 +1,7 @@
 import PeeringKit
 import SwiftUI
 
-/// An arc that circles a laptop while the connection works, longer as each step is reached. When the session is up the arc gives way to a ring that closes in the state blue, fills, and has a check drawn on it.
+/// An arc that circles the computer while the connection works, longer as each step is reached. When the session is up the arc gives way to a ring that closes in the state blue, fills, and has a check drawn on it.
 ///
 /// Circling, not filling: a ring that fills to a creeping fraction reads as a stalled one whenever the cover leaves before the last step (a first pairing hands over to its code at about half). An arc that is still moving never claims to be anywhere in particular.
 struct ConnectProgressMark: View {
@@ -10,6 +10,7 @@ struct ConnectProgressMark: View {
     var diameter: CGFloat = 56
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.computerFrame) private var frame
     /// How far the steps have got, 0 to 1, creeping while a step is pending. Sets the arc's length.
     @State private var reached: Double
     @State private var closed: CGFloat = 0
@@ -21,6 +22,15 @@ struct ConnectProgressMark: View {
         self.isComplete = isComplete
         self.diameter = diameter
         _reached = State(initialValue: ConnectProgress.fraction(stage: stage, secondsInStage: 0))
+    }
+
+    private var symbol: String {
+        switch frame {
+        case .macBook, .olderMacBook: "laptopcomputer"
+        case .iMac: "desktopcomputer"
+        case .macMini: "macmini"
+        case .windowsPC: "pc"
+        }
     }
 
     private var lineWidth: CGFloat { max(2.5, diameter * 0.055) }
@@ -42,7 +52,7 @@ struct ConnectProgressMark: View {
                 .trim(from: 0, to: closed)
                 .stroke(ColorPalette.accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Image(systemName: "laptopcomputer")
+            Image(systemName: symbol)
                 .font(.system(size: diameter * 0.36, weight: .light))
                 .foregroundStyle(.white.opacity(0.85))
                 .opacity(isComplete ? 0 : 1)

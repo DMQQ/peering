@@ -1,17 +1,29 @@
 import SwiftUI
 import WidgetKit
 
-/// A paired Mac drawn as a small MacBook showing its own wallpaper, as the app's `MacThumbnail` draws it: lit and ringed
-/// in blue while a session is open, grey while it sleeps.
+/// A paired host drawn as the small computer it is showing its own wallpaper, as the app's `MacThumbnail` draws it, grey while it sleeps.
 struct MacFigure: View {
+    /// Nil in a list an earlier build wrote.
+    var frame: ComputerFrame?
     let wallpaper: CGImage?
     let width: CGFloat
     var isAsleep = false
 
     var body: some View {
+        if let frame, frame != .macBook {
+            // As wide as the MacBook's base.
+            ComputerDrawing(frame: frame, width: width * 1.14) { screen }
+                .saturation(isAsleep ? 0 : 1)
+                .opacity(isAsleep ? 0.5 : 1)
+        } else {
+            macBook
+        }
+    }
+
+    private var macBook: some View {
         let bezel = max(2, width * 0.025)
         let screenWidth = width - bezel * 2
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             screen
                 .saturation(isAsleep ? 0 : 1)
                 .opacity(isAsleep ? 0.5 : 1)

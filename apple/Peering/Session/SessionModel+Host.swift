@@ -48,7 +48,8 @@ extension SessionModel {
                 name: macName(hostID: $0),
                 lastConnected: lastConnectedAt[$0],
                 reported: previous[$0]?.reported,
-                reportedAt: previous[$0]?.reportedAt
+                reportedAt: previous[$0]?.reportedAt,
+                frame: computerFrame(ofHost: $0)
             )
         }
         // The approvals widget names the Mac each chat runs on from this list.

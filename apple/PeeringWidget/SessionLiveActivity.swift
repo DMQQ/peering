@@ -19,7 +19,8 @@ struct SessionLiveActivity: Widget {
                 startedAt: context.state.startedAt,
                 action: action(for: phase),
                 work: phase == .active ? context.state.work ?? [] : [],
-                wallpaper: wallpaper
+                wallpaper: wallpaper,
+                frame: context.state.shownFrame
             )
             .padding(14)
             .background(SessionActivityCard.Background(wallpaper: wallpaper))

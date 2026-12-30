@@ -47,7 +47,13 @@
 		D4C0FFA6305B000100ABF943 /* PeeringKit in Frameworks */ = {isa = PBXBuildFile; productRef = D4C0FFA7305B000100ABF943 /* PeeringKit */; };
 		D9850F902C269890FDB9CDF3 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D9A91476ADA04FA37C424E36 /* Foundation.framework */; };
 		D9E6F3A4B52C6D7E8F9A0B11 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E6F3A4B52C6D7E8F9A0B10 /* Brand.swift */; };
+		EAF7A4B5C63D7E8F9A0B1C21 /* ComputerFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAF7A4B5C63D7E8F9A0B1C20 /* ComputerFrame.swift */; };
+		FB08B5C6D74E8F9A0B1C2D31 /* ComputerDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB08B5C6D74E8F9A0B1C2D30 /* ComputerDrawing.swift */; };
+		AC19C6D7E85F9A0B1C2D3E41 /* ComputerPainter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC19C6D7E85F9A0B1C2D3E40 /* ComputerPainter.swift */; };
 		D9E6F3A4B52C6D7E8F9A0B12 /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9E6F3A4B52C6D7E8F9A0B10 /* Brand.swift */; };
+		EAF7A4B5C63D7E8F9A0B1C22 /* ComputerFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAF7A4B5C63D7E8F9A0B1C20 /* ComputerFrame.swift */; };
+		FB08B5C6D74E8F9A0B1C2D32 /* ComputerDrawing.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB08B5C6D74E8F9A0B1C2D30 /* ComputerDrawing.swift */; };
+		AC19C6D7E85F9A0B1C2D3E42 /* ComputerPainter.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC19C6D7E85F9A0B1C2D3E40 /* ComputerPainter.swift */; };
 		E18A21900500741C1DBF61F6 /* PeeringKit in Frameworks */ = {isa = PBXBuildFile; productRef = DE8D74BCCF55341A0789D96D /* PeeringKit */; };
 		EE9649D4F46CFB466557FCEF /* WatchLink in Frameworks */ = {isa = PBXBuildFile; productRef = 709D5030F04C8121495FE9B6 /* WatchLink */; };
 		F0A10001305B000100ABF943 /* PostHog in Frameworks */ = {isa = PBXBuildFile; productRef = F0A10003305B000100ABF943 /* PostHog */; };
@@ -167,6 +173,9 @@
 		D4A10006305B000100ABF943 /* PeeringHostWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PeeringHostWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		D9A91476ADA04FA37C424E36 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS11.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		D9E6F3A4B52C6D7E8F9A0B10 /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
+		EAF7A4B5C63D7E8F9A0B1C20 /* ComputerFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerFrame.swift; sourceTree = "<group>"; };
+		FB08B5C6D74E8F9A0B1C2D30 /* ComputerDrawing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerDrawing.swift; sourceTree = "<group>"; };
+		AC19C6D7E85F9A0B1C2D3E40 /* ComputerPainter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComputerPainter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -411,6 +420,9 @@
 				B7C4D1E2F30A4B5C6D7E8F00 /* KnownMacState.swift */,
 				C8D5E2F3A41B5C6D7E8F9A00 /* WidgetWallpaper.swift */,
 				D9E6F3A4B52C6D7E8F9A0B10 /* Brand.swift */,
+				EAF7A4B5C63D7E8F9A0B1C20 /* ComputerFrame.swift */,
+				FB08B5C6D74E8F9A0B1C2D30 /* ComputerDrawing.swift */,
+				AC19C6D7E85F9A0B1C2D3E40 /* ComputerPainter.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -852,6 +864,9 @@
 				B7C4D1E2F30A4B5C6D7E8F01 /* KnownMacState.swift in Sources */,
 				C8D5E2F3A41B5C6D7E8F9A01 /* WidgetWallpaper.swift in Sources */,
 				D9E6F3A4B52C6D7E8F9A0B11 /* Brand.swift in Sources */,
+				EAF7A4B5C63D7E8F9A0B1C21 /* ComputerFrame.swift in Sources */,
+				FB08B5C6D74E8F9A0B1C2D31 /* ComputerDrawing.swift in Sources */,
+				AC19C6D7E85F9A0B1C2D3E41 /* ComputerPainter.swift in Sources */,
 				C2C03B16305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */,
 				AA00001000000000000000AA /* TerminalActivityAttributes.swift in Sources */,
 				AB00001000000000000000AA /* AgentChatSnapshot.swift in Sources */,
@@ -892,6 +907,9 @@
 				B7C4D1E2F30A4B5C6D7E8F02 /* KnownMacState.swift in Sources */,
 				C8D5E2F3A41B5C6D7E8F9A02 /* WidgetWallpaper.swift in Sources */,
 				D9E6F3A4B52C6D7E8F9A0B12 /* Brand.swift in Sources */,
+				EAF7A4B5C63D7E8F9A0B1C22 /* ComputerFrame.swift in Sources */,
+				FB08B5C6D74E8F9A0B1C2D32 /* ComputerDrawing.swift in Sources */,
+				AC19C6D7E85F9A0B1C2D3E42 /* ComputerPainter.swift in Sources */,
 				C2C03B15305809ED00ABF943 /* SessionActivityAttributes.swift in Sources */,
 				AA00002000000000000000AA /* TerminalActivityAttributes.swift in Sources */,
 				AB00002000000000000000AA /* AgentChatSnapshot.swift in Sources */,

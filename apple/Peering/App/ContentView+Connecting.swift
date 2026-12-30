@@ -34,6 +34,7 @@ extension ContentView {
                 )
             }
         }
+        .environment(\.computerFrame, model.computerFrame(ofHost: model.currentHostID ?? LastMacStore().lastMac?.hostID))
         .animation(Motion.settle, value: launchFailure)
         .transition(.opacity)
     }
@@ -78,11 +79,13 @@ extension ContentView {
             stage: connectingStep,
             lastPicture: connectingPicture
         )
+        .environment(\.computerFrame, model.computerFrame(ofHost: connectingHostID))
         .modifier(MacGrowFromCard(origin: connectingOrigin, macOrigin: connectingMacOrigin, isReturning: connectingIsReturning) {
             if let hostID = connectingHostID {
                 MacCard(
                     hostID: hostID, name: model.macName(hostID: hostID),
                     detail: String(localized: "Connecting…"), status: .online,
+                    frame: model.computerFrame(ofHost: hostID),
                     footerHeight: MacCard.shortcutsHeight, showsMac: false)
             }
         })

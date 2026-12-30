@@ -84,6 +84,7 @@ struct RemoteScreen: View {
 
     private var surface: some View {
         SessionSurface(route: $route, openModePicker: { openModePicker() })
+            .environment(\.computerFrame, model.computerFrame(ofHost: model.currentHostID))
     }
 
     private var rootIsPicker: Bool {

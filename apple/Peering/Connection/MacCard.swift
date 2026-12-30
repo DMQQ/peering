@@ -6,6 +6,7 @@ struct MacCard: View {
     let name: String
     let detail: String
     let status: MacThumbnail.Status
+    var frame = ComputerFrame.macBook
     var tag: String?
     /// The Mac was tapped while nothing could reach it and is being looked for.
     var isLookedFor = false
@@ -24,7 +25,7 @@ struct MacCard: View {
 
     var body: some View {
         VStack(spacing: 14) {
-            MacThumbnail(hostID: hostID, status: status, displayWidth: 216, showsDot: false, onScreenFrame: onMacFrame)
+            MacThumbnail(hostID: hostID, status: status, frame: frame, displayWidth: 216, showsDot: false, onScreenFrame: onMacFrame)
                 .opacity(showsMac ? 1 : 0)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 8)

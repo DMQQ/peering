@@ -48,6 +48,7 @@ nonisolated enum SharedStore {
         var lastConnected: Date? = nil
         var reported: Reported? = nil
         var reportedAt: Date? = nil
+        var frame: ComputerFrame? = nil
     }
 
     /// Paired Macs, most recently used first; the widget only has room for a few and takes the order as given.

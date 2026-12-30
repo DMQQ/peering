@@ -43,9 +43,9 @@ enum Size {
 
 let now = Date()
 
-func macRow(_ name: String, _ status: MacWidgetStatus, _ picture: Int, small: Bool = false) -> MacsEntry.Row {
+func macRow(_ name: String, _ status: MacWidgetStatus, _ picture: Int, small: Bool = false, frame: ComputerFrame? = nil) -> MacsEntry.Row {
     MacsEntry.Row(
-        mac: SharedStore.KnownMac(id: name, name: name, lastConnected: now.addingTimeInterval(-3600)),
+        mac: SharedStore.KnownMac(id: name, name: name, lastConnected: now.addingTimeInterval(-3600), frame: frame),
         status: status,
         wallpaper: wallpaper(picture, maxPixels: small ? 200 : WidgetWallpaper.maxPixels)
     )
@@ -60,14 +60,14 @@ func chat(_ title: String, _ folder: String, _ state: AgentChatSnapshot.State, s
 }
 
 MainActor.assumeIsolated {
-    var liveRow = macRow("Studio", .inUse, 0)
+    var liveRow = macRow("Studio", .inUse, 0, frame: .macMini)
     liveRow.liveSince = now.addingTimeInterval(-754)
     liveRow.livePath = "LAN"
     let oneMac = MacsEntry(date: now, rows: [liveRow])
     let threeMacs = MacsEntry(date: now, rows: [
         macRow("MacBook Pro", .lastConnected(now.addingTimeInterval(-600)), 0),
-        macRow("Studio", .connected, 1, small: true),
-        macRow("Mac mini", .offline(now.addingTimeInterval(-7200)), 2, small: true),
+        macRow("Studio", .connected, 1, small: true, frame: .iMac),
+        macRow("Mac mini", .offline(now.addingTimeInterval(-7200)), 2, small: true, frame: .macMini),
     ])
     let noMacs = MacsEntry(date: now, rows: [])
     for (name, entry, family, size) in [
@@ -90,9 +90,9 @@ MainActor.assumeIsolated {
     let end = ActivityCardAction(title: "End", url: URL(string: "peering://disconnect")!, isEnding: true)
     let restore = ActivityCardAction(title: "Restore", url: URL(string: "peering://connect")!, systemImage: "arrow.clockwise", isProminent: true)
     for (name, card) in [
-        ("activity-session", SessionActivityCard(name: "Studio", status: "Connected via LAN", tone: .live, startedAt: now.addingTimeInterval(-754), action: end, wallpaper: wallpaper(0, maxPixels: 240))),
-        ("activity-session-work", SessionActivityCard(name: "Mac Studio", status: "Connected via Relay", tone: .live, startedAt: now.addingTimeInterval(-7540), action: end, work: running, wallpaper: wallpaper(1, maxPixels: 240))),
-        ("activity-session-dropped", SessionActivityCard(name: "Mac mini", status: "Connection dropped", tone: .lost, action: restore, wallpaper: wallpaper(2, maxPixels: 240))),
+        ("activity-session", SessionActivityCard(name: "Studio", status: "Connected via LAN", tone: .live, startedAt: now.addingTimeInterval(-754), action: end, wallpaper: wallpaper(0, maxPixels: 240), frame: .iMac)),
+        ("activity-session-work", SessionActivityCard(name: "Mac Studio", status: "Connected via Relay", tone: .live, startedAt: now.addingTimeInterval(-7540), action: end, work: running, wallpaper: wallpaper(1, maxPixels: 240), frame: .windowsPC)),
+        ("activity-session-dropped", SessionActivityCard(name: "Mac mini", status: "Connection dropped", tone: .lost, action: restore, wallpaper: wallpaper(2, maxPixels: 240), frame: .macMini)),
     ] {
         render(name, lockScreen, background: SessionActivityCard.Background(wallpaper: card.wallpaper), content: card)
     }

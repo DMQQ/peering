@@ -1,13 +1,14 @@
 import SwiftUI
 
-/// A paired Mac as a small MacBook showing its own wallpaper. Its state is carried by the machine itself: lit with
+/// A paired host as the small computer it is, showing its own wallpaper. Its state is carried by the machine itself: lit with
 /// an accent light while open, a green one while reachable, and dimmed to grey while it is not.
 struct MacThumbnail: View {
     enum Status { case connected, online, offline }
 
     let hostID: String
     let status: Status
-    /// The screen's width; everything else is drawn in proportion to it.
+    var frame = ComputerFrame.macBook
+    /// A MacBook's screen width; everything else is drawn in proportion to it.
     var displayWidth: CGFloat = 46
     /// Off where the surface around it already says whether the Mac is up.
     var showsDot = true
@@ -17,9 +18,44 @@ struct MacThumbnail: View {
 
     var body: some View { AnyView(content) }
 
+    private var content: some View {
+        Group {
+            if frame == .macBook { macBook } else { otherComputer }
+        }
+        .padding(4)
+        .overlay(alignment: .bottomTrailing) {
+            if status != .offline, showsDot {
+                StatusDot(tint: status == .connected ? ColorPalette.accent : .green, size: 9)
+                    .padding(1.5)
+                    .background(ColorPalette.backdrop, in: Circle())
+                    .offset(x: 3, y: 2)
+            }
+        }
+        .animation(Motion.settle, value: status)
+        .task(id: WallpaperErasures.shared.taskID(for: hostID)) {
+            let image = await WallpaperStore.thumbnail(hostID: hostID, maxPixels: max(240, Int(displayWidth * 3)))
+            withAnimation(.easeOut(duration: 0.2)) { wallpaper = image }
+            await WallpaperStore.prepareAhead(hostID: hostID)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var otherComputer: some View {
+        let layout = ComputerPictureMetrics.layout(of: frame, displayWidth: displayWidth)
+        return ComputerDrawing(frame: frame, width: layout.size.width) { screen }
+            .saturation(status == .offline ? 0 : 1)
+            .opacity(status == .offline ? 0.45 : 1)
+            .overlay(alignment: .topLeading) {
+                Color.clear
+                    .frame(width: layout.focus.width, height: layout.focus.height)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { onScreenFrame?($0) }
+                    .offset(x: layout.focus.minX, y: layout.focus.minY)
+            }
+    }
+
     /// The proportions of ``MacStageMetrics`` and fills only: ``MacDrawing``'s stroked lid, copied inside a list row's
     /// button, was in every crash of a broken incremental build, and fills cost nothing to keep.
-    private var content: some View {
+    private var macBook: some View {
         let width = displayWidth
         let height = width / MacStageMetrics.aspect
         let bezel = max(1, width * MacStageMetrics.bezel)
@@ -41,22 +77,6 @@ struct MacThumbnail: View {
                 .background(PhoneStageMetrics.rim, in: lid(corner: corner + rim))
             base(width: (lidWidth + rim * 2) * MacStageMetrics.baseOverhang, height: max(2, lidWidth * MacStageMetrics.baseHeight))
         }
-        .padding(4)
-        .overlay(alignment: .bottomTrailing) {
-            if status != .offline, showsDot {
-                StatusDot(tint: status == .connected ? ColorPalette.accent : .green, size: 9)
-                    .padding(1.5)
-                    .background(ColorPalette.backdrop, in: Circle())
-                    .offset(x: 3, y: 2)
-            }
-        }
-        .animation(Motion.settle, value: status)
-        .task(id: WallpaperErasures.shared.taskID(for: hostID)) {
-            let image = await WallpaperStore.thumbnail(hostID: hostID, maxPixels: max(240, Int(displayWidth * 3)))
-            withAnimation(.easeOut(duration: 0.2)) { wallpaper = image }
-            await WallpaperStore.prepareAhead(hostID: hostID)
-        }
-        .accessibilityHidden(true)
     }
 
     private func lid(corner: CGFloat) -> UnevenRoundedRectangle {

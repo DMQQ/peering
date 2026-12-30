@@ -13,6 +13,7 @@ struct ConnectingStage<Mark: View>: View {
 
     @Environment(\.verticalSizeClass) private var verticalSizeClass
     @Environment(\.stageArrival) private var arrival
+    @Environment(\.computerFrame) private var frame
 
     /// The room the loaders keep above and below the Mac for their text. Both loaders use these, so the frame stays put when one replaces the other.
     static var textTop: CGFloat { 200 }
@@ -46,14 +47,20 @@ struct ConnectingStage<Mark: View>: View {
                     if let height = StageMacFit.displayHeight(
                         in: proxy.size, topReserve: topReserve, bottomReserve: bottomReserve, aspect: MacStageMetrics.aspect, isBeside: isShort
                     ) {
-                        let travel = Self.travel(from: arrival, displayHeight: height, center: center, in: proxy.frame(in: .global))
-                        MacDrawing(displayHeight: height) {
+                        let displayWidth = height * MacStageMetrics.aspect
+                        let layout = ComputerPictureMetrics.layout(of: frame, displayWidth: displayWidth)
+                        let travel = Self.travel(from: arrival, size: layout.size, focus: layout.focus, center: center, in: proxy.frame(in: .global))
+                        ComputerPicture(frame: frame, displayWidth: displayWidth, showsLogo: arrival.isInCard) {
                             Image(decorative: wallpaper.sharp, scale: 1)
                                 .resizable()
                                 .scaledToFill()
                                 .overlay(Color.black.opacity(arrival.isInCard ? 0 : screenDim))
                                 .overlay(Color.white.opacity(flash))
-                                .overlay { mark().opacity(arrival.isInCard ? 0 : 1) }
+                        }
+                        .overlay(alignment: .topLeading) {
+                            mark()
+                                .opacity(arrival.isInCard ? 0 : 1)
+                                .position(x: layout.focus.midX, y: layout.focus.midY)
                         }
                         .scaleEffect(travel.scale, anchor: travel.anchor)
                         .offset(travel.offset)
@@ -76,17 +83,18 @@ struct ConnectingStage<Mark: View>: View {
 }
 
 extension ConnectingStage {
-    /// What puts the large Mac's screen exactly on the card's, so that one Mac travels and two never cross-fade.
-    fileprivate static func travel(from arrival: StageArrival, displayHeight: CGFloat, center: CGPoint, in frame: CGRect) -> (scale: CGFloat, anchor: UnitPoint, offset: CGSize) {
-        let width = displayHeight * MacStageMetrics.aspect
-        let bezel = width * MacStageMetrics.bezel
-        let base = (width + bezel * 2) * MacStageMetrics.baseHeight
-        let total = displayHeight + bezel * 2 + base
-        let anchor = UnitPoint(x: 0.5, y: total > 0 ? (bezel + displayHeight / 2) / total : 0.5)
-        guard let source = arrival.source, !arrival.isLanded, width > 0 else { return (1, anchor, .zero) }
-        // The screen sits above the view's middle by half the base under it.
-        let screen = CGPoint(x: frame.minX + center.x, y: frame.minY + center.y - base / 2)
-        return (source.width / width, anchor, CGSize(width: source.midX - screen.x, height: source.midY - screen.y))
+    /// What puts the large computer's screen exactly on the card's, so that one computer travels and two never cross-fade.
+    fileprivate static func travel(
+        from arrival: StageArrival, size: CGSize, focus: CGRect, center: CGPoint, in frame: CGRect
+    ) -> (scale: CGFloat, anchor: UnitPoint, offset: CGSize) {
+        guard size.width > 0, size.height > 0, focus.width > 0 else { return (1, .center, .zero) }
+        let anchor = UnitPoint(x: focus.midX / size.width, y: focus.midY / size.height)
+        guard let source = arrival.source, !arrival.isLanded else { return (1, anchor, .zero) }
+        let screen = CGPoint(
+            x: frame.minX + center.x + focus.midX - size.width / 2,
+            y: frame.minY + center.y + focus.midY - size.height / 2
+        )
+        return (source.width / focus.width, anchor, CGSize(width: source.midX - screen.x, height: source.midY - screen.y))
     }
 }
 

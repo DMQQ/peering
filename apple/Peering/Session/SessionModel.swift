@@ -105,6 +105,7 @@ final class SessionModel {
 
     /// Kept apart from `hostNames`, which is rewritten from `ServerHello` on every connect, so a rename stored there would silently revert.
     var customHostNames: [String: String] = [:]
+    var hostPictures = HostPictures()
     /// See ``forget(hostID:)``.
     var owedUnpairs = OwedUnpairs.load() {
         didSet { if owedUnpairs != oldValue { owedUnpairs.save() } }

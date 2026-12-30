@@ -21,6 +21,7 @@ extension HomeTab {
                     renameDraft = model.displayName(forHostID: hostID) ?? ""
                     renameTarget = hostID
                 }
+                Button(String(localized: "computerPicture.title", defaultValue: "Picture"), systemImage: "desktopcomputer") { pictureTarget = hostID }
                 if model.hasMacPassword(hostID: hostID) {
                     Button(String(localized: "Forget Saved Password"), systemImage: "key.slash") {
                         model.forgetMacPassword(hostID: hostID)

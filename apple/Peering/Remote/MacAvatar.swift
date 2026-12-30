@@ -4,6 +4,7 @@ import SwiftUI
 struct MacAvatar: View {
     let wallpaper: WallpaperStore.Prepared?
     let stateTint: Color
+    @Environment(\.computerFrame) private var frame
     var size: CGFloat = 46
     /// Nil is a circle. Landscape sets the rail's corner less the margin around the avatar, so it sits concentric in the capsule.
     var cornerRadius: CGFloat?
@@ -11,7 +12,7 @@ struct MacAvatar: View {
     var body: some View {
         ZStack {
             backdrop
-            MacDrawing(displayHeight: size * 0.3) {
+            ComputerPicture(frame: frame, displayWidth: size * 0.3 * MacStageMetrics.aspect) {
                 if let wallpaper {
                     Image(decorative: wallpaper.sharp, scale: 1).resizable().scaledToFill()
                 } else {

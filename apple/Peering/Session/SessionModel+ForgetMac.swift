@@ -53,6 +53,8 @@ extension SessionModel {
         // The widget lists the routines of the Mac used last.
         if LastMacStore().lastMac?.hostID == hostID { SharedStore.routines = [] }
         MacRecords.erase(hostID: hostID, names: names, sharedNames: sharedNames)
+        // The copy held here would otherwise write the Mac back with its next change.
+        hostPictures.forget(hostID)
         PushForgetDebtStore.shared.clear(hostID)
         forgetMacPassword(hostID: hostID)
         WallpaperStore.remove(hostID: hostID)

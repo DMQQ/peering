@@ -51,6 +51,7 @@ extension HomeTab {
                 name: model.macName(hostID: hostID),
                 detail: pairedRowDetail(hostID: hostID, reach: reach, isActive: isActive, wait: wait),
                 status: isActive ? .connected : (reach.isReachable ? .online : .offline),
+                frame: model.computerFrame(ofHost: hostID),
                 isLookedFor: wait == .looking,
                 footerHeight: MacCard.shortcutsHeight,
                 onMacFrame: { macFrames[hostID] = $0 }

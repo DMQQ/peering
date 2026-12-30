@@ -14,6 +14,9 @@ import Testing
         ApplicationUsage(hostID: hostID, defaults: defaults).record("app")
         SessionModeMemory(defaults: defaults).remember(try #require(SessionMode.allCases.first), for: hostID)
         HostPlatformMemory(defaults: defaults).remember(.windows, forHostID: hostID)
+        var pictures = HostPictures(defaults: defaults)
+        pictures.remember(model: "iMac19,1", forHost: hostID)
+        pictures.setPick("macMini", forHost: hostID)
         RememberedAddressBook.tailnet(in: defaults).store(["100.64.0.1"], for: hostID)
         RememberedAddressBook.hotspot(in: defaults).store(["172.20.10.2"], for: hostID)
         AgentChatNames(defaults: defaults, hostKey: hostID).setName("typed", for: Self.chat)
@@ -44,7 +47,7 @@ import Testing
         LastActivity(kind: .chat, id: Self.chat, hostID: "mac-gone", title: "t", openedAt: .now).save(to: defaults)
         LastMacStore(defaults: defaults).recordHandshake(hostID: "mac-gone", name: "Studio-gone")
         let keptBefore = traces(of: "mac-kept", in: defaults).sorted()
-        #expect(traces(of: "mac-gone", in: defaults).count >= 14)
+        #expect(traces(of: "mac-gone", in: defaults).count >= 16)
 
         MacRecords.erase(hostID: "mac-gone", names: ["Studio-gone"], from: defaults)
 

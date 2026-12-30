@@ -30,6 +30,7 @@ struct HomeTab: View {
     @State var forgetTarget: String?
     @State var renameTarget: String?
     @State var renameDraft = ""
+    @State var pictureTarget: String?
 
     @Binding var acknowledgedFailure: String?
 
@@ -138,6 +139,9 @@ struct HomeTab: View {
                 Button("Cancel", role: .cancel) { renameTarget = nil }
             } message: {
                 Text("The new name is only used on this device. The Mac keeps its own name.")
+            }
+            .sheet(isPresented: Binding(get: { pictureTarget != nil }, set: { if !$0 { pictureTarget = nil } })) {
+                if let pictureTarget { ComputerPictureSheet(hostID: pictureTarget).formSheetBackground() }
             }
         }
     }

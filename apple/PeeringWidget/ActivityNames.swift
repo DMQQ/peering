@@ -2,8 +2,12 @@ import Foundation
 
 /// A card the Mac pushed carries ids and states, not words. The words come from what the app wrote to the App Group store, matched by chat id and by ``HostKey``.
 extension SessionActivityState {
-    var shownHostID: String? {
-        SharedStore.knownMacs.first { hostKey != nil ? HostKey.of($0.id) == hostKey : $0.name == hostName }?.id
+    var shownHostID: String? { shownMac?.id }
+
+    var shownFrame: ComputerFrame? { shownMac?.frame }
+
+    private var shownMac: SharedStore.KnownMac? {
+        SharedStore.knownMacs.first { hostKey != nil ? HostKey.of($0.id) == hostKey : $0.name == hostName }
     }
 
     var shownHostName: String {
