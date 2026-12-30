@@ -2,6 +2,9 @@ import Foundation
 
 /// Addresses kept per paired Mac across launches, one book per kind of address.
 public struct RememberedAddressBook: Sendable {
+    public static func tailnet(in defaults: UserDefaults = .standard) -> Self { Self(key: "Peering.rememberedTailnetAddresses", defaults: defaults) }
+    public static func hotspot(in defaults: UserDefaults = .standard) -> Self { Self(key: "Peering.rememberedHotspotAddress", defaults: defaults) }
+
     public let key: String
     // `UserDefaults` is not `Sendable` but is documented thread-safe.
     nonisolated(unsafe) private let defaults: UserDefaults

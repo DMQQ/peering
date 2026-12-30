@@ -48,6 +48,7 @@ public enum PreferenceKeys {
     public static let customMacros = "Peering.customMacros"
     /// A JSON array of host IDs that were never told to forget this phone's push token. See ``PushForgetDebt``.
     public static let pendingPushForgets = "Peering.pendingPushForgets"
+    public static let owedUnpairs = "Peering.owedUnpairs"
 
     // One flag per tour; read and written through ``Tour``.
     public static let hasSeenTourConnect = "Peering.hasSeenTourConnect"

@@ -39,6 +39,10 @@ public struct AgentChatNames {
         store(trimmed.isEmpty ? nil : trimmed, for: id)
     }
 
+    func forgetAll() {
+        slot.remove()
+    }
+
     public func forget(_ id: UUID) {
         store(nil, for: id)
     }

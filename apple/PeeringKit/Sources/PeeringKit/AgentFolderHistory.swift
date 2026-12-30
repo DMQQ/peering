@@ -34,6 +34,10 @@ public enum AgentFolderHistory {
     /// The folders new terminals were started in, which the terminals tab lists as its history.
     public static let terminalAgentID = "terminal"
 
+    static func forget(macName: String, in defaults: UserDefaults) {
+        slot(in: defaults).updateOrLog(from: []) { $0.removeAll { $0.macName == macName } }
+    }
+
     public static func clear(agentID: String, in defaults: UserDefaults = .standard) {
         slot(in: defaults).updateOrLog(from: []) { entries in
             entries = newestFirst(entries).filter { $0.agentID != agentID }

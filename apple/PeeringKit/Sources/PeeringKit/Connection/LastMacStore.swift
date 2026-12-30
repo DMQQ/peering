@@ -40,6 +40,12 @@ public struct LastMacStore {
         defaults.set(name, forKey: Self.nameKey)
     }
 
+    func forget(_ hostID: String) {
+        guard lastMac?.hostID == hostID else { return }
+        defaults.removeObject(forKey: Self.hostIDKey)
+        defaults.removeObject(forKey: Self.nameKey)
+    }
+
     /// A rename of the Mac on screen, whose ID is already recorded.
     public func recordName(_ name: String) {
         defaults.set(name, forKey: Self.nameKey)

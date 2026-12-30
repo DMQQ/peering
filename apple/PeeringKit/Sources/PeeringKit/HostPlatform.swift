@@ -40,4 +40,9 @@ public struct HostPlatformMemory {
         known[hostID] = platform.rawValue
         defaults.set(known, forKey: key)
     }
+
+    func forget(_ hostID: String) {
+        guard var known = defaults.dictionary(forKey: key) as? [String: String], known.removeValue(forKey: hostID) != nil else { return }
+        defaults.set(known, forKey: key)
+    }
 }

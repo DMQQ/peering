@@ -41,6 +41,11 @@ public struct LastActivity: Codable, Equatable, Sendable {
         Self.slot(in: defaults).saveOrLog(self)
     }
 
+    static func clear(hostID: String, from defaults: UserDefaults) {
+        guard load(from: defaults)?.hostID == hostID else { return }
+        defaults.removeObject(forKey: key)
+    }
+
     /// A chat or shell that was closed is not worth offering: only its own record is cleared.
     public static func clear(_ id: UUID, from defaults: UserDefaults = .standard) {
         guard load(from: defaults)?.id == id else { return }

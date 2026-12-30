@@ -60,6 +60,10 @@ public struct AgentGuardStore {
         if hostKey != nil { try moveOutOfUnkeyed(ids) }
     }
 
+    func forgetCaps() {
+        slot(forKey: capsKey).remove()
+    }
+
     private func moveOutOfUnkeyed(_ ids: Set<UUID>) throws {
         let unkeyed = storedCaps(forKey: Self.capsKey)
         guard unkeyed.keys.contains(where: ids.contains) else { return }

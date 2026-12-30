@@ -14,6 +14,10 @@ public struct ApplicationUsage {
         defaults.dictionary(forKey: key) as? [String: Int] ?? [:]
     }
 
+    func clear() {
+        defaults.removeObject(forKey: key)
+    }
+
     public func record(_ bundleIdentifier: String) {
         var all = counts
         all[bundleIdentifier, default: 0] += 1

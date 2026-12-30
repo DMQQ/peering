@@ -53,6 +53,12 @@ public struct DockLayout: Codable, Equatable, Sendable {
         slot(in: defaults).remove()
     }
 
+    static func forgetPins(host: String, in defaults: UserDefaults) {
+        guard case .value(var layout) = slot(in: defaults).load(), !layout.pins(host: host).isEmpty else { return }
+        layout.setPins([], host: host)
+        layout.save(to: defaults)
+    }
+
     /// Every button that can be placed, in the person's order.
     public func ordered(_ builtIn: [String]) -> [String] {
         let all = builtIn + shortcuts.map(\.id)
