@@ -151,6 +151,8 @@ final class StoreManager {
             @unknown default:
                 return .cancelled
             }
+        } catch StoreKitError.userCancelled {
+            return .cancelled
         } catch {
             Analytics.failed(error, in: .purchase)
             Analytics.purchaseFailed(error, product: Self.analyticsName(for: product.id))
@@ -160,9 +162,16 @@ final class StoreManager {
         }
     }
 
-    /// Returns the outcome because the screen must tell "restored nothing" from "restored something".
+    enum RestoreOutcome: Sendable, Equatable {
+        case restored
+        case nothingToRestore
+        /// The person closed the App Store's sign-in. StoreKit throws it with words of its own ("Request Canceled"), which are not an error to show.
+        case cancelled
+        case failed
+    }
+
     @discardableResult
-    func restore() async -> Bool {
+    func restore() async -> RestoreOutcome {
         Analytics.featureUsed(.restorePurchases)
         isPurchasing = true
         purchaseError = nil
@@ -170,11 +179,13 @@ final class StoreManager {
         do {
             try await AppStore.sync()
             await refreshEntitlement()
-            return entitlement.provenPlan != nil
+            return entitlement.provenPlan != nil ? .restored : .nothingToRestore
+        } catch StoreKitError.userCancelled {
+            return .cancelled
         } catch {
             Analytics.failed(error, in: .purchase)
             purchaseError = (error as? LocalizedError)?.errorDescription ?? error.localizedDescription
-            return false
+            return .failed
         }
     }
     func product(for tier: Tier, period: BillingPeriod) -> Product? {

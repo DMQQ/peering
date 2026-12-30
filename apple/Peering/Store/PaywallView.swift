@@ -41,6 +41,7 @@ struct PaywallView: View {
                 .ignoresSafeArea(edges: .top)
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 0) {
+                        if !stacksLegalLinks { outcomeNote.padding(.bottom, 10) }
                         buyButton
 
                         if !stacksLegalLinks { legalLinks }
@@ -85,8 +86,10 @@ extension PaywallView {
             header
             PaywallBenefits()
             plans
-            footer
-            if stacksLegalLinks { legalLinks.frame(maxWidth: .infinity) }
+            if stacksLegalLinks {
+                outcomeNote
+                legalLinks.frame(maxWidth: .infinity)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 8)

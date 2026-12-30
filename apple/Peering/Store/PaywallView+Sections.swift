@@ -144,14 +144,16 @@ extension PaywallView {
         }
     }
 
+    /// What came of a purchase or a restore, over the button that was pressed.
     @ViewBuilder
-    var footer: some View {
-        if let note = restoreNote ?? store.purchaseError {
+    var outcomeNote: some View {
+        if let note = store.purchaseError ?? restoreNote {
             Text(note)
                 .font(.caption)
                 .foregroundStyle(store.purchaseError == nil ? ColorPalette.onGlassSecondary : ColorPalette.danger)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
         }
     }
 
@@ -161,11 +163,11 @@ extension PaywallView {
         return layout {
             Button {
                 Task {
-                    if await store.restore() {
-                        restoreNote = nil
-                        justBought = store.boughtTier
-                    } else if store.purchaseError == nil {
-                        restoreNote = String(localized: "No purchases to restore on this Apple Account.")
+                    restoreNote = nil
+                    switch await store.restore() {
+                    case .restored: justBought = store.boughtTier
+                    case .nothingToRestore: restoreNote = String(localized: "No purchases to restore on this Apple Account.")
+                    case .cancelled, .failed: break
                     }
                 }
             } label: {
