@@ -71,12 +71,18 @@ extension ComputerPainter {
     }
 
     private func windowsPC() {
-        fill(CGRect(x: 71, y: 88, width: 14, height: 64), Paint([0.14, 0.30, 0.34, 0.30, 0.14], at: [0, 0.25, 0.5, 0.75, 1], isAcross: true))
-        fill(CGRect(x: 71, y: 88, width: 14, height: 64), Paint([0.65, 0], at: [0.05, 0.4], isShade: true))
-        foot(CGRect(x: 44, y: 151.6, width: 68, height: 3.6), Paint(0.44, 0.20))
-        fill(rounded(CGRect(x: 2, y: 1, width: 152, height: 91), 4.5), Paint(0.42, 0.20))
-        fill(rounded(CGRect(x: 2.8, y: 1.8, width: 150.4, height: 89.4), 3.8), Paint(0.03, 0.09))
-        fill(rounded(CGRect(x: 72, y: 89, width: 12, height: 0.9), 0.45), Paint(0.38))
+        var neck = Path()
+        neck.move(to: CGPoint(x: 66, y: 124))
+        neck.addLine(to: CGPoint(x: 90, y: 124))
+        neck.addQuadCurve(to: CGPoint(x: 95, y: 152.4), control: CGPoint(x: 90.6, y: 144))
+        neck.addLine(to: CGPoint(x: 61, y: 152.4))
+        neck.addQuadCurve(to: CGPoint(x: 66, y: 124), control: CGPoint(x: 65.4, y: 144))
+        fill(neck, Paint([0.16, 0.32, 0.37, 0.32, 0.16], at: [0, 0.22, 0.5, 0.78, 1], isAcross: true))
+        fill(neck, Paint([0.6, 0.1, 0], at: [0.1, 0.45, 0.8], isShade: true))
+        foot(CGRect(x: 46, y: 151.8, width: 64, height: 3.4), Paint(0.46, 0.20))
+        fill(rounded(CGRect(x: 2, y: 28, width: 152, height: 99), 4.5), Paint(0.42, 0.20))
+        fill(rounded(CGRect(x: 2.8, y: 28.8, width: 150.4, height: 97.4), 3.8), Paint(0.03, 0.09))
+        fill(rounded(CGRect(x: 72, y: 124, width: 12, height: 0.9), 0.45), Paint(0.38))
         tower()
     }
 

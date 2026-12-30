@@ -47,7 +47,7 @@ nonisolated extension ComputerFrame {
         case .olderMacBook: CGRect(x: 20, y: 13, width: 200, height: 125)
         case .iMac: CGRect(x: 26, y: 7, width: 188, height: 103)
         case .macMini: CGRect(x: 50, y: 5, width: 140, height: 140)
-        case .windowsPC: CGRect(x: 5.2, y: 4.2, width: 145.6, height: 83.6)
+        case .windowsPC: CGRect(x: 5.2, y: 31.2, width: 145.6, height: 91.4)
         }
     }
 
