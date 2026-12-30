@@ -21,8 +21,8 @@ struct MacFilesScreen: View {
     var command: Binding<FilesCommand?>?
     /// Room kept clear at the top for a bar the list scrolls under.
     var topClearance: CGFloat = 0
-    /// How far the embedded list has scrolled, which the hub's bar follows.
-    var scrollOffset: Binding<CGFloat>?
+    /// Told how far the embedded list has scrolled, which the hub's bar follows.
+    var onScroll: ((CGFloat) -> Void)?
     /// Set when the sheet is choosing a destination: the top bar then carries this blue action in place of Done.
     var destinationAction: DestinationAction?
 
@@ -168,7 +168,7 @@ struct MacFilesScreen: View {
                 bottomClearance: embedded ? 96 : 0,
                 topClearance: topClearance,
                 largeTitle: embedded ? FolderTitle.title(of: shownPath, floor: floor) : nil,
-                scrollOffset: scrollOffset
+                onScroll: onScroll
             )
         }
     }

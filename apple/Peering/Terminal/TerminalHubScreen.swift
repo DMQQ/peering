@@ -14,8 +14,7 @@ struct TerminalHubScreen: View {
     @State var showsHistory = false
     @State var showsTerminalHistory = false
     @State var paging = HubPaging(tab: HubTab(rawValue: UserDefaults.standard.string(forKey: "Peering.hubTab") ?? "") ?? .agents)
-    /// How far each page has scrolled, for the bar's blur and inline title.
-    @State var scrollOffsets: [HubTab: CGFloat] = [:]
+    @State var scroll = HubScroll()
     @State var stripIsExpanded = false
     /// The band the navigation bar takes above the hub, in screen coordinates.
     @State var barFrame = CGRect.zero
@@ -65,14 +64,13 @@ struct TerminalHubScreen: View {
         .clearNavigationBar()
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(verbatim: navigationTitleText)
-                    .font(.headline)
+                HubInlineTitle(text: navigationTitleText, scroll: scroll, tab: tab)
                     // The guide opens up over the bar, and the bar is drawn on top.
-                    .opacity(guideIsOpen ? 0 : HubBarBackdrop.inlineTitle(forOffset: scrollOffsets[tab] ?? 0))
+                    .opacity(guideIsOpen ? 0 : 1)
             }
             helpButton
         }
-        .overlay(alignment: .top) { HubBarBackdrop(offset: scrollOffsets[tab] ?? 0) }
+        .overlay(alignment: .top) { HubScrolledBackdrop(scroll: scroll, tab: tab) }
         .task { await buildEveryPage() }
         .overlay { agentPicker }
         .overlay(alignment: .top) {

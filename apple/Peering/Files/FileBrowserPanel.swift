@@ -81,7 +81,7 @@ struct FileBrowserPanel: View {
 
     /// The folder's name as the page's large title, scrolling with the list, for a browser drawn as a hub tab.
     var largeTitle: String?
-    var scrollOffset: Binding<CGFloat>?
+    var onScroll: ((CGFloat) -> Void)?
 
     /// The Mac blocks inside the listing call while macOS shows a Files-and-Folders prompt, so a permission question and a slow disk look the same. There is no API to detect the prompt, so this is a delayed guess.
     @State var waitingLongEnough = false

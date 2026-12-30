@@ -24,7 +24,7 @@ extension FileBrowserPanel {
             .scrollDismissesKeyboard(.immediately)
             .hidingTopScrollEdgeEffect()
             .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, offset in
-                scrollOffset?.wrappedValue = offset
+                onScroll?(offset)
             }
         }
     }

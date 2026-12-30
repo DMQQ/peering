@@ -134,7 +134,7 @@ extension TerminalHubScreen {
             .padding(.bottom, 28)
         }
         .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, offset in
-            scrollOffsets[which] = offset
+            scroll.offsets[which] = offset
         }
         .hidingTopScrollEdgeEffect()
         .scrollBounceBehavior(.basedOnSize)
@@ -169,7 +169,7 @@ extension TerminalHubScreen {
             preview: { path.append(.filePreview($0)) },
             command: $filesCommand,
             topClearance: barInset,
-            scrollOffset: Binding(get: { scrollOffsets[.files] ?? 0 }, set: { scrollOffsets[.files] = $0 })
+            onScroll: { scroll.offsets[.files] = $0 }
         )
         // The slide's animation stops here: a page laid out inside it grew from a small box.
         .transaction(value: tab) { $0.animation = nil }
