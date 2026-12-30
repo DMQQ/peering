@@ -23,9 +23,8 @@ struct LatencyQualityTests {
 
     @Test("every band can be read out to somebody who cannot see the pill")
     func spokenLabels() {
-        for quality in LatencyQuality.allCases {
-            #expect(!quality.spokenLabel.isEmpty)
-        }
-        #expect(LatencyQuality.good.spokenLabel != LatencyQuality.poor.spokenLabel)
+        let labels = LatencyQuality.allCases.map(\.spokenLabel)
+        #expect(!labels.contains(""))
+        #expect(Set(labels).count == 3)
     }
 }

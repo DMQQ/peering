@@ -434,23 +434,14 @@ final class SessionRecordTests: XCTestCase {
 
     // MARK: - Recent history
 
-    func testOldRecentHistoryIsPrunedToTheVisibleTwentyFive() {
+    func testHistoryKeepsTheNewestTwentyFive() {
         let now = Date(timeIntervalSince1970: 86_400 * 20_000 + 3_600)
-        let old = now.addingTimeInterval(-RelayAllowance.windowLength * 2)
-        let records = (0..<30).map { offset in
-            record(path: .lan, startedAt: old.addingTimeInterval(Double(offset)), duration: 1)
-        }
-
-        XCTAssertEqual(SessionHistoryStore.kept(records).count, 25)
-    }
-
-    func testSessionsInTheCurrentRelayWindowDoNotRaiseTheCap() {
-        let now = Date(timeIntervalSince1970: 86_400 * 20_000 + 3_600)
+        // Newest first, as the history holds them.
         let records = (0..<30).map { offset in
             record(path: .relay, startedAt: now.addingTimeInterval(Double(-offset - 10)), duration: 1)
         }
 
-        XCTAssertEqual(SessionHistoryStore.kept(records).count, 25)
+        XCTAssertEqual(SessionHistoryStore.kept(records).map(\.id), records[0..<25].map(\.id))
         XCTAssertEqual(SessionHistorySummary(records: records).sessionCount, 25)
     }
 

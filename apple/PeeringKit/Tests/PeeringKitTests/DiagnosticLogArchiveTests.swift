@@ -24,9 +24,7 @@ struct DiagnosticLogArchiveTests {
         for line in ["aaaaaaaaaa", "bbbbbbbbbb", "cccccccccc", "dddddddddd"] {
             try archive.append([line])
         }
-        let kept = archive.contents()
-        #expect(!kept.contains("aaaaaaaaaa"))
-        #expect(kept.contains("dddddddddd"))
+        #expect(archive.contents() == "cccccccccc\ndddddddddd\n")
     }
 
     @Test func aMessageWithNewlinesStaysOneLine() {

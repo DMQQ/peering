@@ -55,4 +55,26 @@ import Testing
         _ = window.received(count: Int(chunk), totalBytes: chunk * 2)
         #expect(window.isComplete)
     }
+
+    /// The session reads "nothing in flight and not complete" as a Mac that sent less than it said, and fails the download at once.
+    @Test func aShortPieceInTheMiddleLeavesNothingToWaitForAndTheFileIncomplete() {
+        var window = FileDownloadWindow()
+        _ = window.first()
+        let total = chunk * 3
+        #expect(window.accept(offset: 0, count: Int(chunk), totalBytes: total, freeDiskBytes: nil) == .success([chunk, chunk * 2]))
+        #expect(window.accept(offset: chunk, count: 100, totalBytes: total, freeDiskBytes: nil) == .success([]))
+        #expect(window.inFlight == 1)
+        #expect(window.accept(offset: chunk * 2, count: Int(chunk), totalBytes: total, freeDiskBytes: nil) == .success([]))
+        #expect(window.inFlight == 0)
+        #expect(!window.isComplete)
+        #expect(window.receivedBytes == chunk * 2 + 100)
+    }
+
+    @Test func theRestOfAShortPieceIsNotAcceptedAfterwards() {
+        var window = FileDownloadWindow()
+        _ = window.first()
+        _ = window.accept(offset: 0, count: 100, totalBytes: chunk * 2, freeDiskBytes: nil)
+        #expect(window.accept(offset: 100, count: 100, totalBytes: chunk * 2, freeDiskBytes: nil) == .failure(.unexpectedData))
+        #expect(window.accept(offset: 0, count: 100, totalBytes: chunk * 2, freeDiskBytes: nil) == .failure(.unexpectedData))
+    }
 }

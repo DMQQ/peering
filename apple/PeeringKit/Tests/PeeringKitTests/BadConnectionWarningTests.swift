@@ -58,8 +58,9 @@ struct BadConnectionWarningTests {
     func warnsAgainAfterCooldown() {
         var warning = BadConnectionWarning()
         for _ in 0..<3 { _ = warning.shouldWarn(milliseconds: 2000, now: start) }
-        let later = start + .seconds(BadConnectionWarning.cooldown + 1)
-        let r13 = warning.shouldWarn(milliseconds: 2000, now: later)
-        #expect(r13)
+        let stillQuiet = warning.shouldWarn(milliseconds: 2000, now: start + .seconds(299.9))
+        #expect(!stillQuiet)
+        let warnsAgain = warning.shouldWarn(milliseconds: 2000, now: start + .seconds(300))
+        #expect(warnsAgain)
     }
 }

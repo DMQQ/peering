@@ -88,8 +88,8 @@ struct PairingGateTests {
         let first = UUID()
         _ = gate.claim(session: first, address: "10.0.0.2", now: start)
 
-        #expect(gate.evictStaleHolder(now: start.addingTimeInterval(100)) == nil)
-        #expect(gate.evictStaleHolder(now: start.addingTimeInterval(200)) == first)
+        #expect(gate.evictStaleHolder(now: start.addingTimeInterval(180)) == nil)
+        #expect(gate.evictStaleHolder(now: start.addingTimeInterval(180.1)) == first)
         #expect(!gate.holds(first))
         #expect(gate.claim(session: UUID(), address: "10.0.0.3", now: start.addingTimeInterval(200)) == nil)
     }

@@ -66,14 +66,14 @@ struct StreamRateTests {
         #expect(rate.capFirstPicture(at: 1_500) == false)
     }
 
-    @Test func aLinksFirstReadingAlwaysSetsTheRate() throws {
+    @Test func aLinksFirstReadingSetsTheRateItStartsAt() {
         var rate = Rate()
 
         let governed = rate.govern(clearReading(ceilingKbps: preferred), on: 1, startingKbps: 3_000, floorKbps: 400)
-        let cap = try #require(governed)
 
-        #expect(rate.bitrateKbps(countingLinkCap: true) == min(preferred, cap))
-        #expect(rate.governed?.targetKbps == cap)
+        #expect(governed == 3_000)
+        #expect(rate.bitrateKbps(countingLinkCap: true) == 3_000)
+        #expect(rate.governed?.targetKbps == 3_000)
     }
 
     /// A governor left from the previous session skipped the new one's warm-up, and the relay's first keyframe sent it to the floor.

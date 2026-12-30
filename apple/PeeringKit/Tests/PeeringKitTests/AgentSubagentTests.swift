@@ -47,8 +47,11 @@ struct AgentSubagentTests {
     }
 
     @Test func subagentsListInTheOrderTheyWereSpawned() {
-        let result = transcript([childText])
-        #expect(result.subagents.map(\.call.id) == ["toolu_task"])
+        var result = transcript([])
+        result.apply(.toolStarted(call: AgentToolCall(id: "toolu_second", name: "Task", title: "Task", detail: "Plan")))
+        result.apply(.child(parentCallID: "toolu_second", event: .textFinal(text: "quick")))
+        result.apply(.child(parentCallID: "toolu_task", event: .textFinal(text: "slow")))
+        #expect(result.subagents.map(\.call.id) == ["toolu_task", "toolu_second"])
     }
 }
 
@@ -65,7 +68,12 @@ extension AgentSubagentTests {
         #expect(result.runningSubagents.first?.transcript.activity == "Reading a.swift")
     }
 
-    @Test func aSubagentRecordsWhenItStarted() {
-        #expect(transcript([childText]).children["toolu_task"]?.startedAt != nil)
+    @Test func aSubagentKeepsTheTimeItsFirstEventArrived() throws {
+        let before = Date()
+        var result = transcript([childText])
+        let started = try #require(result.children["toolu_task"]?.startedAt)
+        #expect(started >= before && started <= Date())
+        result.apply(.child(parentCallID: "toolu_task", event: .textFinal(text: "more")))
+        #expect(result.children["toolu_task"]?.startedAt == started)
     }
 }

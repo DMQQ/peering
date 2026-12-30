@@ -1,5 +1,6 @@
 import Foundation
 import RemoteCore
+import StoreKit
 import Testing
 @testable import PeeringKit
 
@@ -102,9 +103,26 @@ struct PhoneFailureTests {
         #expect(PhoneFailure.pinStoreProperties(status: nil)["reason"] as? String == "undecodable")
     }
 
-    @Test func everyEventNameIsSnakeCaseAndUnique() {
-        let names = PhoneFailure.Event.allCases.map(\.rawValue)
-        #expect(Set(names).count == names.count)
-        #expect(names.allSatisfy { $0.allSatisfy { $0.isLowercase || $0 == "_" } })
+    /// Reports are filed under these names, so a rename silently empties the ones built on it.
+    @Test func theEventNamesAreTheOnesReportsAreBuiltOn() {
+        #expect(Set(PhoneFailure.Event.allCases.map(\.rawValue)) == [
+            "pairing_failed", "file_transfer_failed", "terminal_failed", "ssh_failed", "agent_failed", "push_registration_failed",
+            "purchase_failed", "receipt_verification_failed", "pin_store_unreadable",
+        ])
+    }
+
+    @Test(arguments: [
+        (VerificationResult<Transaction>.VerificationError.revokedCertificate, "revokedCertificate"),
+        (.invalidCertificateChain, "invalidCertificateChain"), (.invalidDeviceVerification, "invalidDeviceVerification"),
+        (.invalidEncoding, "invalidEncoding"), (.invalidSignature, "invalidSignature"),
+        (.missingRequiredProperties, "missingRequiredProperties"),
+    ])
+    func aReceiptStoreKitRejectsIsReportedByItsReason(error: VerificationResult<Transaction>.VerificationError, reason: String) {
+        #expect(PhoneFailure.receiptReason(error) == reason)
+    }
+
+    @Test func aReceiptFailureOfAnotherTypeIsOther() {
+        #expect(PhoneFailure.receiptReason(URLError(.timedOut)) == "other")
+        #expect(PhoneFailure.receiptReason(Sample.transport("secret-host.local")) == "other")
     }
 }

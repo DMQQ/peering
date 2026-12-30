@@ -30,7 +30,8 @@ struct JoystickResponseTests {
 
     @Test("a half push moves well under half as fast as a full one")
     func halfPush() {
-        #expect(travel(0.5).width < 300)
+        // 0.5 to the 1.6 is 0.33 of the 800 points a full push covers.
+        #expect(abs(travel(0.5).width - 263.9) < 0.1)
     }
 
     @Test("a centred stick does not move")
@@ -41,6 +42,8 @@ struct JoystickResponseTests {
     @Test("travel keeps the direction of the push")
     func direction() {
         let step = PointerTravel.travel(offset: CGSize(width: -30, height: 40), radius: 50, pointSize: screen, interval: 0.1)
-        #expect(step.width < 0 && step.height > 0)
+        // A full push at 3 across and 4 down, on a screen 1000 by 600: 0.6 and 0.8 of each side's 0.8 a second, for a tenth of one.
+        #expect(abs(step.width - -48) < 0.001)
+        #expect(abs(step.height - 38.4) < 0.001)
     }
 }

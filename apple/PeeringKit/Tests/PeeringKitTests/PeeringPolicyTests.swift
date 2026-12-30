@@ -409,7 +409,7 @@ final class PeeringPolicyTests: XCTestCase {
             kind: .awaitingPairingCode, title: "Pairing with Studio", body: "…", hostID: "AAAAAA"
         )
         let second = SessionAwareness.Notification(
-            kind: .awaitingPairingCode, title: "Pairing with Studio", body: "…", hostID: "AAAAAA"
+            kind: .awaitingPairingCode, title: "Pairing with Laptop", body: "Another body", hostID: "AAAAAA"
         )
 
         XCTAssertEqual(first.identifier, second.identifier)
@@ -451,8 +451,10 @@ final class PeeringPolicyTests: XCTestCase {
             deliberate: true
         )
 
-        XCTAssertNotNil(onTheWay)
-        XCTAssertNotNil(userEnded, "a deliberate end is not a resume, whatever the caller passes")
+        XCTAssertEqual(onTheWay?.kind, .connectionEnded)
+        XCTAssertEqual(onTheWay?.body, "The Mac refused the connection.")
+        XCTAssertEqual(userEnded?.kind, .connectionEnded, "a deliberate end is not a resume, whatever the caller passes")
+        XCTAssertEqual(userEnded?.body, "The connection ended.")
     }
 
     /// Both routes into the prompt produce the same notification, so a session arriving twice replaces its banner.

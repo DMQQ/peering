@@ -58,11 +58,13 @@ struct SessionPathTests {
         #expect(!path.usedDirectPath)
     }
 
-    @Test("every kind has a diagnostics name")
+    @Test("every kind has a diagnostics name of its own, so a relayed session cannot be exported as a direct one")
     func diagnostics() {
-        for kind in PathKind.allCases {
-            #expect(!SessionPath(dialled: .relay, moved: kind).diagnosticsName.isEmpty)
-        }
+        let names = PathKind.allCases.map { SessionPath(dialled: .relay, moved: $0).diagnosticsName }
+        #expect(!names.contains(""))
+        #expect(Set(names).count == PathKind.allCases.count)
+        #expect(SessionPath(dialled: .relay).diagnosticsName == "relay")
+        #expect(SessionPath(dialled: .relay, moved: .lan).diagnosticsName == "LAN")
     }
 }
 

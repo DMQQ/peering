@@ -88,19 +88,14 @@ struct MosaicRearrangementTests {
         #expect(MosaicRearrangement.engineOrder(previous: [0, 1], sources: windows, slots: windows) == nil)
     }
 
-    @Test("a tile whose window moved keeps the same source in the same place")
-    func everyWindowIsDrawnOnce() {
-        for slots in [windows, windows.reversed(), ["f", "e", "d", "c", "b", "a"], ["b", "a", "d", "c", "f", "e"]] {
-            guard let order = MosaicRearrangement.engineOrder(
-                previous: MosaicRearrangement.identity(count: 6),
-                sources: windows,
-                slots: Array(slots)
-            ) else {
-                Issue.record("every arrangement of the same windows has an order")
-                return
-            }
-            #expect(Set(order) == Set(0..<6))
-            #expect(order.count == 6)
-        }
+    @Test("every tile is drawn from its own window's capture, whatever the arrangement", arguments: [
+        (["f", "e", "d", "c", "b", "a"], [5, 4, 3, 2, 1, 0]),
+        (["b", "a", "d", "c", "f", "e"], [1, 0, 3, 2, 5, 4]),
+        (["b", "c", "d", "e", "f", "a"], [1, 2, 3, 4, 5, 0]),
+    ])
+    func everyWindowKeepsItsCapture(slots: [String], expected: [Int]) {
+        #expect(MosaicRearrangement.engineOrder(
+            previous: MosaicRearrangement.identity(count: 6), sources: windows, slots: slots
+        ) == expected)
     }
 }

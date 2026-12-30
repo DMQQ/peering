@@ -58,4 +58,21 @@ struct DockLayoutTests {
         #expect(DockLayout(stored: layout.stored) == layout)
         #expect(DockLayout(stored: "nonsense") == DockLayout())
     }
+
+    /// Written out by hand: a renamed or added key would pass a round trip and still reset every dock on update.
+    @Test("text stored by a shipped build is read back whole")
+    func storedByAShippedBuild() {
+        let layout = DockLayout(stored: """
+        {"order":["escape","custom:1","sources"],"hidden":["keys"],
+         "shortcuts":[{"id":"custom:1","label":"Shot","keyCode":21,"modifiers":1179648}],
+         "pinned":{"mac-1":[{"bundleIdentifier":"com.apple.Safari","title":"Safari"}]},
+         "showsAppActions":false}
+        """)
+        #expect(layout.arranged(offered) == ["escape", "custom:1", "sources", "trackpad"])
+        #expect(layout.shortcut("custom:1")?.label == "Shot")
+        #expect(layout.shortcut("custom:1")?.keyCode == 21)
+        #expect(layout.shortcut("custom:1")?.modifiers == [.command, .shift])
+        #expect(layout.pins(host: "mac-1") == [DockLayout.PinnedApp(bundleIdentifier: "com.apple.Safari", title: "Safari")])
+        #expect(!layout.showsAppActions)
+    }
 }

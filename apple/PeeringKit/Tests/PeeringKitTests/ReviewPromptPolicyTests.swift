@@ -39,11 +39,11 @@ struct ReviewPromptPolicyTests {
     }
 
     @Test func notDueAgainInsideTheCooldown() {
-        #expect(!isDue(tally(sessions: 9, askedAt: start.addingTimeInterval(10 * day)), after: 100))
+        #expect(!isDue(tally(sessions: 9, askedAt: start.addingTimeInterval(10 * day)), after: 129.99))
     }
 
     @Test func dueAgainAfterTheCooldown() {
-        #expect(isDue(tally(sessions: 9, askedAt: start.addingTimeInterval(10 * day)), after: 131))
+        #expect(isDue(tally(sessions: 9, askedAt: start.addingTimeInterval(10 * day)), after: 130))
     }
 
     @Test func neverOverAPaywallOrAPendingOffer() {

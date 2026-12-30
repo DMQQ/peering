@@ -68,25 +68,18 @@ final class AgentTranscriptTests: XCTestCase {
         XCTAssertEqual(transcript.lastIndex, 7)
     }
 
-    func testRebuildFromReplayWithALiveEventAlreadyApplied() {
-        let live = [event(4, .textDelta(text: "live"))]
+    func testAReplayThatOverlapsWhatIsShownAddsOnlyWhatIsMissing() {
+        var transcript = AgentTranscript()
+        transcript.apply(event(1, .userPrompt(text: "hi")))
+        transcript.apply(event(2, .turnStarted))
+        transcript.apply(event(3, .textDelta(text: "Hel")))
 
-        var rebuilt = AgentTranscript()
-        rebuilt.apply(event(1, .userPrompt(text: "hi")))
-        rebuilt.apply(event(2, .turnStarted))
-        rebuilt.apply(event(3, .textDelta(text: "Hel")))
-        // The replay of 1...4 arrives after 4 has already been delivered live.
-        rebuilt.apply([event(1, .userPrompt(text: "hi")), event(2, .turnStarted),
-                       event(3, .textDelta(text: "Hel")), event(4, .textDelta(text: "lo"))])
+        transcript.apply([event(1, .userPrompt(text: "hi")), event(2, .turnStarted),
+                          event(3, .textDelta(text: "Hel")), event(4, .textDelta(text: "lo"))])
 
-        var clean = AgentTranscript()
-        clean.apply([event(1, .userPrompt(text: "hi")), event(2, .turnStarted),
-                     event(3, .textDelta(text: "Hel")), event(4, .textDelta(text: "lo"))])
-
-        XCTAssertEqual(reply(rebuilt), reply(clean))
-        XCTAssertEqual(rebuilt.lastIndex, clean.lastIndex)
-        XCTAssertEqual(rebuilt.items.count, clean.items.count)
-        XCTAssertFalse(live.isEmpty)
+        XCTAssertEqual(reply(transcript), "Hello")
+        XCTAssertEqual(transcript.lastIndex, 4)
+        XCTAssertEqual(transcript.items.count, 2)
     }
 
     func testResetForAFullRebuild() {

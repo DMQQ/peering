@@ -49,4 +49,11 @@ import Testing
         let existing = [ScreenTextItem(kind: .code, value: "482913")]
         #expect(ScreenTextModelPrompt.accepted("Code | 482913", lines: ["code 482913"], existing: existing).isEmpty)
     }
+
+    @Test("a busy screen gives the first twelve things found, in reading order", arguments: [1, 20])
+    func stopsAtTwelve(codesPerLine: Int) {
+        let codes = (0..<20).map { String(40_001 + $0) }
+        let lines = stride(from: 0, to: codes.count, by: codesPerLine).map { codes[$0..<min($0 + codesPerLine, codes.count)].joined(separator: ", ") }
+        #expect(ScreenTextExtractor.items(fromLines: lines).map(\.value) == Array(codes.prefix(12)))
+    }
 }

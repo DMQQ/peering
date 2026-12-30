@@ -36,9 +36,17 @@ final class TourCalloutTests: XCTestCase {
         let hole = CGRect(x: 300, y: 200, width: 80, height: 44)
         let placement = TourCallout.placement(hole: hole, cardSize: card, in: phone)
 
-        XCTAssertLessThanOrEqual(placement.caretX, placement.frame.maxX - 22)
-        XCTAssertGreaterThanOrEqual(placement.caretX, placement.frame.minX + 22)
-        XCTAssertLessThanOrEqual(placement.frame.maxX, phone.width - 16)
+        XCTAssertEqual(placement.caretX, hole.midX)
+        XCTAssertEqual(placement.frame.maxX, phone.width - 16)
+    }
+
+    /// At the very edge the caret stops where the card's corner begins, still as near the control as it goes.
+    func testTheCaretStaysOffTheCardsCorner() {
+        let atTheRight = TourCallout.placement(hole: CGRect(x: 370, y: 200, width: 20, height: 44), cardSize: card, in: phone)
+        XCTAssertEqual(atTheRight.caretX, atTheRight.frame.maxX - 22)
+
+        let atTheLeft = TourCallout.placement(hole: CGRect(x: 4, y: 200, width: 20, height: 44), cardSize: card, in: phone)
+        XCTAssertEqual(atTheLeft.caretX, atTheLeft.frame.minX + 22)
     }
 
     func testTheCardStaysOnTheScreen() {

@@ -37,8 +37,9 @@ struct JustifiedRowsTests {
     @Test("rows take their target heights in turn, so the layout is loose")
     func targetsCycle() {
         let rows = JustifiedRows.pack(aspects: Array(repeating: 1.0, count: 12), width: 200, targetHeights: [60, 100], gap: 0)
-        #expect(rows.count >= 3)
-        #expect(rows[0].height < rows[1].height)
+        // At 60 the fourth square goes past 200 and shrinks the row to 50; at 100 two squares are exactly 200.
+        #expect(rows.map(\.height) == [50, 100, 50, 100])
+        #expect(rows.map(\.indices.count) == [4, 2, 4, 2])
     }
 
     @Test("nothing to pack gives no rows")

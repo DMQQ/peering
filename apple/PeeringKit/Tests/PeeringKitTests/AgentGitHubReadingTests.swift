@@ -121,4 +121,25 @@ struct AgentGitHubReadingTests {
         #expect(AgentGitHubOffer.canCreatePullRequest(empty))
         #expect(!AgentGitHubOffer.canCreatePullRequest(.failure("no gh")))
     }
+
+    @Test("gh's own errors become one plain sentence", arguments: [
+        ("none of the git remotes configured for this repository point to a known GitHub host.", "This folder has no remote on GitHub."),
+        ("no git remotes found", "This folder has no remote on GitHub."),
+        ("failed to run git: fatal: not a git repository (or any of the parent directories): .git", "This folder is not in a git repository."),
+        ("You are not logged in to any GitHub hosts.", "gh on this Mac is not signed in to GitHub. Run gh auth login there once."),
+        ("", "gh stopped without saying why."),
+        (" \n", "gh stopped without saying why."),
+        ("HTTP 502: Bad Gateway\n", "HTTP 502: Bad Gateway"),
+    ])
+    func aFailureIsPutPlainly(output: String, sentence: String) {
+        #expect(AgentGitHubReading.problem(in: output) == sentence)
+    }
+
+    /// The reason comes last in what gh prints, after its progress.
+    @Test func anOverlongFailureKeepsItsEnd() {
+        let output = String(repeating: "fetching ", count: 1_000) + "GraphQL: Something broke"
+        let problem = AgentGitHubReading.problem(in: output)
+        #expect(problem.count == 1_200)
+        #expect(problem.hasSuffix("fetching GraphQL: Something broke"))
+    }
 }

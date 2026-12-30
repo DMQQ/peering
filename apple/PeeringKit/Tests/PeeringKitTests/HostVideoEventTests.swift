@@ -12,16 +12,22 @@ struct HostVideoEventTests {
         #expect(HostVideoEvent.SourceKind(.application(901)) == .application)
     }
 
-    @Test func everyEventNameIsAHostEventAndNoTwoShareOne() {
-        let names = HostVideoEvent.Name.allCases.map(\.rawValue)
-        #expect(names.allSatisfy { $0.hasPrefix("host_") })
-        #expect(Set(names).count == names.count)
+    /// Reports are filed under these names, so a rename silently empties the ones built on it.
+    @Test func theEventNamesAreTheOnesReportsAreBuiltOn() {
+        #expect(Set(HostVideoEvent.Name.allCases.map(\.rawValue)) == [
+            "host_capture_started", "host_capture_failed", "host_capture_first_frame", "host_capture_no_frames",
+            "host_capture_recovery", "host_capture_wedged", "host_capture_stopped", "host_source_requested",
+            "host_video_client", "host_keyframe", "host_notice_sent", "host_video_health",
+        ])
     }
 
-    @Test func everyPropertyKeyIsSnakeCaseAndNoTwoShareOne() {
-        let keys = HostVideoEvent.Key.allCases.map(\.rawValue)
-        #expect(keys.allSatisfy { $0 == $0.lowercased() && !$0.contains(" ") })
-        #expect(Set(keys).count == keys.count)
+    @Test func thePropertyKeysAreTheOnesReportsAreBuiltOn() {
+        #expect(Set(HostVideoEvent.Key.allCases.map(\.rawValue)) == [
+            "source_kind", "display_builtin", "display_main", "displays", "trigger", "ms", "resolution", "frame_rate", "codec",
+            "failure", "error_code", "attempts", "pipeline_empty", "idle_samples", "verdict", "frames_delivered", "frames_encoded",
+            "encoder_dropped", "frames_sent", "send_dropped", "dropped_awaiting_keyframe", "keyframes_sent", "kbps", "interval_s",
+            "step", "cause", "delay_s", "site", "reason", "outcome", "change", "viewers", "paused", "notice", "transport",
+        ])
     }
 
     @Test func aCaptureStartCarriesItsSourceTriggerTimeAndFormat() {

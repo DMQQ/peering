@@ -218,16 +218,17 @@ struct PictureViewportMachineTests {
         #expect(abs(machine.user.pan.width) <= limit.width + 0.01)
     }
 
-    @Test("zoomed out to fit with no cover, the pan is back at the middle")
-    func fitBringsPanHome() {
+    @Test("a picture pinched smaller than the screen may rest only a little off the middle")
+    func aSmallPictureStaysNearTheMiddle() {
         var machine = Self.machine()
-        machine.pinch(by: 2, around: CGPoint(x: 300, y: 300))
-        machine.endPinch()
-        machine.pinch(by: 0.4, around: CGPoint(x: 300, y: 300))
-        machine.endPinch()
+        for step in [2, 0.4] {
+            machine.pinch(by: step, around: CGPoint(x: 380, y: 300))
+            machine.endPinch()
+        }
         Self.settle(&machine)
-        #expect(machine.user.zoom < 1.01)
-        #expect(abs(machine.user.pan.width) <= 80)
+        #expect(abs(machine.user.zoom - 0.8) < 0.001)
+        // The fingers left it 36 to the side; at 0.8 it is allowed 32. The 20 it is off vertically is inside that.
+        #expect(abs(machine.user.pan.width - 32) < 0.1 && abs(machine.user.pan.height + 20) < 0.1)
     }
 
     @Test("a turn of the phone brings a pan from the other orientation inside the new range")

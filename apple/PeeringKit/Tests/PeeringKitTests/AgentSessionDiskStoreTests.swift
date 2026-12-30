@@ -82,4 +82,26 @@ import Testing
     @Test func aMissingFolderLoadsNothing() {
         #expect(AgentSessionDiskStore(directory: scratch()).loadAll().isEmpty)
     }
+
+    /// The Mac archives chats at launch by this date, so it must be the last write and not the day the chat was made.
+    @Test func aChatsLastActivityIsWhenItsFileWasLastWritten() throws {
+        let directory = scratch()
+        let store = AgentSessionDiskStore(directory: directory)
+        let (idle, busy) = (record(), record())
+        let (longAgo, recently) = (Date(timeIntervalSince1970: 1_710_000_000), Date(timeIntervalSince1970: 1_790_000_000))
+        for (chat, written) in [(idle, longAgo), (busy, recently)] {
+            try store.save(chat)
+            let path = directory.appendingPathComponent("\(chat.id.uuidString).json").path
+            try FileManager.default.setAttributes([.modificationDate: written], ofItemAtPath: path)
+        }
+
+        let loaded = Dictionary(uniqueKeysWithValues: store.loadAllWithActivity().map { ($0.record.id, $0.lastActivity) })
+        #expect(loaded == [idle.id: longAgo, busy.id: recently])
+
+        let beforeSaving = Date()
+        try store.save(idle)
+        let resaved = try #require(store.loadAllWithActivity().first { $0.record.id == idle.id })
+        #expect(resaved.record == idle)
+        #expect(resaved.lastActivity >= beforeSaving.addingTimeInterval(-1))
+    }
 }

@@ -3,18 +3,26 @@ import Testing
 @testable import PeeringKit
 
 @Suite struct SessionResumeTerminalTests {
-    @Test(arguments: [
-        ClientSession.FailureReason.pinMismatch, .hostIDMismatch, .noPinOnFile, .protocolMismatch,
-    ])
-    func aTrustOrVersionProblemStopsTheLadderEvenAfterTheMacWasReady(reason: ClientSession.FailureReason) {
-        #expect(SessionResume.failureAction(hasBeenReady: true, reason: reason) == .stopAndShowFailure)
+    /// No `default`: a new reason does not build until somebody decides whether a redial can cure it.
+    private func onlyThePersonCanFix(_ reason: ClientSession.FailureReason) -> Bool {
+        switch reason {
+        case .pinMismatch, .hostIDMismatch, .noPinOnFile, .protocolMismatch, .anotherDevice:
+            true
+        case .busy, .identity, .handshake, .pairingRefused, .pairingNotSaved, .pinsUnreadable, .timedOut, .hostClosed, .refused,
+             .transport, .relay, .hostReportedError, .unresponsive, .unresponsiveAfterCheck, .videoLost, .other:
+            false
+        }
     }
 
-    @Test(arguments: [
-        ClientSession.FailureReason.timedOut, .transport, .relay, .refused, .hostClosed, .pinsUnreadable, .handshake, .other,
-    ])
-    func anOrdinaryFailureStillRetriesAfterTheMacWasReady(reason: ClientSession.FailureReason) {
-        #expect(SessionResume.failureAction(hasBeenReady: true, reason: reason) == .retrySilently)
+    @Test("a Mac that was ready is redialled unless only the person can fix what failed", arguments: ClientSession.FailureReason.allCases)
+    func whichFailuresStopTheLadder(reason: ClientSession.FailureReason) {
+        #expect(SessionResume.isTerminal(reason) == onlyThePersonCanFix(reason))
+        #expect(SessionResume.failureAction(hasBeenReady: true, reason: reason) == (onlyThePersonCanFix(reason) ? .stopAndShowFailure : .retrySilently))
+    }
+
+    @Test("a first connection that fails is shown, whatever the reason", arguments: ClientSession.FailureReason.allCases)
+    func aFirstConnectionIsNeverRetried(reason: ClientSession.FailureReason) {
+        #expect(SessionResume.failureAction(hasBeenReady: false, reason: reason) == .stopAndShowFailure)
     }
 
     @Test func aMacThatNeverBeganItsStreamStopsTheLadderThoughALostPictureRetries() {

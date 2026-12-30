@@ -110,11 +110,9 @@ struct LiveActivityPushBuilderTests {
         #expect(decoded.hostName == "Studio")
     }
 
-    @Test("the host key is short, stable, and not the id")
+    /// The phone and the Mac ship separately and must compute the same key, so the value itself is pinned.
+    @Test("the host key is the first six bytes of the id's SHA-256, in hex")
     func hostKey() {
-        let key = HostKey.of("0F3C9A52-AAAA-BBBB-CCCC-123456789ABC")
-        #expect(key.count == 12)
-        #expect(key == HostKey.of("0F3C9A52-AAAA-BBBB-CCCC-123456789ABC"))
-        #expect(key != HostKey.of("another"))
+        #expect(HostKey.of("0F3C9A52-AAAA-BBBB-CCCC-123456789ABC") == "7f8bf5f74125")
     }
 }

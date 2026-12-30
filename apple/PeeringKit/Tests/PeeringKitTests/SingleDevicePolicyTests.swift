@@ -27,14 +27,12 @@ struct SingleDevicePolicyTests {
         #expect(SingleDevicePolicy.decide(newcomer: "b", others: others) == .refuse)
     }
 
-    @Test func aBackgroundedPhoneKeepsTheMacLongerThanAForegroundOne() {
-        let others = [SingleDevicePolicy.Peer(clientID: "a", silence: 60, inBackground: true)]
-        #expect(SingleDevicePolicy.decide(newcomer: "b", others: others) == .refuse)
-    }
-
-    @Test func aBackgroundedPhoneThatNeverReturnsIsReplacedEventually() {
-        let others = [SingleDevicePolicy.Peer(clientID: "a", silence: 200, inBackground: true)]
-        #expect(SingleDevicePolicy.decide(newcomer: "b", others: others) == .admit(evicting: ["a"]))
+    @Test("a silent phone keeps the Mac for 20 seconds in the foreground and 180 in the background", arguments: [
+        (19.9, false, false), (20, false, true), (179.9, true, false), (180, true, true),
+    ])
+    func theSilenceAPhoneIsAllowed(silence: Double, inBackground: Bool, isReplaced: Bool) {
+        let others = [SingleDevicePolicy.Peer(clientID: "a", silence: silence, inBackground: inBackground)]
+        #expect(SingleDevicePolicy.decide(newcomer: "b", others: others) == (isReplaced ? .admit(evicting: ["a"]) : .refuse))
     }
 
     @Test func aPairedPhoneCanTakeOverFromAPresentOne() {

@@ -23,8 +23,8 @@ import Testing
 
     @Test func itGoesStaleAfterThreeDays() {
         let opened = Date(timeIntervalSince1970: 0)
-        #expect(activity(at: opened).isFresh(at: opened.addingTimeInterval(2 * 24 * 3600)))
-        #expect(!activity(at: opened).isFresh(at: opened.addingTimeInterval(4 * 24 * 3600)))
+        #expect(activity(at: opened).isFresh(at: opened.addingTimeInterval(3 * 24 * 3600 - 1)))
+        #expect(!activity(at: opened).isFresh(at: opened.addingTimeInterval(3 * 24 * 3600)))
     }
 
     @Test func closingTheChatClearsItsRecordAndOnlyIts() {

@@ -71,4 +71,19 @@ struct NotificationHoldQueueTests {
         queue.requeue(taken)
         #expect(queue.drain(now: start).map(\.item) == ["first", "second"])
     }
+
+    @Test func whatIsPutBackPastTheCapacityDropsTheOldest() {
+        var queue = NotificationHoldQueue<Int>()
+        for index in 0..<16 {
+            _ = queue.add(index, token: "t\(index)", source: nil, answerable: true, now: start)
+        }
+        let taken = queue.drain(now: start)
+        for index in 16..<19 {
+            _ = queue.add(index, token: "t\(index)", source: nil, answerable: true, now: start.addingTimeInterval(1))
+        }
+
+        queue.requeue(taken)
+
+        #expect(queue.drain(now: start.addingTimeInterval(1)).map(\.item) == Array(3..<19))
+    }
 }

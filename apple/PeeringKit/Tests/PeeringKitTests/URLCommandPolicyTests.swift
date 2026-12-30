@@ -1,4 +1,5 @@
 import Foundation
+import RemoteCore
 import Testing
 
 @testable import PeeringKit
@@ -20,6 +21,15 @@ struct URLCommandPolicyTests {
         #expect(parse("peering://send") == .receiveShared)
         #expect(URLCommandPolicy.decide(.receiveShared, isLocked: false, hasLiveSession: true, hasLiveShells: true) == .run)
         #expect(URLCommandPolicy.decide(.receiveShared, isLocked: true, hasLiveSession: false, hasLiveShells: false) == .holdUntilUnlock)
+    }
+
+    /// What the system camera opens after reading the code on the Mac's screen. The link is kept whole: the secret in it proves the scan.
+    @Test func aScannedPairingCodeOpensPairingWithTheWholeLink() throws {
+        let text = "peering://pair?code=123456&secret=5e5e"
+        let url = try #require(URL(string: text))
+        #expect(parse(text) == .pairingCode(url))
+        #expect(parse(PairingPayload.encode(code: "123456", secret: Data([0x5E, 0x5E]))) == .pairingCode(url))
+        #expect(decide(.pairingCode(url), session: true, shells: true) == .run)
     }
 
     @Test func aChatLinkNeedsAChatID() {

@@ -113,12 +113,8 @@ struct MosaicZoomTests {
     func theDeviceShapeLands() {
         // Degenerate-pair guard: a window of the tile's own aspect never letterboxes, so use a real portrait tap.
         let viewport = CGSize(width: 430, height: 932)
-        for window in [
-            CGSize(width: 1920, height: 1050),
-            CGSize(width: 902, height: 1126),
-            CGSize(width: 1512, height: 982),
-            CGSize(width: 600, height: 1400)
-        ] {
+        var landed = 0
+        for window in [(1920, 1050), (902, 1126), (1512, 982), (600, 1400)].map({ CGSize(width: $0.0, height: $0.1) }) {
             for count in [2, 3, 4, 5, 6, 9] {
                 for aspect in [0.75, 1.0, 1.19, 1.54, 1.78, 2.0, 2.6, 3.0] {
                     let choices = (0..<count).map { MosaicChoice(source: .window(UInt32($0 + 1))) }
@@ -144,7 +140,7 @@ struct MosaicZoomTests {
                         let rest = scale.base(pixelSize: window, in: viewport)
                         guard let after = drawn(pixelSize: window, bounds: viewport, zoom: rest)
                         else { continue }
-
+                        landed += 1
                         #expect(close(end, after), """
                             window \(window), \(count) tiles, aspect \(aspect), tile \(index) of \
                             a \(layout.canvas) canvas: the movement ends at \(end) and the \
@@ -154,6 +150,8 @@ struct MosaicZoomTests {
                 }
             }
         }
+        // 4 windows, 8 aspects and 2 + 3 + 4 + 5 + 6 + 9 tiles: every one of them has a movement.
+        #expect(landed == 4 * 8 * 29)
     }
 
     @Test("the way back ends where the arrangement's own rest state is")
@@ -339,11 +337,13 @@ struct MosaicZoomTests {
     func fillDiffersByPicture() {
         // Aiming at the canvas fill leaves the window wrongly sized until the stream arrives.
         let viewport = upright
-        let layout = layout(count: 4, viewport: viewport)
+        let layout = layout(count: 2, viewport: viewport)
         let scale = PictureScale(scalesToFill: true, inset: 0)
 
-        #expect(scale.base(pixelSize: layout.canvas, in: viewport)
-            != scale.base(pixelSize: windowPixels, in: viewport))
+        // The window fits the width, 255.2 points tall, so filling the 852 takes 3.338.
+        #expect(abs(scale.base(pixelSize: windowPixels, in: viewport) - 3.338) < 0.001)
+        // Two such windows one above the other are twice as tall, and take half of that.
+        #expect(abs(scale.base(pixelSize: layout.canvas, in: viewport) - 1.669) < 0.01)
     }
 
     @Test("the margin a picture is drawn inside is counted once, not twice")
