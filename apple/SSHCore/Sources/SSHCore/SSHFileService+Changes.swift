@@ -24,7 +24,7 @@ extension SSHFileService {
             case .rename(let path, let name):
                 return try await Self.rename(at: path, to: name, over: sftp)
             case .delete(let path):
-                return try await Self.delete(at: path, start: start, over: sftp)
+                return try await Self.delete(at: path, start: start, in: SFTPRemoteTree(client: sftp))
             }
         }
     }
@@ -80,64 +80,61 @@ extension SSHFileService {
     }
 
     /// The walk happens before any delete, so the failure modes are "nothing happened" and "it worked", never half a tree, and a folder too large is refused while intact.
-    /// A symbolic link is removed as a link and never descended into; `getAttributes` follows links, so entry types come from the parent's listing.
+    /// A symbolic link is removed as a link and never descended into.
     static func delete(
         at path: String,
         start: String?,
-        over sftp: SFTPClient
+        in tree: some SSHRemoteTree
     ) async throws -> String {
         let name = (path as NSString).lastPathComponent
         // Guard rails against a bug, not a user. Containment, not equality: with the login directory at `/home/dmq`, equality would leave `/home` deletable. The root is refused on its own, since the start may not be known yet.
         guard path != "/", !(start.map { pathContains($0, path) } ?? false) else {
             throw SSHSessionError.browse("That is too much of the server to delete.")
         }
-        guard let root = try? await sftp.getAttributes(at: path) else {
+        let parent = (path as NSString).deletingLastPathComponent
+        guard let target = try await tree.entries(in: parent.isEmpty ? "." : parent).first(where: { $0.name == name }) else {
             throw SSHSessionError.browse("That is no longer there.")
         }
-        // A file or any link: one `remove`, no walking, which keeps a link's target out of it.
-        guard root.permissions.map({ $0 & 0o170_000 == 0o040_000 }) == true else {
-            try await sftp.remove(at: path)
+        guard target.isFolder else {
+            try await tree.removeFile(at: path)
             return "deleted \(name)"
         }
 
-        // Each entry's type is decided in the walk: `getAttributes` at removal time follows links, so a link could come back as a folder and be `rmdir`'d.
-        var doomed: [(path: String, isFolder: Bool)] = []
-        var pending = [path]
-        var count = 0
+        let doomed = try await contents(of: path, in: tree)
+        // Reversed for a post-order delete without recursion: every child is removed before its parent.
+        for entry in doomed.reversed() {
+            if entry.isFolder {
+                try await tree.removeEmptyFolder(at: entry.path)
+            } else {
+                try await tree.removeFile(at: entry.path)
+            }
+        }
+        try await tree.removeEmptyFolder(at: path)
 
+        return doomed.isEmpty ? "deleted folder \(name)" : "deleted \(name) and \(doomed.count) more"
+    }
+
+    /// Everything under a folder, each parent before its children.
+    private static func contents(
+        of root: String,
+        in tree: some SSHRemoteTree
+    ) async throws -> [(path: String, isFolder: Bool)] {
+        var found: [(path: String, isFolder: Bool)] = []
+        var pending = [root]
         while let folder = pending.popLast() {
-            let listed = try await sftp.listDirectory(atPath: folder)
-            for component in listed.flatMap(\.components) {
-                let entry = component.filename
-                guard entry != ".", entry != ".." else { continue }
-                count += 1
+            for entry in try await tree.entries(in: folder) where entry.name != "." && entry.name != ".." {
                 // Refused rather than truncated: half a delete is the outcome to avoid. The cap is also a time bound, since SFTP is a round trip per entry on the shared command loop.
-                guard count <= maximumDeleteEntries else {
+                guard found.count < maximumDeleteEntries else {
                     throw SSHSessionError.browse(
                         "That folder has more in it than this app will delete in one go (\(maximumDeleteEntries) entries). Delete it on the server instead."
                     )
                 }
-
-                let child = folder.hasSuffix("/") ? folder + entry : folder + "/" + entry
-                // The entry's own type bits from the parent's listing: a link is a file here.
-                let isFolder = (component.attributes.permissions ?? 0) & 0o170_000 == 0o040_000
-                doomed.append((child, isFolder))
-                // Descended into only for a real folder; walking through a link would delete the tree on the other side.
-                if isFolder { pending.append(child) }
+                let child = folder.hasSuffix("/") ? folder + entry.name : folder + "/" + entry.name
+                found.append((child, entry.isFolder))
+                if entry.isFolder { pending.append(child) }
             }
         }
-
-        // Reversed for a post-order delete without recursion: every child is removed before its parent.
-        for entry in doomed.reversed() {
-            if entry.isFolder {
-                try await sftp.rmdir(at: entry.path)
-            } else {
-                try await sftp.remove(at: entry.path)
-            }
-        }
-        try await sftp.rmdir(at: path)
-
-        return doomed.isEmpty ? "deleted folder \(name)" : "deleted \(name) and \(doomed.count) more"
+        return found
     }
 
     /// A thousand, a figure about the connection: each entry is a round trip on the loop every keystroke shares, so ten thousand files would freeze the terminal for minutes.
