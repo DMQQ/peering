@@ -28,13 +28,26 @@ public enum AgentSpendingGuard {
     }
 
     /// A cap typed in the phone's sheet, or nil when the field is empty or not a positive number.
+    /// A mark that is not the locale's decimal one separates thousands when groups of three follow it ("1,000"), and is taken for the decimal mark otherwise ("2,5").
     public static func parsedCost(_ text: String, locale: Locale = .current) -> Double? {
-        let trimmed = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: "$", with: "")
-        guard !trimmed.isEmpty else { return nil }
-        let normalised = trimmed.replacingOccurrences(of: locale.decimalSeparator ?? ".", with: ".")
-        guard let value = Double(normalised), value > 0, value.isFinite else { return nil }
+        let trimmed = text.replacingOccurrences(of: "$", with: "").trimmingCharacters(in: .whitespaces)
+        let halves = trimmed.components(separatedBy: locale.decimalSeparator ?? ".")
+        guard halves.count <= 2, var whole = halves.first else { return nil }
+        var fraction = halves.count == 2 ? halves[1] : ""
+
+        let groups = whole.components(separatedBy: groupingMarks)
+        if groups.count > 1, groups.dropFirst().allSatisfy({ $0.count == 3 }) {
+            whole = groups.joined()
+        } else if groups.count == 2, halves.count == 1 {
+            (whole, fraction) = (groups[0], groups[1])
+        }
+        let digits = whole + fraction
+        guard !digits.isEmpty, digits.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
+        guard let value = Double("\(whole).\(fraction)0"), value > 0, value.isFinite else { return nil }
         return value
     }
+
+    private static let groupingMarks = CharacterSet(charactersIn: ".,'\u{2019}").union(.whitespaces)
 
     /// 1 to 100, or nil.
     public static func parsedPercent(_ text: String) -> Int? {
