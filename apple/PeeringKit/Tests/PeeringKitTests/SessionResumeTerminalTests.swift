@@ -6,9 +6,9 @@ import Testing
     /// No `default`: a new reason does not build until somebody decides whether a redial can cure it.
     private func onlyThePersonCanFix(_ reason: ClientSession.FailureReason) -> Bool {
         switch reason {
-        case .pinMismatch, .hostIDMismatch, .noPinOnFile, .protocolMismatch, .anotherDevice:
+        case .pinMismatch, .hostIDMismatch, .noPinOnFile, .protocolMismatch, .anotherDevice, .pairingRefused, .pairingNotSaved:
             true
-        case .busy, .identity, .handshake, .pairingRefused, .pairingNotSaved, .pinsUnreadable, .timedOut, .hostClosed, .refused,
+        case .busy, .identity, .handshake, .pinsUnreadable, .timedOut, .hostClosed, .refused,
              .transport, .relay, .hostReportedError, .unresponsive, .unresponsiveAfterCheck, .videoLost, .other:
             false
         }
