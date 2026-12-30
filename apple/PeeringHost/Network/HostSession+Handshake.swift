@@ -161,7 +161,8 @@ extension HostSession {
             hostAppBuild: build.appBuild,
             hostSystemVersion: build.systemVersion,
             skipsUnknownMessages: true,
-            unpairsOnRequest: true
+            unpairsOnRequest: true,
+            hostModel: ProductName.ofThisMac
         )
     }
 }

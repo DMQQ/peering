@@ -57,6 +57,9 @@ enum WirePayloadSamples {
         ("serverHelloSkippingUnknown", ServerHello(
             serverID: "mac-1", hostName: "Mac", protocolVersion: 21, alreadyPaired: true, skipsUnknownMessages: true
         )),
+        ("serverHelloNamingItsModel", ServerHello(
+            serverID: "mac-1", hostName: "Mac", protocolVersion: 21, alreadyPaired: true, hostModel: "iMac19,1"
+        )),
         ("pairingCommit", PairingCommit(commitment: Data([1, 2]))),
         ("pairingReveal", PairingReveal(ephemeralPublicKey: Data([3, 4]), nonce: Data([5, 6]))),
         ("pairConfirm", PairConfirm(accepted: true, proof: Data([7]))),

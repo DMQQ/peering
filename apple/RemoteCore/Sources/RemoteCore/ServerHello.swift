@@ -60,6 +60,9 @@ public struct ServerHello: Codable, Sendable, Equatable {
     /// Whether this host unpairs a phone that sends ``MessageKind/unpair``. `nil` reads as no: an older host does not know the kind.
     public var unpairsOnRequest: Bool?
 
+    /// The computer's product name (`"MacBook Pro (14-inch, 2023)"`), or its model identifier where it has none. A phone draws the host as it. `nil` as ``hostAppVersion``.
+    public var hostModel: String?
+
     public init(
         serverID: String,
         hostName: String,
@@ -82,7 +85,8 @@ public struct ServerHello: Codable, Sendable, Equatable {
         hostAppBuild: String? = nil,
         hostSystemVersion: String? = nil,
         skipsUnknownMessages: Bool? = nil,
-        unpairsOnRequest: Bool? = nil
+        unpairsOnRequest: Bool? = nil,
+        hostModel: String? = nil
     ) {
         self.serverID = serverID
         self.hostName = hostName
@@ -106,5 +110,6 @@ public struct ServerHello: Codable, Sendable, Equatable {
         self.hostSystemVersion = hostSystemVersion
         self.skipsUnknownMessages = skipsUnknownMessages
         self.unpairsOnRequest = unpairsOnRequest
+        self.hostModel = hostModel
     }
 }
