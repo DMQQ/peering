@@ -41,7 +41,7 @@ struct ReconnectingCard: View {
                 ) {
                     ReconnectingSteps(checklist: ReconnectChecklist(stage: stage, reached: reached, origin: origin), attempt: attempt)
                 } buttons: {
-                    buttons(offersRetry: offersRetry).opacity(reached == .recovered ? 0 : 1)
+                    buttons(offersRetry: offersRetry)
                 }
             }
             .contentShape(Rectangle())

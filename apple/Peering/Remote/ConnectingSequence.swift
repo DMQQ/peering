@@ -57,7 +57,6 @@ struct ConnectingSequence: View {
                 } else if let disconnect {
                     Button(action: disconnect) { DisconnectLabel() }
                         .buttonStyle(RailButtonStyle(scale: 0.96, haptic: true))
-                        .opacity(isFinishing ? 0 : 1)
                 }
             }
             .opacity(arrival.isInCard ? 0 : 1)
