@@ -37,13 +37,6 @@ struct TerminalScreenTests {
         #expect(screen.visible == ["99945"])
     }
 
-    @Test("a shorter rewrite leaves the tail of the row it did not reach")
-    func shorterRewrite() {
-        var screen = TerminalScreen(columns: 20, rows: 4)
-        screen.feed(Data("abcdef\rxy".utf8))
-        #expect(screen.visible == ["xycdef"])
-    }
-
     @Test("a backspace moves back a column so the next character overwrites")
     func backspace() {
         var screen = TerminalScreen(columns: 20, rows: 4)

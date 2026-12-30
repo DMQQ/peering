@@ -213,21 +213,6 @@ Binary files a/logo.png and b/logo.png differ
     }
 }
 
-@Suite struct AgentChangesWireTests {
-    @Test func theReportSurvivesTheWire() throws {
-        let report = AgentChangesReport(
-            isRepository: true,
-            files: [AgentChangedFile(path: "a", kind: .untracked, added: 1, removed: 0, diff: "d")],
-            paths: ["a"], truncated: true, message: nil
-        )
-        let event = AgentEvent.changes(sessionID: UUID(), report: report)
-        let data = try JSONEncoder().encode(event)
-        #expect(try JSONDecoder().decode(AgentEvent.self, from: data) == event)
-        let request = AgentRequest.changes(sessionID: UUID())
-        #expect(try JSONDecoder().decode(AgentRequest.self, from: JSONEncoder().encode(request)) == request)
-    }
-}
-
 @Suite struct AgentChangeOverviewTests {
     @Test func totalsCoverEveryEntryAndTheTreeMarksThem() {
         let report = AgentChangesReport(

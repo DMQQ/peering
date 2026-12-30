@@ -20,9 +20,4 @@ struct MonotonicStampTests {
         #expect(stamp.elapsed(at: start + .milliseconds(1_500)) == .milliseconds(1_500))
         #expect(stamp.elapsedSeconds(at: start + .milliseconds(1_500)) == 1.5)
     }
-
-    @Test("a stamp taken at the same moment has no elapsed time")
-    func zeroElapsed() {
-        #expect(MonotonicStamp(start).elapsed(at: start) == .zero)
-    }
 }

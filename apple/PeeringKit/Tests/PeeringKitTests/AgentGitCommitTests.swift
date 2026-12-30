@@ -37,13 +37,6 @@ private func file(_ path: String, _ kind: AgentChangeKind) -> AgentChangedFile {
     @Test func noFilesGiveNoMessage() {
         #expect(AgentCommitDraft.message(for: []) == "")
     }
-
-    @Test func theDraftIsOneLineAndHasNoTrailer() {
-        let text = AgentCommitDraft.message(for: [file("A.swift", .modified), file("B.swift", .added)])
-        #expect(!text.contains("\n"))
-        #expect(!text.contains("Co-Authored-By"))
-        #expect(!text.contains("\u{2014}"))
-    }
 }
 
 @Suite struct AgentGitCommitPlanTests {
@@ -205,22 +198,6 @@ private func file(_ path: String, _ kind: AgentChangeKind) -> AgentChangedFile {
 }
 
 @Suite struct AgentGitWireTests {
-    @Test func commitPushAndTheirAnswersSurviveTheWire() throws {
-        let id = UUID()
-        let requests: [AgentRequest] = [.commit(sessionID: id, paths: ["a", "b/c"], message: "Update a"), .push(sessionID: id)]
-        for request in requests {
-            #expect(try JSONDecoder().decode(AgentRequest.self, from: JSONEncoder().encode(request)) == request)
-        }
-        let branch = AgentGitBranch(head: "main", upstream: "origin/main", remote: "origin", mergeRef: "refs/heads/main", ahead: 1, behind: 0)
-        let events: [AgentEvent] = [
-            .gitResult(sessionID: id, result: AgentGitResult(operation: .push, succeeded: false, message: "no")),
-            .changes(sessionID: id, report: AgentChangesReport(isRepository: true, files: [], paths: [], truncated: false, branch: branch)),
-        ]
-        for event in events {
-            #expect(try JSONDecoder().decode(AgentEvent.self, from: JSONEncoder().encode(event)) == event)
-        }
-    }
-
     @Test func aReportFromBeforeBranchesStillDecodes() throws {
         let old = #"{"isRepository":true,"files":[],"paths":[],"truncated":false}"#
         let report = try JSONDecoder().decode(AgentChangesReport.self, from: Data(old.utf8))

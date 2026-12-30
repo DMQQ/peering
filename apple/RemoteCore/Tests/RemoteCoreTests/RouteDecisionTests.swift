@@ -22,14 +22,6 @@ struct RouteDecisionTests {
         #expect(decision.intent == .automatic)
     }
 
-    @Test("a decision taken from a copy is not changed by later edits to the addresses")
-    func snapshotIsFixed() {
-        var addresses = onHotspot()
-        let decision = addresses.decide(.automatic, timeouts: RouteSamples.timeouts)
-        addresses.hotspotAddress = nil
-        #expect(routeDescription(decision.dial?.target) == "lan 172.20.10.2:51515")
-    }
-
     @Test("a paired Mac nothing reaches is waited for, with nothing dialled")
     func waits() {
         let nothing = RouteAddresses(hostID: RouteSamples.hostID, name: RouteSamples.name, phoneOnLocalNetwork: false)

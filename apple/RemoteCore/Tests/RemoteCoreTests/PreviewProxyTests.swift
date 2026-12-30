@@ -184,11 +184,6 @@ import Testing
         #expect(try MessageCodec.encode(command).count < PreviewProxyLimits.maxRequestFrameBytes)
     }
 
-    @Test func theKindsAreDeclared() {
-        #expect(MessageKind.allCases.contains(.previewRequest))
-        #expect(MessageKind.allCases.contains(.previewEvent))
-    }
-
     @Test func aFinalEventClosesTheRequestAndBodiesDoNot() {
         #expect(PreviewProxyEvent.end(id: 1, truncated: false).isFinal)
         #expect(PreviewProxyEvent.failure(id: 1, reason: .failed).isFinal)

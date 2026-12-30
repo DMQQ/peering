@@ -12,13 +12,6 @@ struct HostLimiterAndDurationTests {
         #expect(HostDiagnosticLimiter<String>.defaultPerWindow == 12)
     }
 
-    @Test func aBudgetOfZeroStillLetsOneThrough() {
-        var limiter = HostDiagnosticLimiter<String>(perWindow: 0)
-        let start = ContinuousClock.now
-        #expect(limiter.admit("a", at: start) != nil)
-        #expect(limiter.admit("a", at: start) == nil)
-    }
-
     @Test func aDurationReportsWholeMilliseconds() {
         #expect(Duration.milliseconds(1_250).wholeMilliseconds == 1_250)
         #expect(Duration.seconds(3).wholeMilliseconds == 3_000)

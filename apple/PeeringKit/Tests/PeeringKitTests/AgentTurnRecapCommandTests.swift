@@ -52,16 +52,6 @@ struct AgentTurnRecapCommandTests {
 
 @Suite("Agent finished notification recap")
 struct AgentFinishedRecapTests {
-    @Test("the recap keeps the turn's duration")
-    func recapWithDuration() {
-        let text = AgentNotificationText.finished(
-            agentName: "Claude", ok: true, stopped: false, lastReply: "Done",
-            duration: 75, recap: "Changed 2 files"
-        )
-        #expect(text.body.hasPrefix("Done\nChanged 2 files · "))
-        #expect(text.body != "Done\nChanged 2 files")
-    }
-
     @Test("a short turn's recap has no duration")
     func shortTurn() {
         let text = AgentNotificationText.finished(

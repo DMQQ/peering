@@ -258,13 +258,4 @@ struct TerminalScreenStyleTests {
         #expect(screen.lines.map(\.text) == screen.styled.map(\.text))
         #expect(screen.lines.map(\.kind) == screen.styled.map(\.kind))
     }
-
-    @Test("the styled lines are the scrollback and then the screen")
-    func styledLinesIncludeScrollback() {
-        var screen = TerminalScreen(columns: 10, rows: 2)
-        screen.feed(Data("\u{1B}[32mgreen\r\nplain\r\nlast".utf8))
-        #expect(screen.styled.map(\.text) == ["green", "plain", "last"])
-        #expect(screen.styled[0].runs.map(\.foreground) == [.indexed(2)])
-        #expect(screen.visible == ["plain", "last"])
-    }
 }

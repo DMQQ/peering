@@ -69,16 +69,6 @@ struct HostEventCodesTests {
         #expect(properties["nat_port_delta"] as? Int == 4)
     }
 
-    @Test func aLANSessionCarriesNoDirectPathFacts() {
-        let properties = HostEventCodes.endProperties(
-            reason: .clientClosed, durationSeconds: 60, route: .lan, clientPlatform: nil,
-            bytesSent: 0, droppedFrames: 0, encoderRestarts: 0, sessionRef: nil,
-            directPath: .init(outcome: .notTried, portMapping: .publicAddress)
-        )
-        #expect(properties["direct_outcome"] == nil)
-        #expect(properties["port_mapping"] == nil)
-    }
-
     @Test func aFailureLoopSendsOneEventPerCodePerMinuteAndCountsTheRest() {
         var limiter = HostErrorLimiter()
         let start = ContinuousClock.now

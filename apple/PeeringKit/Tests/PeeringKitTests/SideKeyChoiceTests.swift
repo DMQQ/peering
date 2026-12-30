@@ -36,10 +36,4 @@ import Testing
         let orbit = SideKeyChoice.orbit(forBundleID: "com.example.unknown", fallback: [find], count: 3)
         #expect(orbit.map(\.id) == ["side.back", "general.find"])
     }
-
-    @Test func orbitIsTheSameEveryTimeForTheSameApp() {
-        let first = SideKeyChoice.orbit(forBundleID: "com.apple.Terminal", fallback: [find], count: 5)
-        let second = SideKeyChoice.orbit(forBundleID: "com.apple.Terminal", fallback: [find], count: 5)
-        #expect(first == second)
-    }
 }

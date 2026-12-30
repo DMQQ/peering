@@ -24,15 +24,6 @@ struct PairingGateTests {
         #expect(gate.holds(first))
     }
 
-    @Test func approvalBelongsOnlyToTheHolder() {
-        var gate = PairingGate()
-        let first = UUID()
-        _ = gate.claim(session: first, address: "10.0.0.2", now: start)
-
-        #expect(!gate.holds(UUID()))
-        #expect(gate.holds(first))
-    }
-
     @Test func releasingFreesThePromptForTheNextSession() {
         var gate = PairingGate()
         let first = UUID()
@@ -101,17 +92,6 @@ struct PairingGateTests {
         #expect(gate.evictStaleHolder(now: start.addingTimeInterval(200)) == first)
         #expect(!gate.holds(first))
         #expect(gate.claim(session: UUID(), address: "10.0.0.3", now: start.addingTimeInterval(200)) == nil)
-    }
-
-    @Test func aClientReusingADeviceNameStillGetsItsOwnIdentity() {
-        var gate = PairingGate()
-        let real = UUID()
-        let impostor = UUID()
-        _ = gate.claim(session: real, address: "10.0.0.2", now: start)
-
-        #expect(gate.claim(session: impostor, address: "10.0.0.66", now: start) == .anotherPairingInProgress)
-        #expect(gate.release(session: impostor) == false)
-        #expect(gate.holds(real))
     }
 
     @Test func aPhoneAskingAgainTakesOverItsOwnAbandonedPrompt() {

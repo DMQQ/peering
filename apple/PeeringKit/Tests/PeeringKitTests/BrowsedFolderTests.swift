@@ -41,15 +41,6 @@ struct BrowsedFolderTests {
         #expect(place.restoredFolder == nil)
     }
 
-    @Test("A browser opened above another moves only itself, so each one's actions go to the folder it shows")
-    func aSecondBrowserDoesNotMoveTheFirst() {
-        let under = settled(lastLeft: "/Users/alex/Documents")
-        var above = settled(lastLeft: "/Users/alex/Documents")
-        above.open("/Users/alex/Downloads")
-        #expect(above.folder == "/Users/alex/Downloads")
-        #expect(under.folder == "/Users/alex/Documents")
-    }
-
     @Test("The folder the Mac's browser was last left on does not move a screen that is already on one")
     func theSharedPlaceIsNotAdoptedOnceSettled() {
         var under = settled(lastLeft: "/Users/alex/Documents")

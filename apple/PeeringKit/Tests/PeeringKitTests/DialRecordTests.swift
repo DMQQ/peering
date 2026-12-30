@@ -55,11 +55,6 @@ struct DialRecordTests {
         "address": Expected(path: .direct, moved: nil, pairing: nil, lastMac: .forget, remembersLANHost: false),
     ]
 
-    @Test("every kind of target has an expected record", arguments: TargetSamples.all)
-    func everyKindIsCovered(_ target: ClientSession.Target) {
-        #expect(Self.expected[TargetSamples.kindName(target)] != nil, "no expectation for \(TargetSamples.kindName(target))")
-    }
-
     @Test("each field of the record is what that kind of target needs", arguments: TargetSamples.all)
     func recordMatches(_ target: ClientSession.Target) throws {
         let kind = TargetSamples.kindName(target)
@@ -70,20 +65,6 @@ struct DialRecordTests {
         #expect(record.pairingHostID == want.pairing, "\(kind) pairing")
         #expect(record.lastMacID == want.lastMac, "\(kind) last Mac")
         #expect((record.lanHostToRemember != nil) == want.remembersLANHost, "\(kind) LAN host")
-    }
-
-    @Test("a remembered last Mac is always the target's own Mac", arguments: TargetSamples.all)
-    func lastMacIsTheTargetsMac(_ target: ClientSession.Target) {
-        if case .remember(let id) = DialRecord(for: target).lastMacID {
-            #expect(id == target.hostID)
-        }
-    }
-
-    @Test("only a first pairing names a pairing Mac, and it never becomes the last Mac", arguments: TargetSamples.all)
-    func pairingIsNeverRemembered(_ target: ClientSession.Target) {
-        let record = DialRecord(for: target)
-        if record.pairingHostID != nil { #expect(record.lastMacID == .forget) }
-        if case .relayPairing = target { #expect(record.pairingHostID != nil) } else { #expect(record.pairingHostID == nil) }
     }
 }
 

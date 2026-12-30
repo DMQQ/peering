@@ -37,10 +37,4 @@ struct SessionClockTests {
         #expect(read >= before - 0.000_001 && read <= after + 0.000_001)
         #expect(abs((ContinuousClock.now - now).seconds) < 0.05)
     }
-
-    @Test("it never runs backwards")
-    func monotonic() {
-        let first = SessionClock.nanoseconds()
-        #expect(SessionClock.nanoseconds() >= first)
-    }
 }

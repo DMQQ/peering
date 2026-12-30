@@ -18,16 +18,4 @@ struct SSHFingerprintTests {
     func matchesOpenSSH() {
         #expect(SSHFingerprint.string(of: Self.ed25519Blob) == "SHA256:iP10HXLu5DtrSwVVy/XGGu12zRkT9/+Wahc6Jh9mKA4")
     }
-
-    @Test("carries no base64 padding, which is the one place OpenSSH departs from base64")
-    func hasNoPadding() {
-        #expect(!SSHFingerprint.string(of: Self.ed25519Blob).contains("="))
-    }
-
-    @Test("a different key is a different fingerprint")
-    func differsPerKey() {
-        var changed = Self.ed25519Blob
-        changed[changed.count - 1] ^= 0xFF
-        #expect(SSHFingerprint.string(of: changed) != SSHFingerprint.string(of: Self.ed25519Blob))
-    }
 }

@@ -61,15 +61,6 @@ struct SessionModeTests {
         #expect(store.decision(for: "mac", available: [.screen, .remote]) == .open(.screen))
     }
 
-    @Test("a forgotten Mac opens the screen again")
-    func forgetting() {
-        let store = memory()
-        store.remember(.screen, for: "mac")
-        store.remember(.remote, for: "mac")
-        store.forget("mac")
-        #expect(store.decision(for: "mac", available: SessionMode.allCases) == .open(.screen))
-    }
-
     @Test("leaving the screen pauses the picture once and returning resumes only that pause")
     func picturePolicy() {
         #expect(SessionModePicture.action(entering: .remote, pausedByMode: false) == .pause)

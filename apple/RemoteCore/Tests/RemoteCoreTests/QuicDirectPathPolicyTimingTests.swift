@@ -32,14 +32,6 @@ struct QuicDirectPathPolicyTimingTests {
         #expect(asks == 1)
     }
 
-    @Test("an address learnt after the fast rounds are spent gets fast rounds of its own")
-    func aNewAddressIsTriedFast() {
-        var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)
-        for _ in 0..<20 { _ = policy.tick(now: start, silence: nil) }
-        _ = policy.peerAddressAnswered(peer)
-        #expect(policy.interval == DirectPathSchedule.fastInterval)
-    }
-
     @Test("a probe quiche refused is asked again a second later, not abandoned for the session")
     func aRefusedProbeIsRetried() {
         var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)

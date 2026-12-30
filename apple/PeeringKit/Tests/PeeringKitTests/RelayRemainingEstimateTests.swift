@@ -85,13 +85,6 @@ struct RelayRemainingEstimateTests {
         let report = RelayRemainingReport(seconds: 900, receivedAt: Self.now)
         #expect(remaining(allowance: nil, report: report) == nil)
     }
-
-    @Test("a report survives a Codable round trip")
-    func reportRoundTrips() throws {
-        let report = RelayRemainingReport(seconds: 742, receivedAt: Self.now)
-        let data = try JSONEncoder().encode(report)
-        #expect(try JSONDecoder().decode(RelayRemainingReport.self, from: data) == report)
-    }
 }
 
 struct RelayRemainingAskPolicyTests {

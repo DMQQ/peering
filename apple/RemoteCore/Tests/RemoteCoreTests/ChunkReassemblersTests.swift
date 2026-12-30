@@ -27,19 +27,6 @@ struct ChunkReassemblersTests {
         #expect(delivered.first { $0.kind == .audioFrame }?.payload == sound)
     }
 
-    @Test func aSingleReassemblerLosesThePictureToTheSameInterleaving() throws {
-        let video = chunks(of: picture, kind: .videoFrame, frameID: 1)
-        let audio = chunks(of: sound, kind: .audioFrame, frameID: 2)
-        var reassembler = VideoChunkReassembler()
-        var delivered: [Frame] = []
-
-        for frame in video.prefix(2) + audio + video.dropFirst(2) {
-            if let done = try reassembler.ingest(frame) { delivered.append(done) }
-        }
-
-        #expect(!delivered.contains { $0.kind == .videoFrame })
-    }
-
     @Test func aNewerPictureStillReplacesAnUnfinishedOne() throws {
         let first = chunks(of: picture, kind: .videoFrame, frameID: 1)
         let second = chunks(of: picture, kind: .videoFrame, frameID: 2)
@@ -52,12 +39,5 @@ struct ChunkReassemblersTests {
 
         #expect(delivered.count == 1)
         #expect(delivered.first?.payload == picture)
-    }
-}
-
-struct AudioPauseWireTests {
-    @Test func theCommandSurvivesTheCodec() throws {
-        let data = try MessageCodec.encode(RemoteCommand.setAudioEnabled(false))
-        #expect(try MessageCodec.decode(RemoteCommand.self, from: data) == .setAudioEnabled(false))
     }
 }

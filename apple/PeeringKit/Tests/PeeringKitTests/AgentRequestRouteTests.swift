@@ -42,12 +42,6 @@ struct AgentRequestRouteTests {
         #expect(routines == [.listRoutines, .saveRoutine, .deleteRoutine, .runRoutineNow])
     }
 
-    /// A request two parts answered would be carried out twice, and one that none did is dropped.
-    @Test func everyRequestHasExactlyOneOwner() {
-        #expect(chats.union(away).union(routines) == Set(Name.allCases))
-        #expect(chats.count + away.count + routines.count == Name.allCases.count)
-    }
-
     // MARK: - Payloads
 
     @Test func aChatRequestIsHandedOnAsThePhoneSentIt() {

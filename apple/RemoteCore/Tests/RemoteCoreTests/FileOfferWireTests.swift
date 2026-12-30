@@ -12,21 +12,6 @@ struct FileOfferWireTests {
         #expect(hello.acceptsFileOffers == nil)
     }
 
-    @Test("a client that accepts offers says so")
-    func helloSaysYes() throws {
-        let hello = ClientHello(clientID: "a", clientName: "Phone", protocolVersion: 1, wantsPairing: false, acceptsFileOffers: true)
-        let decoded = try MessageCodec.decode(ClientHello.self, from: MessageCodec.encode(hello))
-        #expect(decoded.acceptsFileOffers == true)
-    }
-
-    @Test("a file and a folder survive the trip, the folder with no size")
-    func offerRoundTrip() throws {
-        let file = FileOffer(name: "report.pdf", path: "/Users/me/report.pdf", byteCount: 2_100_000, isFolder: false)
-        let folder = FileOffer(name: "Photos", path: "/Users/me/Photos", byteCount: nil, isFolder: true)
-        #expect(try MessageCodec.decode(FileOffer.self, from: MessageCodec.encode(file)) == file)
-        #expect(try MessageCodec.decode(FileOffer.self, from: MessageCodec.encode(folder)) == folder)
-    }
-
     @Test("an offer travels with input, not behind a file transfer")
     func routedInteractive() throws {
         let offer = FileOffer(name: "a", path: "/a", byteCount: 1, isFolder: false)

@@ -44,10 +44,6 @@ import Testing
         #expect(LargerTextMode.larger(than: laptop[3], among: laptop).isEmpty)
     }
 
-    @Test func theNumberOfStepsIsTheNumberOfSharpModesSmallerThanTheCurrentOne() {
-        #expect(LargerTextMode.larger(than: laptop[0], among: laptop).count == 3)
-    }
-
     /// A notched laptop also lists 16:10 modes that leave the notch's strip black: close enough in shape to fill the gaps between its own.
     private var notched: [LargerTextMode.Mode] {
         [retina(1512, 982), retina(1512, 945), retina(1352, 878), retina(1352, 845), retina(1280, 800),

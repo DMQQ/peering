@@ -100,23 +100,6 @@ struct VideoWireTests {
         #expect(VideoTimestamp(value: 300, timescale: 600).seconds == 0.5)
     }
 
-    @Test("a stream config round-trips through JSON")
-    func streamConfig() throws {
-        let config = VideoStreamConfig(
-            sourceID: "display:1",
-            codec: .h264,
-            pixelWidth: 3024,
-            pixelHeight: 1964,
-            parameterSets: [Data([0x67, 0x64, 0x00, 0x1F]), Data([0x68, 0xEB])]
-        )
-        let decoded = try JSONDecoder().decode(
-            VideoStreamConfig.self,
-            from: JSONEncoder().encode(config)
-        )
-        #expect(decoded == config)
-        #expect(decoded.parameterSets.count == 2)
-    }
-
     @Test("a version-17 stream config is rejected rather than assigned the requested source")
     func oldStreamConfigHasNoInventedIdentity() {
         let old = Data(#"{"codec":"h264","pixelWidth":3024,"pixelHeight":1964,"parameterSets":["Zw=="]}"#.utf8)

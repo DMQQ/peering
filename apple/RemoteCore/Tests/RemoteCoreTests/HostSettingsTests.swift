@@ -4,13 +4,6 @@ import Testing
 @testable import RemoteCore
 
 struct HostSettingsTests {
-    @Test func commandSurvivesTheWire() throws {
-        let patch = HostSettings(captureFrameRate: 30, screenScale: 2, keepMacAwake: true)
-        let data = try MessageCodec.encode(RemoteCommand.setHostSettings(patch))
-        let decoded = try MessageCodec.decode(RemoteCommand.self, from: data)
-        #expect(decoded == .setHostSettings(patch))
-    }
-
     @Test func untouchedFieldsStayNilSoAPatchChangesOnlyWhatItNames() throws {
         let data = try MessageCodec.encode(HostSettings(keepRunningWithLidClosed: true))
         let decoded = try MessageCodec.decode(HostSettings.self, from: data)

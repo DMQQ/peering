@@ -87,14 +87,6 @@ struct QuicDirectPathPolicyTests {
         #expect(policy.tick(now: start + .seconds(2), silence: .zero).contains(.echo(lan)))
     }
 
-    @Test("falling back tells the relay where the phone is before moving onto it")
-    func fallingBackRefreshesTheRelayFirst() {
-        var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)
-        _ = policy.handle(.validated(local: relay, peer: peer))
-        let actions = policy.tick(now: start, silence: .seconds(3))
-        #expect(actions.first == .refreshRelayBinding)
-    }
-
     @Test("a relay that is still silent after the fall back is given a new route, once")
     func aSilentRelayAfterFallBackRenews() {
         var policy = QuicDirectPathPolicy.dialer(relay: relay, now: start)

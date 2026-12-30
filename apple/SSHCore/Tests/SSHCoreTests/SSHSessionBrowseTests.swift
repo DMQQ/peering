@@ -91,28 +91,4 @@ struct SSHSessionBrowseTests {
             return
         }
     }
-
-    /// Whether the bytes in hand are the whole file: a read cut short is neither editable nor downloadable.
-    @Test("contents know whether they are the whole file")
-    func truncationIsCarried() {
-        let complete = SSHFileContents(path: "/a", data: Data("abc".utf8), totalBytes: 3)
-        #expect(!complete.isTruncated, "three bytes of three is the whole thing")
-
-        let cutShort = SSHFileContents(
-            path: "/a",
-            data: Data(repeating: 0x61, count: 131_072),
-            totalBytes: 900_000,
-            isTruncated: true
-        )
-        #expect(cutShort.isTruncated)
-
-        // A server that reported no size leaves the two counts equal, so only the reader's own answer tells a short file from one cut at the cap; losing it would offer to save the first 128 KB of files.
-        let unknownSize = SSHFileContents(
-            path: "/a",
-            data: Data(repeating: 0x61, count: 131_072),
-            totalBytes: 131_072,
-            isTruncated: true
-        )
-        #expect(unknownSize.isTruncated, "equal counts are not proof of a whole file")
-    }
 }

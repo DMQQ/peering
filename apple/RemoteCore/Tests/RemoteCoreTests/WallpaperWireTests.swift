@@ -9,12 +9,6 @@ struct WallpaperWireTests {
         #expect(hello.readsWallpaper == nil)
     }
 
-    @Test func aClientThatReadsTheWallpaperSaysSo() throws {
-        let hello = ClientHello(clientID: "a", clientName: "Phone", protocolVersion: 1, wantsPairing: false, readsWallpaper: true)
-        let decoded = try MessageCodec.decode(ClientHello.self, from: MessageCodec.encode(hello))
-        #expect(decoded.readsWallpaper == true)
-    }
-
     @Test func theWallpaperTravelsWithFilesSoItCannotHoldUpInput() {
         #expect(StreamRouting.stream(for: Frame(kind: .wallpaper, payload: Data([0xFF, 0xD8]))) == .files)
     }

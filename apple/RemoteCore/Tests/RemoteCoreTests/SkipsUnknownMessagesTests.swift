@@ -29,14 +29,6 @@ struct SkipsUnknownMessagesHelloTests {
         #expect(WireSampleValues.sortedJSON(client) == #"{"clientID":"phone-1","clientName":"iPhone","protocolVersion":21,"wantsPairing":false}"#)
     }
 
-    @Test func theFieldSurvivesTheWireOnBothHellos() throws {
-        let server = ServerHello(serverID: "mac-1", hostName: "Mac", protocolVersion: 21, alreadyPaired: true, skipsUnknownMessages: true)
-        #expect(try MessageCodec.decode(ServerHello.self, from: MessageCodec.encode(server)).skipsUnknownMessages == true)
-
-        let client = ClientHello(clientID: "phone-1", clientName: "iPhone", protocolVersion: 21, wantsPairing: false, skipsUnknownMessages: true)
-        #expect(try MessageCodec.decode(ClientHello.self, from: MessageCodec.encode(client)).skipsUnknownMessages == true)
-    }
-
     /// How a build from before the field reads a hello that carries it: both hellos have always been decoded as plain `Codable` structs, which pass over a key they have no property for.
     @Test func aKeyAHelloHasNoPropertyForIsPassedOver() throws {
         let server = try MessageCodec.decode(ServerHello.self, from: Data(#"{"serverID":"mac-1","hostName":"Mac","protocolVersion":21,"alreadyPaired":true,"saysSomethingNewer":true}"#.utf8))

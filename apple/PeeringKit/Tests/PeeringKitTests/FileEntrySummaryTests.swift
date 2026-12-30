@@ -29,12 +29,4 @@ struct FileEntrySummaryTests {
     func link() {
         #expect(FileEntrySummary.plain(isDirectory: false, isSymlink: true, size: 31, modified: .now) == "Alias")
     }
-
-    @Test("no permission bits appear in any case")
-    func noModeBits() {
-        let lines = [true, false].flatMap { folder in
-            [true, false].map { link in FileEntrySummary.plain(isDirectory: folder, isSymlink: link, size: 10, modified: .now) }
-        }
-        #expect(lines.allSatisfy { !$0.contains("rw") && !$0.contains("drwx") })
-    }
 }

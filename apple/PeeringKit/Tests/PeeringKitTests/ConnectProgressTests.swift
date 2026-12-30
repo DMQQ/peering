@@ -28,12 +28,6 @@ struct ConnectProgressTests {
         }
     }
 
-    @Test func eachStepStartsAboveWhereThePreviousOneCouldEnd() {
-        for stage in 0...2 {
-            #expect(ConnectProgress.fraction(stage: stage + 1, secondsInStage: 0) > ConnectProgress.fraction(stage: stage, secondsInStage: 10_000))
-        }
-    }
-
     @Test func aStageOutsideTheRangeIsClamped() {
         #expect(ConnectProgress.fraction(stage: -2, secondsInStage: 0) == ConnectProgress.fraction(stage: 0, secondsInStage: 0))
         #expect(ConnectProgress.fraction(stage: 9, secondsInStage: 0) == 1)

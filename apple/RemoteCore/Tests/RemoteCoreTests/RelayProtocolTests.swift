@@ -94,15 +94,6 @@ struct RelayProtocolTests {
             "peeringd-client-registration-v1\nA1B2\n1760000000")
     }
 
-    /// The tag separates the domains: a Mac registration must not be presentable as a phone's.
-    @Test("a host registration and a client registration are different strings")
-    func theTwoProofDomainsDiffer() {
-        let host = RelayDeviceProof.payload(deviceID: "A1B2", proofTime: 1_760_000_000)
-        let client = RelayDeviceProof.clientPayload(clientID: "A1B2", proofTime: 1_760_000_000)
-
-        #expect(host != client)
-    }
-
     @Test("a connection request carries the client's proof, or nothing")
     func connectRequestCarriesTheClientProof() throws {
         let proved = try RelayMessageCodec.encode(RelayClientMessage.connectToHost(

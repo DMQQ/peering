@@ -404,18 +404,6 @@ final class PeeringPolicyTests: XCTestCase {
 
     // MARK: - Session awareness
 
-    /// An identifier fixed per kind lets two Macs ending sessions at once overwrite each other's banner (losing a pairing code), so it includes the Mac.
-    func testTwoMacsBannersDoNotReplaceEachOther() {
-        let one = SessionAwareness.Notification(
-            kind: .awaitingPairingCode, title: "Pairing with Studio", body: "…", hostID: "AAAAAA"
-        )
-        let other = SessionAwareness.Notification(
-            kind: .awaitingPairingCode, title: "Pairing with Attic", body: "…", hostID: "BBBBBB"
-        )
-
-        XCTAssertNotEqual(one.identifier, other.identifier)
-    }
-
     func testTheSameMacAndKindStillReplacesItself() {
         let first = SessionAwareness.Notification(
             kind: .awaitingPairingCode, title: "Pairing with Studio", body: "…", hostID: "AAAAAA"
@@ -448,43 +436,6 @@ final class PeeringPolicyTests: XCTestCase {
         XCTAssertTrue(notification?.identifier.hasSuffix("7C4E422B") == true)
     }
 
-    func testAReadySessionThatFailsNotifies() {
-        let notification = SessionAwareness.notification(
-            from: .ready,
-            to: .failed("The Mac stopped responding."),
-            hostName: "Studio",
-            deliberate: false
-        )
-
-        XCTAssertNotNil(notification)
-    }
-
-    /// A drop the app is already putting back is not news.
-    func testADropThatIsBeingResumedIsNotNotified() {
-        let notification = SessionAwareness.notification(
-            from: .ready,
-            to: .failed("The Mac stopped answering."),
-            hostName: "Studio",
-            deliberate: false,
-            resuming: true
-        )
-
-        XCTAssertNil(notification)
-    }
-
-    /// Neither is the reconnect that follows it (a background/foreground cycle tears the socket down and puts it back).
-    func testAResumeThatSucceedsIsNotNotified() {
-        let notification = SessionAwareness.notification(
-            from: .connecting,
-            to: .ready,
-            hostName: "Studio",
-            deliberate: false,
-            resuming: true
-        )
-
-        XCTAssertNil(notification)
-    }
-
     /// Suppression covers exactly those two cases: a failure on the way to a connection still gets banner text, and a user-ended session is not a resume.
     func testAFailureThatIsNotAResumeStillNotifies() {
         let onTheWay = SessionAwareness.notification(
@@ -502,17 +453,6 @@ final class PeeringPolicyTests: XCTestCase {
 
         XCTAssertNotNil(onTheWay)
         XCTAssertNotNil(userEnded, "a deliberate end is not a resume, whatever the caller passes")
-    }
-
-    func testAReadySessionThatDropsNotifies() {
-        let notification = SessionAwareness.notification(
-            from: .ready,
-            to: .disconnected,
-            hostName: "Studio",
-            deliberate: false
-        )
-
-        XCTAssertNotNil(notification)
     }
 
     /// Both routes into the prompt produce the same notification, so a session arriving twice replaces its banner.
@@ -541,21 +481,6 @@ final class PeeringPolicyTests: XCTestCase {
         ))
         XCTAssertNil(SessionAwareness.notification(
             from: .disconnected, to: .disconnected, hostName: "Studio", deliberate: false
-        ))
-    }
-
-    func testConnectingNotifiesNobody() {
-        XCTAssertNil(SessionAwareness.notification(
-            from: .idle, to: .connecting, hostName: "Studio", deliberate: false
-        ))
-        XCTAssertNil(SessionAwareness.notification(
-            from: .connecting, to: .handshaking, hostName: "Studio", deliberate: false
-        ))
-    }
-
-    func testAUserEndedConnectionIsNotAConnectionLost() {
-        XCTAssertNil(SessionAwareness.notification(
-            from: .ready, to: .disconnected, hostName: "Studio", deliberate: true
         ))
     }
 

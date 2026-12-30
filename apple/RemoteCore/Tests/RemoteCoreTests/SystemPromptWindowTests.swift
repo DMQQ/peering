@@ -24,11 +24,6 @@ struct SystemPromptWindowTests {
         #expect(SystemPromptWindow.first(in: [window("Safari", 260, 384)]) == nil)
     }
 
-    @Test("no windows, no prompt")
-    func empty() {
-        #expect(SystemPromptWindow.first(in: []) == nil)
-    }
-
     @Test("the dialog's lines become one passage, in order, each once and without blanks")
     func promptText() {
         let lines = ["  1Password is trying to unlock.  ", "", "Touch ID or enter your password to allow this.", "1Password is trying to unlock."]

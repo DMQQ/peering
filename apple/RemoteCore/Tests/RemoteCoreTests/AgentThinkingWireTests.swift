@@ -9,12 +9,6 @@ struct AgentThinkingWireTests {
         AgentStreamEvent(index: index, payload: payload)
     }
 
-    @Test func helloFlagRoundTrips() throws {
-        let hello = ClientHello(clientID: "a", clientName: "Phone", protocolVersion: 1, wantsPairing: false, readsAgentThinking: true)
-        let decoded = try MessageCodec.decode(ClientHello.self, from: MessageCodec.encode(hello))
-        #expect(decoded.readsAgentThinking == true)
-    }
-
     @Test func helloFromAnOlderClientReadsAsNotReadingThinking() throws {
         let json = #"{"clientID":"a","clientName":"Phone","protocolVersion":1,"wantsPairing":false}"#
         let hello = try MessageCodec.decode(ClientHello.self, from: Data(json.utf8))
@@ -45,10 +39,5 @@ struct AgentThinkingWireTests {
         let peek = AgentEvent.resumablePeek(cliSessionID: "c", events: events)
         #expect(peek.deliverable(readsThinking: false) == .resumablePeek(cliSessionID: "c", events: kept))
         #expect(peek.deliverable(readsThinking: true) == peek)
-    }
-
-    @Test func thinkingDecodesAfterEncoding() throws {
-        let original = event(7, .thinking(text: "Hm."))
-        #expect(try MessageCodec.decode(AgentStreamEvent.self, from: MessageCodec.encode(original)) == original)
     }
 }

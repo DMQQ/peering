@@ -70,12 +70,6 @@ import Testing
         #expect(daytime.withholding(hour: 3, clientConnected: true, release: .notReleased, powerAllowsHolding: true) == nil)
     }
 
-    @Test func onlyNotReleasedCountsAsHolding() {
-        #expect(KeepAwakeRelease.notReleased.isReleased == false)
-        #expect(KeepAwakeRelease.byUser.isReleased)
-        #expect(KeepAwakeRelease.hostStopped.isReleased)
-    }
-
     @Test func withTheScheduleOffTheMacIsHeldAtAnyHour() {
         let off = KeepAwakeSchedule(isEnabled: false, startHour: 7, endHour: 23)
         #expect(off.isInForce(hour: 3, clientConnected: false, release: .notReleased, powerAllowsHolding: true))

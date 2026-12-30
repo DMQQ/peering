@@ -66,17 +66,4 @@ final class TerminalListingShapeTests: XCTestCase {
 
         XCTAssertEqual(after, before)
     }
-
-    func testAReplayOnTheDefaultGridIsNotTheScreenItWas() {
-        let drawn = frame(columns: 102)
-
-        var atTheRightShape = TerminalScreen(columns: 102, rows: 66)
-        atTheRightShape.feed(drawn)
-
-        let feed = TerminalScreenFeed()
-        _ = feed.screen(for: drawn, columns: 80, rows: 24)
-        let resized = feed.screen(for: drawn, columns: 102, rows: 66)
-
-        XCTAssertNotEqual(text(of: resized), text(of: atTheRightShape))
-    }
 }

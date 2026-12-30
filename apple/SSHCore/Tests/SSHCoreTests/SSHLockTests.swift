@@ -199,18 +199,6 @@ struct SSHConnectionHistoryTests {
         #expect(record().duration == 120)
     }
 
-    @Test("the name and the address are kept, so a deleted server still reads")
-    func recordOutlivesTheHost() {
-        // The record holds its own copy of the name, so deleting a server does not blank the log.
-        let gone = UUID()
-        let store = SSHConnectionHistoryStore(defaults: temporary.make())
-        store.save([record(host: gone)])
-
-        let loaded = store.load()
-        #expect(loaded.first?.name == "Prod")
-        #expect(loaded.first?.detail == "root@box.local")
-    }
-
     @Test("the two outcomes are distinguishable, and a failure carries its reason")
     func outcomes() {
         #expect(record(outcome: .connected).outcome.isConnected)

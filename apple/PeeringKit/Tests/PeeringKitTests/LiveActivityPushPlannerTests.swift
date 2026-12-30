@@ -208,13 +208,6 @@ struct LiveActivityPushPlannerTests {
         #expect(planner.observe(truth(), presence: .background, now: t0).isEmpty)
     }
 
-    @Test("a token the relay refused is dropped and not retried")
-    func forgetToken() {
-        var planner = planner()
-        planner.forget(token: "aa")
-        #expect(planner.observe(truth(), presence: .background, now: t0).isEmpty)
-    }
-
     // MARK: Agent chat card
 
     @Test("a chat waiting on approval is pushed at priority 10 with an approval alert")

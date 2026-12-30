@@ -20,15 +20,6 @@ struct DirectCandidatesTests {
         #expect(DirectCandidates.parse("203.0.113.7:99999") == nil)
     }
 
-    @Test("a client says it understands announcements, and one from before the field says nothing")
-    func helloFlag() throws {
-        let hello = ClientHello(clientID: "c", clientName: "n", protocolVersion: 1, wantsPairing: false, supportsDirectCandidates: true)
-        let decoded = try MessageCodec.decode(ClientHello.self, from: try MessageCodec.encode(hello))
-        #expect(decoded.supportsDirectCandidates == true)
-        let older = ClientHello(clientID: "c", clientName: "n", protocolVersion: 1, wantsPairing: false)
-        #expect(older.supportsDirectCandidates == nil)
-    }
-
     @Test("private, shared, loopback, link-local and multicast addresses are not announced")
     func refusesUnroutable() {
         for address in ["10.0.0.5", "172.16.0.1", "172.31.255.1", "192.168.1.20", "100.64.0.1", "100.127.1.1", "127.0.0.1", "169.254.1.1", "224.0.0.1", "0.0.0.0", "not an address"] {

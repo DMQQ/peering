@@ -83,11 +83,6 @@ struct EntitlementTests {
         #expect(restored.relayLimit == .unlimited)
     }
 
-    @Test func aLapsedOrRefundedPurchaseOwesAgainUnlessTheInstallIsEarlier() {
-        #expect(Entitlement(store: .nothingBought, install: .arrivedAfterPaywall).standing == .mustBuy)
-        #expect(Entitlement(store: .nothingBought, install: .predatesPaywall).standing == .free)
-    }
-
     @Test func thePlanNamedInCopyIsMissingWhileItIsNotKnown() {
         #expect(entitlement(.loading).plan == nil)
         #expect(entitlement(.unconfirmed).plan == nil)

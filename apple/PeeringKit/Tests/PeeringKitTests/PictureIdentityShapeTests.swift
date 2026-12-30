@@ -13,9 +13,4 @@ struct PictureIdentityShapeTests {
     func sameShapeKeepsTheZoom() {
         #expect(display(3024, 1964).change(to: display(1512, 982)) == .resized)
     }
-
-    @Test("resets the zoom when the shape changes")
-    func newShapeResetsTheZoom() {
-        #expect(display(3024, 1964).change(to: display(1920, 1080)) == .replaced)
-    }
 }

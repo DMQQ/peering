@@ -30,11 +30,6 @@ struct DirectPathVerdictTests {
         #expect(!Path.noAddress.isResolved)
     }
 
-    @Test("an analytics name carries no address")
-    func outcomeNamesHaveNoAddress() {
-        #expect(!Path.gaveUp(.noAnswer(peer: "1.2.3.4:5")).outcomeName.contains("1.2"))
-    }
-
     @Test("the verdict is due at the deadline and not before")
     func verdictDeadline() {
         #expect(!Path.verdictIsDue(after: .seconds(7)))

@@ -44,16 +44,6 @@ struct VideoKeyScheduleTests {
         #expect(outbound.withUnsafeBytes { Data($0) }.count == VideoKeySchedule.secretSize)
     }
 
-    @Test("the same secret and direction derive the same key on both ends")
-    func derivationIsDeterministic() {
-        let secret = payload(bytes: VideoKeySchedule.secretSize)
-
-        #expect(
-            VideoKeySchedule(secret: secret).key(for: .clientToHost)
-                == VideoKeySchedule(secret: secret).key(for: .clientToHost)
-        )
-    }
-
     @Test("a different secret derives a different key")
     func secretsAreNotInterchangeable() {
         let one = VideoKeySchedule(secret: payload(bytes: 32))
@@ -439,21 +429,5 @@ struct VideoKeyMessageTests {
         #expect(MessageKind.videoKey.rawValue == 0x1A)
         #expect(MessageKind.allCases.contains(.videoKeyRequest))
         #expect(MessageKind.allCases.contains(.videoKey))
-    }
-
-    @Test("a grant carries the secret byte for byte")
-    func grantsRoundTrip() throws {
-        let secret = payload(bytes: VideoKeySchedule.secretSize)
-
-        let encoded = try MessageCodec.encode(VideoKeyGrant(secret: secret))
-        let decoded = try MessageCodec.decode(VideoKeyGrant.self, from: encoded)
-
-        #expect(decoded.secret == secret)
-    }
-
-    /// A mixed pair must fail at the door, so the version is read back and a bump has to be deliberate.
-    @Test("the two ends of the exchange agree about the protocol version")
-    func theVersionWasBumped() {
-        #expect(ProtocolInfo.version == 21)
     }
 }

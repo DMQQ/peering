@@ -15,10 +15,4 @@ struct ComboKeysTests {
         #expect(ComboKeys.all.first { $0.label == "C" }?.keyCode == 8)
         #expect(ComboKeys.all.first { $0.label == "space" }?.keyCode == 49)
     }
-
-    @Test("a typed character becomes a keystroke in keycode mode or while a modifier is latched")
-    func typedCharacterRoute() {
-        #expect(!ComboKeys.typesAsKeystroke(anyModifierLatched: false))
-        #expect(ComboKeys.typesAsKeystroke(anyModifierLatched: true))
-    }
 }

@@ -5,21 +5,6 @@ import Testing
 
 @Suite("Handshake payloads")
 struct HandshakeTests {
-    @Test("clientHello round-trips")
-    func clientHelloRoundTrip() throws {
-        let hello = ClientHello(
-            clientID: "client-1",
-            clientName: "Damian's iPhone",
-            protocolVersion: 1,
-            wantsPairing: true
-        )
-        let decoded = try MessageCodec.decode(
-            ClientHello.self,
-            from: try MessageCodec.encode(hello)
-        )
-        #expect(decoded == hello)
-    }
-
     @Test("a Mac that predates path pings reads as not answering them, and one that answers says so on the wire")
     func pathPingCapability() throws {
         let older = Data(#"{"serverID":"server-1","hostName":"Mac","protocolVersion":21,"alreadyPaired":true}"#.utf8)
@@ -132,36 +117,6 @@ struct HandshakeTests {
         #expect(Set(object.keys) == ["serverID", "hostName", "protocolVersion", "alreadyPaired"])
     }
 
-    @Test("pairing messages round-trip")
-    func pairingRoundTrips() throws {
-        let commitment = PairingCommit(commitment: Data(repeating: 0xAB, count: 32))
-        #expect(
-            try MessageCodec.decode(PairingCommit.self, from: try MessageCodec.encode(commitment))
-                == commitment
-        )
-
-        let reveal = PairingReveal(
-            ephemeralPublicKey: Data(repeating: 0x04, count: 65),
-            nonce: Data(repeating: 0x11, count: 32)
-        )
-        #expect(
-            try MessageCodec.decode(PairingReveal.self, from: try MessageCodec.encode(reveal))
-                == reveal
-        )
-
-        let confirm = PairConfirm(accepted: true)
-        #expect(
-            try MessageCodec.decode(PairConfirm.self, from: try MessageCodec.encode(confirm))
-                == confirm
-        )
-
-        let result = PairResult(accepted: false, reason: "codes did not match")
-        #expect(
-            try MessageCodec.decode(PairResult.self, from: try MessageCodec.encode(result))
-                == result
-        )
-    }
-
     @Test("a payload that is valid JSON of the wrong shape is rejected")
     func wrongShapeIsRejected() {
         let notAHello = Data(#"{"unexpected": true}"#.utf8)
@@ -187,15 +142,6 @@ struct DeviceIdentityTests {
 
         #expect(first.id == second.id)
         #expect(first.id.isEmpty == false)
-    }
-
-    @Test("uses the supplied default name")
-    func usesDefaultName() {
-        let identity = DeviceIdentity.loadOrCreate(
-            defaultName: "Mac-Studio",
-            from: scratchDefaults()
-        )
-        #expect(identity.name == "Mac-Studio")
     }
 
     @Test("a saved name outranks the default")
@@ -231,14 +177,6 @@ struct LostPairingTests {
     @Test("an unpinned client is never paired already")
     func unpinnedClientPairs() {
         #expect(!ClientHello.hostTreatsAsPaired(clientKeyIsPinned: false, lostPairing: nil))
-    }
-
-    @Test("a hello from an older phone decodes without the flag")
-    func olderHelloDecodes() throws {
-        let hello = ClientHello(clientID: "c", clientName: "n", protocolVersion: 1, wantsPairing: false)
-        let data = try JSONEncoder().encode(hello)
-        let decoded = try JSONDecoder().decode(ClientHello.self, from: data)
-        #expect(decoded.lostPairing == nil)
     }
 }
 

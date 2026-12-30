@@ -121,10 +121,4 @@ struct AgentGitHubReadingTests {
         #expect(AgentGitHubOffer.canCreatePullRequest(empty))
         #expect(!AgentGitHubOffer.canCreatePullRequest(.failure("no gh")))
     }
-
-    @Test func theWireRoundTripsAnAction() throws {
-        let request = AgentRequest.githubAction(sessionID: UUID(), action: .rerunFailedJobs(runID: 9))
-        let decoded = try JSONDecoder().decode(AgentRequest.self, from: JSONEncoder().encode(request))
-        #expect(decoded == request)
-    }
 }

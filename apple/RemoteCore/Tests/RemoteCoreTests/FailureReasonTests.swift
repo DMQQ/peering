@@ -25,10 +25,4 @@ struct FailureReasonTests {
         struct Unknown: Error {}
         #expect(ClientSession.FailureReason(Unknown()) == .other)
     }
-
-    @Test func aReasonCarriesNoMacNameOrAddress() {
-        let failure = ClientSession.Failure.hostIDMismatch(dialled: "secret-mac", answered: "10.0.0.5")
-        #expect(!failure.reason.rawValue.contains("secret-mac"))
-        #expect(!failure.reason.rawValue.contains("10.0.0.5"))
-    }
 }

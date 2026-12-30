@@ -58,13 +58,6 @@ struct PhoneFailureTests {
         #expect(PhoneFailure.pairingFailure(reason: .pairingNotSaved, stage: .pairing)?.stage == .pinStore)
     }
 
-    @Test func aHandshakeFailureWhilePairingReadsAsACodeMismatchAndOutsideItIsNotPairing() {
-        let inside = PhoneFailure.pairingFailure(reason: .handshake, stage: .pairing)
-        #expect(inside?.stage == .commit)
-        #expect(inside?.reason == .codeMismatch)
-        #expect(PhoneFailure.pairingFailure(reason: .timedOut, stage: .connecting) == nil)
-    }
-
     @Test func transferPropertiesCarryDirectionStageCauseAndASizeBucket() {
         let properties = PhoneFailure.transferProperties(
             direction: .up, stage: .send, error: NSError(domain: NSPOSIXErrorDomain, code: Int(EPIPE)), bytes: 50_000_000

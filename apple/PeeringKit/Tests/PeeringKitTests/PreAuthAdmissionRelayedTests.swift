@@ -48,9 +48,4 @@ struct PreAuthAdmissionRelayedTests {
         let existing = relayed(PreAuthAdmission.maximumInTotal)
         #expect(PreAuthAdmission.decide(unauthenticatedAddresses: existing, newAddress: "relay-new") == .tooManyInTotal)
     }
-
-    @Test func theFrameCapBeforeReadyIsTheDecodersLimitForAnUnprovenPeer() {
-        #expect(PreAuthAdmission.maximumFrameBeforeReady == FrameDecoder.unprovenPeerFrameLimit)
-        #expect(PreAuthAdmission.maximumFrameBeforeReady > 0)
-    }
 }

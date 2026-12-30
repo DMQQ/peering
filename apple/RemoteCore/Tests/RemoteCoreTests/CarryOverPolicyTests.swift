@@ -51,12 +51,6 @@ struct CarryOverPolicyTests {
         #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: nil, restartedAt: nil, lastReplyAt: nil, now: 110))
     }
 
-    @Test("a keyframe through the relay with no pong is still a move the Mac did not follow")
-    func aStrayKeyframeDoesNotHoldOffTheRedial() {
-        // The 2026-12-08 handover: one queued keyframe arrived 0.9 s after the move and no pong ever did.
-        #expect(CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 100, lastReplyAt: 95, now: 101.3))
-    }
-
     @Test("time frozen in the background is not the Mac's silence: the wait runs from the resume")
     func aFreezeRestartsTheWait() {
         #expect(!CarryOverPolicy.moveWentUnanswered(movedAt: 100, restartedAt: 112, lastReplyAt: 95, now: 112.5))

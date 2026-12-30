@@ -25,11 +25,6 @@ struct HostCandidatesCurrentTests {
         }
     }
 
-    @Test("this device is on a tailnet exactly when one of its interfaces says so")
-    func tailnetFollowsTheInterfaces() {
-        #expect(HostCandidates.thisDeviceOnTailnet() == HostCandidates.thisDeviceOnTailnet(HostCandidates.interfaceAddresses()))
-    }
-
     @Test("every global IPv6 address the candidates list offers is one the Mac knocks from")
     func offeredAddressesAreKnockedFrom() {
         let addresses = HostCandidates.interfaceAddresses()

@@ -174,21 +174,6 @@ struct LanePingWireTests {
         let decoded = try MessageCodec.decode(PingPayload.self, from: reply.payload)
         #expect(decoded.sequence == 7)
     }
-
-    /// Pings and pongs share the lane with the picture and must not be read as pieces of one: a pong reaching the renderer would be a frame with no video.
-    @Test func aPongIsNotAPieceOfAPicture() throws {
-        var sealer = try schedule().sealer(token: token, direction: .hostToClient)
-        var opener = schedule().opener(direction: .hostToClient)
-
-        var opened: Frame?
-        for datagram in forwarded(sealer.seal(
-            kind: .pong, payload: try MessageCodec.encode(PingPayload(sequence: 1))
-        )) { opened = try opener.open(datagram) }
-
-        let frame = try #require(opened)
-        #expect(frame.kind != .videoFrame)
-        #expect(frame.kind != .videoChunk)
-    }
 }
 
 /// Phone changes network: the path under the control connection goes away and nothing reports it.

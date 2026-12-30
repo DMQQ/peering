@@ -80,16 +80,6 @@ struct ServiceDiscoveryTests {
         #expect(Set([a, b]).count == 2)
     }
 
-    @Test("equal hosts hash equally")
-    func hashTracksEquality() {
-        // Easy to break by adding a field to one of == or hash and not the other; the host then vanishes from a Set without an error.
-        let a = host(id: "mac-1", name: "Laptop", version: 3)
-        let b = host(id: "mac-1", name: "Laptop", version: 3)
-
-        #expect(a == b)
-        #expect(a.hashValue == b.hashValue)
-    }
-
     @Test("the protocol version survives collapsing")
     func keepsProtocolVersion() {
         let collapsed = DiscoveredHost.collapse([

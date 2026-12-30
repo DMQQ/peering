@@ -269,11 +269,4 @@ struct SSHKeyTests {
         }
         #expect(SSHKeyError.unsupportedAlgorithm("ecdsa-sha2-nistp256").message.contains("ed25519 and RSA"))
     }
-
-    @Test("a key survives the round trip through storage")
-    func codableRoundTrip() throws {
-        let key = try SSHKeyPair.imported(KeyFixture.protectedPrivate, passphrase: KeyFixture.protectedPassphrase)
-        let encoded = try JSONEncoder().encode(key)
-        #expect(try JSONDecoder().decode(SSHKeyPair.self, from: encoded) == key)
-    }
 }

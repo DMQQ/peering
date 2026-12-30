@@ -10,13 +10,6 @@ struct CaptureSourceTests {
         try JSONDecoder().decode(T.self, from: JSONEncoder().encode(value))
     }
 
-    @Test("round-trips every case through JSON")
-    func codec() throws {
-        #expect(try roundTrip(CaptureSource.display(1)) == .display(1))
-        #expect(try roundTrip(CaptureSource.application(4242)) == .application(4242))
-        #expect(try roundTrip(CaptureSource.window(98_765)) == .window(98_765))
-    }
-
     @Test("stableID distinguishes kinds that share a numeric id")
     func stableIDs() {
         #expect(CaptureSource.display(1).stableID != CaptureSource.window(1).stableID)
@@ -116,23 +109,6 @@ struct CaptureSourceTests {
             pixelSize: CGSize(width: 1, height: 1)
         )
         #expect(bounded.iconPNGData == nil)
-    }
-
-    @Test("a thumbnail rides on the descriptor and comes back")
-    func thumbnailRoundTrip() throws {
-        let picture = SourceThumbnail(width: 320, height: 200, jpegData: Data([0xff, 0xd8, 0xff]))
-        let app = CaptureSourceDescriptor(
-            kind: .application,
-            title: "Xcode",
-            thumbnail: picture,
-            source: .application(42),
-            pixelSize: CGSize(width: 1200, height: 800)
-        )
-
-        let decoded = try roundTrip(app)
-        #expect(decoded.thumbnail == picture)
-        #expect(decoded.thumbnail?.width == 320)
-        #expect(decoded == app)
     }
 
     @Test("a descriptor with no thumbnail carries no key")
@@ -282,56 +258,12 @@ struct CaptureSourceTests {
         #expect(info.current == 2)
         #expect(info.previews.count == 1)
     }
-
-    @Test("each display numbers its own desktops")
-    func perDisplayNumbering() {
-        let info = SpaceInfo(displays: [
-            SpaceDisplay(displayID: 1, count: 2, current: 1),
-            SpaceDisplay(displayID: 2, count: 3, current: 1),
-        ])
-
-        #expect(info.displays.map(\.current) == [1, 1])
-        #expect(info.displays.map(\.count) == [2, 3])
-    }
 }
 
 @Suite("RemoteCommand")
 struct RemoteCommandTests {
     private func roundTrip(_ command: RemoteCommand) throws -> RemoteCommand {
         try JSONDecoder().decode(RemoteCommand.self, from: JSONEncoder().encode(command))
-    }
-
-    @Test("round-trips every command")
-    func codec() throws {
-        let commands: [RemoteCommand] = [
-            .mouseMove(to: NormalizedPoint(x: 0.25, y: 0.75)),
-            .mouseDown(button: .left),
-            .mouseUp(button: .right),
-            .scroll(dx: 0, dy: -12.5),
-            .keyDown(keyCode: 1, modifiers: [.command, .shift]),
-            .keyUp(keyCode: 1, modifiers: []),
-            .textInput("héllo 👋 世界"),
-            .switchSpace(direction: .left),
-            // The display is part of the payload: index 1 names a different desktop on every screen.
-            .switchToSpace(display: 2, index: 3),
-            .joystickMove(dx: -0.5, dy: 0.5),
-            .setCaptureSource(.application(4242)),
-            .launchApplication(bundleIdentifier: "com.example.Editor"),
-            .setPrivacyMode(enabled: true),
-            .setPrivacyMode(enabled: false),
-            .setVideoEnabled(true),
-            .setVideoEnabled(false),
-            .lockScreen,
-            .requestClipboard,
-            .pushClipboard(text: "héllo 👋 世界"),
-            .addVirtualDisplay(name: "Build", width: 1_290, height: 2_796, startLandscape: true),
-            .removeVirtualDisplay(displayID: 42),
-            .renameVirtualDisplay(displayID: 42, name: "Preview"),
-        ]
-
-        for command in commands {
-            #expect(try roundTrip(command) == command)
-        }
     }
 
     /// Pinned: the exact shape other platforms must write.

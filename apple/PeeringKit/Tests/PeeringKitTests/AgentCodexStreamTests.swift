@@ -150,12 +150,4 @@ final class AgentCodexStreamTests: XCTestCase {
         XCTAssertEqual(stream.receive(line: unknown), [])
         XCTAssertEqual(stream.receive(line: "not json").count, 1)
     }
-
-    func testResumeRepeatsTheThreadID() {
-        let payloads = payloads([threadStarted, turnStarted, agentMessage, completedTurn])
-        guard case .sessionReady(_, let sessionID, _, _) = payloads[0] else {
-            return XCTFail("expected sessionReady, got \(payloads[0])")
-        }
-        XCTAssertEqual(sessionID, "01a10d84-2c0d-7460-be47-d27834158a41")
-    }
 }

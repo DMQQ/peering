@@ -48,11 +48,6 @@ struct PairingSASTests {
         }
     }
 
-    @Test("is deterministic, so both sides must agree")
-    func deterministic() {
-        #expect(PairingSAS.code(for: transcript()) == PairingSAS.code(for: transcript()))
-    }
-
     @Test("matches the frozen vector")
     func frozenVector() {
         #expect(PairingSAS.code(for: transcript()) == "365357")

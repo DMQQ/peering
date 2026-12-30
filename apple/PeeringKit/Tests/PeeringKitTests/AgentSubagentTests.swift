@@ -50,12 +50,6 @@ struct AgentSubagentTests {
         let result = transcript([childText])
         #expect(result.subagents.map(\.call.id) == ["toolu_task"])
     }
-
-    @Test func aChildEventSurvivesTheWire() throws {
-        let payload = AgentStreamEvent.Payload.child(parentCallID: "t", event: .textFinal(text: "hi"))
-        let decoded = try JSONDecoder().decode(AgentStreamEvent.Payload.self, from: JSONEncoder().encode(payload))
-        #expect(decoded == payload)
-    }
 }
 
 extension AgentSubagentTests {

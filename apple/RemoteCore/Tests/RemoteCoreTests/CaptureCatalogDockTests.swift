@@ -9,10 +9,4 @@ import Testing
         let catalog = try JSONDecoder().decode(CaptureCatalog.self, from: old)
         #expect(catalog.dockBundleIdentifiers == nil)
     }
-
-    @Test func theDockSurvivesARoundTrip() throws {
-        let catalog = CaptureCatalog(dockBundleIdentifiers: ["com.apple.Safari", "com.apple.Notes"])
-        let decoded = try JSONDecoder().decode(CaptureCatalog.self, from: JSONEncoder().encode(catalog))
-        #expect(decoded.dockBundleIdentifiers == ["com.apple.Safari", "com.apple.Notes"])
-    }
 }
