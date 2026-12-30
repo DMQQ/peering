@@ -73,7 +73,7 @@ struct ArrowPadCard: View {
         }
         .padding(Self.padding)
         .padding(edge.padded, CalloutShape.tipHeight)
-        .glassSurface(in: CalloutShape(tipOffset: tipOffset, edge: edge), tint: ColorPalette.glassRaisedTint)
+        .glassSurface(in: CalloutShape(tipOffset: tipOffset, edge: edge))
     }
 
     private func arrow(_ key: ArrowKey) -> some View {

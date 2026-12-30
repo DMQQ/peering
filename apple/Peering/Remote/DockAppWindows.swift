@@ -86,11 +86,11 @@ struct DockAppWindowsPanel: View {
             // Where the tip stands depends on how tall the card came out, which only the laid-out card knows.
             card.background {
                 GeometryReader { proxy in
-                    Color.clear.glassSurface(in: CalloutShape(tipOffset: rail.tipOffset(cardHeight: proxy.size.height), edge: .leading), tint: ColorPalette.glassRaisedTint)
+                    Color.clear.glassSurface(in: CalloutShape(tipOffset: rail.tipOffset(cardHeight: proxy.size.height), edge: .leading))
                 }
             }
         } else {
-            card.glassSurface(in: CalloutShape(tipOffset: tipOffset ?? 0, hasTip: tipOffset != nil), tint: ColorPalette.glassRaisedTint)
+            card.glassSurface(in: CalloutShape(tipOffset: tipOffset ?? 0, hasTip: tipOffset != nil))
         }
     }
 
