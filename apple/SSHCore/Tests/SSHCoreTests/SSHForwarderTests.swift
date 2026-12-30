@@ -87,6 +87,43 @@ struct SSHForwarderTests {
         await forwarder.stopAll()
     }
 
+    /// Repeated, because the stop has to land while the port is still being bound.
+    @Test("a forward stopped while it is still starting ends stopped, with its port free")
+    func stoppedWhileStarting() async throws {
+        for _ in 0..<40 {
+            let forward = SSHPortForward(localPort: try await freePort(), remoteHost: "127.0.0.1", remotePort: 1)
+            let forwarder = SSHForwarder(dial: echoDialer())
+            var changes = forwarder.changes.makeAsyncIterator()
+            let starting = Task { try? await forwarder.start(forward) }
+            _ = await changes.next()
+            await forwarder.stop(forward.id)
+            _ = await starting.value
+
+            #expect(await forwarder.state(of: forward.id) == .stopped)
+            let probe = try? await ServerBootstrap(group: MultiThreadedEventLoopGroup.singleton)
+                .bind(host: "127.0.0.1", port: forward.localPort).get()
+            #expect(probe != nil, "the port is still held")
+            try? await probe?.close().get()
+            await forwarder.stopAll()
+            if probe == nil { return }
+        }
+    }
+
+    @Test("a forward started twice at once runs once")
+    func startedTwiceAtOnce() async throws {
+        for _ in 0..<20 {
+            let forward = SSHPortForward(localPort: try await freePort(), remoteHost: "127.0.0.1", remotePort: 1)
+            let forwarder = SSHForwarder(dial: echoDialer())
+            async let first: Void? = try? forwarder.start(forward)
+            async let second: Void? = try? forwarder.start(forward)
+            _ = await (first, second)
+            let state = await forwarder.state(of: forward.id)
+            await forwarder.stopAll()
+            #expect(state == .running(problem: nil))
+            if !state.isRunning { return }
+        }
+    }
+
     @Test("a forward binds its own port, and stopping it gives the port back before it returns")
     func stopReleasesThePort() async throws {
         let port = try await freePort()
