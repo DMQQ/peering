@@ -22,6 +22,8 @@ struct TerminalHubScreen: View {
     @State var keyboardIsUp = false
     @State var asksToDisconnect = false
     @State var guideIsOpen = false
+    /// Where the bar has put the help button, in screen coordinates.
+    @State var helpFrame = CGRect.zero
     @State var filesCommand: FilesCommand?
     /// The folder the Files tab is on, kept here because the bar that names it is the hub's.
     @State var filesPlace = BrowsedFolder()
@@ -65,7 +67,8 @@ struct TerminalHubScreen: View {
             ToolbarItem(placement: .principal) {
                 Text(verbatim: navigationTitleText)
                     .font(.headline)
-                    .opacity(HubBarBackdrop.inlineTitle(forOffset: scrollOffsets[tab] ?? 0))
+                    // The guide opens up over the bar, and the bar is drawn on top.
+                    .opacity(guideIsOpen ? 0 : HubBarBackdrop.inlineTitle(forOffset: scrollOffsets[tab] ?? 0))
             }
             helpButton
         }
