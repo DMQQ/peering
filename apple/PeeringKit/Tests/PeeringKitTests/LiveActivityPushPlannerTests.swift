@@ -149,6 +149,18 @@ struct LiveActivityPushPlannerTests {
         #expect(planner.nextDue == nil)
     }
 
+    @Test("a phone back in the app has no dropped card to end, and its next drop gets the whole linger")
+    func openingTheAppForgetsTheDrop() {
+        var planner = planner()
+        _ = planner.observe(truth(), presence: .background, now: t0)
+        _ = planner.observe(truth(.dropped), presence: .gone, now: t0.addingTimeInterval(5))
+        _ = planner.observe(truth(), presence: .foreground, now: t0.addingTimeInterval(60))
+        #expect(planner.nextDue == nil)
+
+        let again = t0.addingTimeInterval(3600)
+        #expect(planner.observe(truth(.dropped), presence: .gone, now: again).first?.event == .update)
+    }
+
     @Test("an end inside the gap waits for it, and the host stopping sends it at once")
     func endObeysGap() {
         var held = planner()
