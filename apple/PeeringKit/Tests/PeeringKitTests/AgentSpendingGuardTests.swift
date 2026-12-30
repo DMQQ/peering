@@ -10,6 +10,7 @@ struct AgentSpendingGuardTests {
     func cost() {
         let cap = AgentSpendingCap(costUSD: 2)
         #expect(AgentSpendingGuard.overrun(cap: cap, usage: AgentUsage(costUSD: 1.99)) == nil)
+        #expect(AgentSpendingGuard.overrun(cap: cap, usage: AgentUsage(costUSD: 2)) == .cost(spentUSD: 2, capUSD: 2))
         #expect(AgentSpendingGuard.overrun(cap: cap, usage: AgentUsage(costUSD: 2.5)) == .cost(spentUSD: 2.5, capUSD: 2))
     }
 
@@ -19,6 +20,8 @@ struct AgentSpendingGuardTests {
         let usage = AgentUsage(contextUsedTokens: 150_000, contextWindowTokens: 200_000)
         #expect(AgentSpendingGuard.overrun(cap: cap, usage: usage) == .context(percent: 75, capPercent: 70))
         #expect(AgentSpendingGuard.holdsQueue(cap: cap, usage: usage))
+        #expect(AgentSpendingGuard.holdsQueue(cap: cap, usage: AgentUsage(contextUsedTokens: 140_000, contextWindowTokens: 200_000)))
+        #expect(!AgentSpendingGuard.holdsQueue(cap: cap, usage: AgentUsage(contextUsedTokens: 138_000, contextWindowTokens: 200_000)))
     }
 
     @Test("no cap, no usage, or a figure the CLI never reported holds nothing")
@@ -35,10 +38,23 @@ struct AgentSpendingGuardTests {
         #expect(AgentSpendingGuard.parsedCost("2.5", locale: english) == 2.5)
         #expect(AgentSpendingGuard.parsedCost("2,5", locale: Locale(identifier: "pl_PL")) == 2.5)
         #expect(AgentSpendingGuard.parsedCost("0", locale: english) == nil)
+        #expect(AgentSpendingGuard.parsedCost("-5", locale: english) == nil)
+        #expect(AgentSpendingGuard.parsedCost("1e9", locale: english) == nil)
+        #expect(AgentSpendingGuard.parsedCost("12,34,5", locale: english) == nil)
         #expect(AgentSpendingGuard.parsedCost("", locale: english) == nil)
         #expect(AgentSpendingGuard.parsedPercent("80%") == 80)
         #expect(AgentSpendingGuard.parsedPercent("0") == nil)
         #expect(AgentSpendingGuard.parsedPercent("101") == nil)
+    }
+
+    /// Read as 1, a chat stops at a dollar; read as nothing, it has no limit though one was typed.
+    @Test("a thousands separator is not the decimal mark", arguments: [
+        ("1,000", "en_US", 1000), ("$1,000.50", "en_US", 1000.5), ("1.000", "de_DE", 1000), ("1.000,50", "de_DE", 1000.5),
+        ("1.000", "pl_PL", 1000), ("1 000", "pl_PL", 1000), ("1\u{202F}000", "fr_FR", 1000), ("1.000", "en_US", 1),
+        ("2.5", "de_DE", 2.5), ("2,5", "en_US", 2.5),
+    ])
+    func thousands(text: String, locale: String, expected: Double) {
+        #expect(AgentSpendingGuard.parsedCost(text, locale: Locale(identifier: locale)) == expected)
     }
 
     @Test("the cap travels as optional fields, so an empty one decodes from an empty object")
