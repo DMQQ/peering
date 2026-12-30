@@ -46,7 +46,7 @@ extension HostStatusView {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
 
-            Button(model.status.isListening ? "Stop" : "Start") {
+            Button(model.status.isListening ? "Stop" : "Start", role: model.status.isListening ? .destructive : nil) {
                 model.status.isListening ? model.stop() : model.start()
             }
             .buttonStyle(HostButtonStyle(isPrimary: !model.status.isListening, isLarge: true))
@@ -70,7 +70,7 @@ extension HostStatusView {
         } label: {
             Label(isHeld ? "Kept reachable" : "Sleeps on its own", systemImage: isHeld ? "bolt.fill" : "moon.zzz")
         }
-        .buttonStyle(.hostSecondary)
+        .buttonStyle(HostButtonStyle(isOn: isHeld))
         .help("Open Settings")
     }
 

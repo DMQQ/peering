@@ -90,15 +90,18 @@ struct HostButtonStyle: ButtonStyle {
     var isPrimary = false
     /// For the one switch a screen is about.
     var isLarge = false
+    /// Says something is on, where the button leads to its setting.
+    var isOn = false
 
     func makeBody(configuration: Configuration) -> some View {
-        HostButtonBody(isPrimary: isPrimary, isLarge: isLarge, configuration: configuration)
+        HostButtonBody(isPrimary: isPrimary, isLarge: isLarge, isOn: isOn, configuration: configuration)
     }
 
     /// A view, because hover needs somewhere to live and a `ButtonStyle` has nowhere.
     private struct HostButtonBody: View {
         let isPrimary: Bool
         let isLarge: Bool
+        let isOn: Bool
         let configuration: Configuration
 
         @State private var isHovering = false
@@ -107,7 +110,7 @@ struct HostButtonStyle: ButtonStyle {
         var body: some View {
             configuration.label
                 .font(.system(size: isLarge ? 15 : 13, weight: .semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(configuration.role == .destructive ? HostPalette.danger : isOn ? HostPalette.accent : .white)
                 .padding(.horizontal, isLarge ? 26 : 14)
                 .frame(minHeight: isLarge ? 40 : 30)
                 .background(isPrimary ? HostPalette.accent : HostPalette.raised, in: Capsule())

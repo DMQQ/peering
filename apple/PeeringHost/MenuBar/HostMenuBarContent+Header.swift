@@ -39,7 +39,7 @@ extension HostMenuBarContent {
 
     private var powerButton: some View {
         let isOn = model.status.isListening
-        return Button(isOn ? "Stop" : "Start") {
+        return Button(isOn ? "Stop" : "Start", role: isOn ? .destructive : nil) {
             isOn ? model.stop() : model.start()
         }
         .buttonStyle(HostButtonStyle(isPrimary: !isOn))
