@@ -87,13 +87,11 @@ extension SourcesPanel {
         Array(repeating: GridItem(.flexible(), spacing: iconGap, alignment: .top), count: 5)
     }
 
+    /// Six across on most phones, five on a narrow one, more on an iPad.
+    static let installedColumns = [GridItem(.adaptive(minimum: 56), spacing: iconGap, alignment: .top)]
+
     /// The floor adaptive columns give each cell, not a size.
     /// Raised by half: at 104 a window's contents could not be told from another's greys, which is the reason the panel shows pictures.
-    /// Fewer, larger cells: installed icons have no tile behind them, so the artwork itself carries the cell.
-    static var installedColumns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: iconGap, alignment: .top), count: 4)
-    }
-
     static let tileMinimumWidth: CGFloat = 156
     static let tileGap: CGFloat = 8
 

@@ -80,14 +80,35 @@ struct SourcesPanel: View {
     static let virtualDisplayPendingTimeout: Duration = .seconds(7)
 
     var body: some View {
-        // Everything scrolls, only the picking controls are pinned: with a search field and mosaic block above the scroll view, landscape left about 370 points of panel with 250 of them taken, too short to show a row. The pinned pair ends the mode and must be reachable from anywhere in the list.
+        VStack(spacing: 6) {
+            searchField.chromeTextSize().padding(.horizontal, Self.tileRoom)
+            list
+        }
+        .task(id: query) { await searchByDescription() }
+        .padding(10)
+        .alert("Rename display", isPresented: Binding(
+            get: { renameVirtualDisplayTarget != nil },
+            set: { if !$0 { renameVirtualDisplayTarget = nil } }
+        )) {
+            TextField("Name", text: $renameVirtualDisplayDraft)
+            Button("Save") {
+                let name = renameVirtualDisplayDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                if case .display(let id) = renameVirtualDisplayTarget?.source, !name.isEmpty {
+                    model.send(.renameVirtualDisplay(displayID: id, name: name))
+                }
+                renameVirtualDisplayTarget = nil
+            }
+            Button("Cancel", role: .cancel) { renameVirtualDisplayTarget = nil }
+        }
+    }
+
+    /// Only the search field above it and the picking controls below stay put: with the mosaic block pinned too, landscape left about 370 points of panel with 250 of them taken, too short to show a row. The picking pair ends the mode and must be reachable from anywhere in the list.
+    private var list: some View {
         ScrollView(.vertical, showsIndicators: false) {
             let catalog = model.catalog.flatMap { $0.all.isEmpty ? nil : $0 }
             VStack(alignment: .leading, spacing: 12) {
                 // The tiles and the field are controls over the picture and stop growing where the rest of the chrome does. The sentence below is for reading and does not.
                 Group {
-                    searchField
-
                     // Two arrangements of one slot cross-fade: the state is written inside `withAnimation` at each place that moves it.
                     if !buildingMosaic {
                         HStack(alignment: .top, spacing: 8) {
@@ -120,22 +141,6 @@ struct SourcesPanel: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if buildingMosaic { mosaicPicker.chromeTextSize() }
-        }
-        .task(id: query) { await searchByDescription() }
-        .padding(10)
-        .alert("Rename display", isPresented: Binding(
-            get: { renameVirtualDisplayTarget != nil },
-            set: { if !$0 { renameVirtualDisplayTarget = nil } }
-        )) {
-            TextField("Name", text: $renameVirtualDisplayDraft)
-            Button("Save") {
-                let name = renameVirtualDisplayDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                if case .display(let id) = renameVirtualDisplayTarget?.source, !name.isEmpty {
-                    model.send(.renameVirtualDisplay(displayID: id, name: name))
-                }
-                renameVirtualDisplayTarget = nil
-            }
-            Button("Cancel", role: .cancel) { renameVirtualDisplayTarget = nil }
         }
     }
 }
