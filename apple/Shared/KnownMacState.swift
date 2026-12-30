@@ -25,6 +25,12 @@ extension SharedStore.KnownMac {
     }
 }
 
+/// Whether waking a Mac is offered, in the app and in the widget. The packet is a broadcast, and iOS sends none for an app
+/// without `com.apple.developer.networking.multicast`. Asked of Apple on 2026-12-30: turn this on together with the entitlement.
+nonisolated enum WakeOnLANAccess {
+    static let isGranted = false
+}
+
 /// What the widget can truthfully say about a Mac: what is open now first, then what the app last stored.
 nonisolated enum MacWidgetStatus: Equatable, Sendable {
     case inUse

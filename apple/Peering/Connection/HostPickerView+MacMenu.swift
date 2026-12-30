@@ -13,7 +13,7 @@ extension HomeTab {
                     String(localized: "Connect via Tailscale"), systemImage: "point.3.connected.trianglepath.dotted",
                     route: .tailnet, hostID: hostID
                 )
-                wakeButton(hostID, reach: reach)
+                if WakeOnLANAccess.isGranted { wakeButton(hostID, reach: reach) }
             }
 
             Section {

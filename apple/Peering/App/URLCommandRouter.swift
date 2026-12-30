@@ -103,7 +103,7 @@ final class URLCommandRouter {
             model.requestUnlock(hostID: hostID)
         case .wake(let hostID):
             guard model.pairedHostIDs.contains(hostID) else { return }
-            model.wakeHost(id: hostID)
+            if WakeOnLANAccess.isGranted { model.wakeHost(id: hostID) }
             model.openMac(hostID: hostID)
         case .receiveShared:
             SharedUploads.shared.files = SharedInbox.pending()

@@ -85,9 +85,9 @@ struct MacWidgetAction {
             self.init(String(localized: "Open"), symbol: "arrow.right", url: MacsWidgetLink.make("connect", ("id", id)))
         case .locked:
             self.init(String(localized: "Unlock"), symbol: "lock.open.fill", url: MacsWidgetLink.make("unlock", ("host", id)))
-        case .offline:
+        case .offline where WakeOnLANAccess.isGranted:
             self.init(String(localized: "Wake"), symbol: "power", url: MacsWidgetLink.make("wake", ("host", id)))
-        case .lastConnected, .neverConnected:
+        case .offline, .lastConnected, .neverConnected:
             self.init(String(localized: "Connect"), symbol: "arrow.right", url: MacsWidgetLink.make("connect", ("id", id)))
         }
     }
