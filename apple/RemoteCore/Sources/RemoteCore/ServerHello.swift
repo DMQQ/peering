@@ -57,6 +57,9 @@ public struct ServerHello: Codable, Sendable, Equatable {
     /// What it allows a sender is said on ``ClientSession/peerSkipsUnknownMessages``.
     public var skipsUnknownMessages: Bool?
 
+    /// Whether this host unpairs a phone that sends ``MessageKind/unpair``. `nil` reads as no: an older host does not know the kind.
+    public var unpairsOnRequest: Bool?
+
     public init(
         serverID: String,
         hostName: String,
@@ -78,7 +81,8 @@ public struct ServerHello: Codable, Sendable, Equatable {
         hostAppVersion: String? = nil,
         hostAppBuild: String? = nil,
         hostSystemVersion: String? = nil,
-        skipsUnknownMessages: Bool? = nil
+        skipsUnknownMessages: Bool? = nil,
+        unpairsOnRequest: Bool? = nil
     ) {
         self.serverID = serverID
         self.hostName = hostName
@@ -101,5 +105,6 @@ public struct ServerHello: Codable, Sendable, Equatable {
         self.hostAppBuild = hostAppBuild
         self.hostSystemVersion = hostSystemVersion
         self.skipsUnknownMessages = skipsUnknownMessages
+        self.unpairsOnRequest = unpairsOnRequest
     }
 }

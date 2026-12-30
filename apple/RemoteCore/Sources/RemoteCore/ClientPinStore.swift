@@ -16,6 +16,13 @@ public final class ClientPinStore: Sendable {
         store = PinStore(backing: backing, alarm: alarm)
     }
 
+    /// One Mac's pin, held in memory only: for telling a Mac already forgotten here that it is.
+    public static func holding(hostID: String, publicKey: Data) -> ClientPinStore {
+        let store = ClientPinStore(backing: MemoryPinBacking())
+        store.record(hostID: hostID, publicKey: publicKey)
+        return store
+    }
+
     public var hostIDs: [String] { store.peerIDs }
     public var isEmpty: Bool { store.isEmpty }
     public var isUnreadable: Bool { store.isUnreadable }

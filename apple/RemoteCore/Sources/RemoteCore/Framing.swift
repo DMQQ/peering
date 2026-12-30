@@ -109,6 +109,9 @@ public enum MessageKind: UInt8, Sendable, CaseIterable {
 
     /// The host's settings as they stand now. JSON-encoded ``HostSettings``. Sent only to a client that set ``ClientHello/readsHostSettings``.
     case hostSettings = 0x2F
+
+    /// Carries nothing. The person pressed Forget on the phone, so the Mac unpairs it too. Sent only to a host that set ``ServerHello/unpairsOnRequest``.
+    case unpair = 0x30
 }
 
 public enum FramingError: Error, LocalizedError, Equatable, Sendable {

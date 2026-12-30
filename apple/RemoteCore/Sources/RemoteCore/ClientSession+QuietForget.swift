@@ -5,7 +5,8 @@ extension ClientSession {
 
     /// A connection whose only job is to tell a Mac to forget this phone's push token: no picture, no wallpaper, no path probing, and the token is not registered, which the app does on `ready` and this session never reports as a session.
     /// Dials `target`, waits for `ready`, then sends the forget and goodbye like a pressed Disconnect.
-    public func forgetPushTokenQuietly(on target: Target, timeout: TimeInterval = 10) async -> PushTokenForgetOutcome {
+    /// - Parameter unpairing: the person forgot this Mac, so it is asked to unpair the phone rather than only to forget its token.
+    public func forgetPushTokenQuietly(on target: Target, unpairing: Bool = false, timeout: TimeInterval = 10) async -> PushTokenForgetOutcome {
         // In place before the first look at the phase, so a change between that look and the wait still wakes it.
         let (phaseChanges, watch) = AsyncStream.makeStream(of: Void.self, bufferingPolicy: .bufferingNewest(1))
         lock.withLock {
@@ -21,7 +22,11 @@ extension ClientSession {
             return .notTold(.couldNotConnect)
         }
         return await withCheckedContinuation { continuation in
-            disconnectAfterForgettingPushToken(settle: Self.quietGoodbyeSettle) { continuation.resume(returning: $0) }
+            if unpairing {
+                disconnectAfterUnpairing(settle: Self.quietGoodbyeSettle) { continuation.resume(returning: $0) }
+            } else {
+                disconnectAfterForgettingPushToken(settle: Self.quietGoodbyeSettle) { continuation.resume(returning: $0) }
+            }
         }
     }
 

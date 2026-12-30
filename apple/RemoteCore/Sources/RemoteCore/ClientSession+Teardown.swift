@@ -82,8 +82,31 @@ extension ClientSession {
     /// - Parameter settle: a pause between the request leaving and the goodbye. The terminal and interactive traffic travel on separate QUIC streams, and the Mac closes the session on the goodbye, so on a connection whose terminal stream is new the goodbye can overtake the request and the forget is lost.
     /// - Parameter completion: called once, when the session is closed, with whether the Mac was told.
     public func disconnectAfterForgettingPushToken(settle: TimeInterval = 0, completion: (@Sendable (PushTokenForgetOutcome) -> Void)? = nil) {
+        disconnect(afterSending: { self.sendTerminal(.registerPushToken(Data()), completion: $0) }, settle: settle, completion: completion)
+    }
+
+    /// For a person who pressed Forget: the Mac unpairs this phone too, which takes its push token along. A Mac that does not know the request is told only to forget the token.
+    public func disconnectAfterUnpairing(settle: TimeInterval = 0, completion: (@Sendable (PushTokenForgetOutcome) -> Void)? = nil) {
+        guard serverHello?.unpairsOnRequest == true else {
+            return disconnectAfterForgettingPushToken(settle: settle, completion: completion)
+        }
+        disconnect(
+            afterSending: { sent in
+                guard let connection = self.connection() else { return sent(ClientConnection.Failure.cancelled) }
+                connection.send(Frame(kind: .unpair), completion: sent)
+            },
+            settle: settle,
+            completion: completion
+        )
+    }
+
+    private func disconnect(
+        afterSending farewell: (@escaping @Sendable ((any Error)?) -> Void) -> Void,
+        settle: TimeInterval,
+        completion: (@Sendable (PushTokenForgetOutcome) -> Void)?
+    ) {
         guard isReady else {
-            clientSessionLog.notice("Disconnect pressed on a session that was not ready; the Mac was not told to forget the push token")
+            clientSessionLog.notice("the session was not ready to say goodbye; the Mac was not told to forget this phone")
             disconnect()
             completion?(.notTold(.notReady))
             return
@@ -95,11 +118,11 @@ extension ClientSession {
                 return !done
             }
             guard first else { return }
-            clientSessionLog.notice("asked the Mac to forget the push token: \(String(describing: outcome), privacy: .public)")
+            clientSessionLog.notice("asked the Mac to forget: \(String(describing: outcome), privacy: .public)")
             self.disconnect()
             completion?(outcome)
         }
-        sendTerminal(.registerPushToken(Data())) { error in
+        farewell { error in
             guard error == nil, let connection = self.connection() else { return close(.notTold(.notSent)) }
             DispatchQueue.global().asyncAfter(deadline: .now() + settle) {
                 connection.send(Frame(kind: .goodbye), completion: { _ in close(.told) })
