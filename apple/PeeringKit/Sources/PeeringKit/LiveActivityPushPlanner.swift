@@ -119,6 +119,7 @@ public struct LiveActivityPushPlanner: Sendable {
             for kind in channels.keys {
                 channels[kind]?.lastSent = nil
                 channels[kind]?.settledSince = nil
+                channels[kind]?.droppedSince = nil
             }
             return []
         }
