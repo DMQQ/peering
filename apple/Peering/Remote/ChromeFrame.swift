@@ -24,9 +24,14 @@ struct ChromeFrameReporter: ViewModifier {
     let region: ChromeRegion
     @Binding var frames: [ChromeRegion: CGRect]
 
+    @Environment(\.surfaceLeading) private var surfaceLeading
+
+    /// The screen's place, less how far the page has slid: under a page dragged back over it, the surface moves with the finger, and every step of that rebuilt it.
     func body(content: Content) -> some View {
-        content.onGeometryChange(for: CGRect.self) {
-            $0.frame(in: .global)
+        content.onGeometryChange(for: CGRect.self) { [surfaceLeading] proxy in
+            var frame = proxy.frame(in: .global)
+            frame.origin.x = proxy.frame(in: .named(SurfaceSpace.name)).minX + surfaceLeading
+            return frame.settled
         } action: { rect in
             // Guarded: writing state that a layout callback feeds back into starts a layout loop.
             if frames[region] != rect {
@@ -34,6 +39,15 @@ struct ChromeFrameReporter: ViewModifier {
             }
         }
     }
+}
+
+nonisolated enum SurfaceSpace {
+    static let name = "session surface"
+}
+
+extension EnvironmentValues {
+    /// Where the surface starts across the screen, past the sensor housing in landscape.
+    @Entry var surfaceLeading: CGFloat = 0
 }
 
 extension View {

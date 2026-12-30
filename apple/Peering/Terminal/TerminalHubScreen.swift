@@ -21,8 +21,9 @@ struct TerminalHubScreen: View {
     @State var keyboardIsUp = false
     @State var asksToDisconnect = false
     @State var guideIsOpen = false
-    /// Where the bar has put the help button, in screen coordinates.
-    @State var helpFrame = CGRect.zero
+    @State var helpMeasure = HubHelpMeasure()
+    /// The help button in from the page's trailing edge, and down from the bar's bottom.
+    @State var helpInset = HubHelpMeasure.lastInset
     @State var filesCommand: FilesCommand?
     /// The folder the Files tab is on, kept here because the bar that names it is the hub's.
     @State var filesPlace = BrowsedFolder()

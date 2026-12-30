@@ -37,9 +37,12 @@ extension TerminalHubScreen {
         // Pulled up under the bar, so a page scrolls beneath the notch and the blur there has something to blur. The hub sits below the bar with no safe area of its own, so the room to take back is where its frame starts.
         .padding(.top, -barInset)
         .mask { Rectangle().padding(.top, -barInset) }
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { hub in
-            barFrame = hub.barAbove
-        }
+        .onGeometryChange(for: CGRect.self) { [screenWidth = DeviceScene.window?.screen.bounds.width] hub in
+            // Dragged back, the page runs past the screen's right edge. Its bar stays where it rests, or every step of the drag rebuilds all three pages.
+            var bar = hub.frame(in: .global).barAbove
+            if let screenWidth { bar.origin.x = min(bar.minX, max(0, screenWidth - bar.width)) }
+            return bar.settled
+        } action: { barFrame = $0 }
         // The bar holds the back and help buttons, which a file the Mac sends must not lie over.
         .reportsTopChrome([barFrame], isOverPicture: false)
     }

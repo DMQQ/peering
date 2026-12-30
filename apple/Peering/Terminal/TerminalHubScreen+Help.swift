@@ -9,7 +9,7 @@ extension TerminalHubScreen {
                 helpTarget {
                     Color.clear
                         .frame(width: 44, height: 44)
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { helpFrame = $0 }
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { helpMeasure.button = $0 }
                 }
             }
             .sharedBackgroundVisibility(.hidden)
@@ -52,12 +52,21 @@ extension TerminalHubScreen {
             } card: {
                 guideCard
             }
-            .padding(.trailing, helpFrame.isEmpty ? 16 : barFrame.maxX - helpFrame.maxX)
+            .padding(.trailing, helpInset.width)
             // Up over the bar's button, as the glass stretches into the card only when the card opens where the circle was.
-            .offset(y: helpFrame.isEmpty ? 0 : helpFrame.minY - barFrame.maxY)
+            .offset(y: helpInset.height)
+            .task(id: barFrame.size) { await settleHelpInset() }
             // Closed, the bar's button is the one to be read out.
             .accessibilityHidden(!guideIsOpen)
         }
+    }
+
+    /// Read once the page has landed and kept: while the page is dragged back the bar moves its button apart from the page, and a circle that followed both shook from side to side.
+    private func settleHelpInset() async {
+        do { try await Task.sleep(for: Self.pushSettle) } catch { return }
+        guard let inset = helpMeasure.inset(under: barFrame) else { return }
+        HubHelpMeasure.lastInset = inset
+        if helpInset != inset { helpInset = inset }
     }
 
     @ViewBuilder

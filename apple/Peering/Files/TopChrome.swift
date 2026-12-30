@@ -43,6 +43,12 @@ private struct ReportsBarAbove: ViewModifier {
 }
 
 extension CGRect {
+    /// To a tenth of a point: a page being slid reports its own size a hair off at every step, and each would count as a change.
+    var settled: CGRect {
+        func tenth(_ value: CGFloat) -> CGFloat { (value * 10).rounded() / 10 }
+        return CGRect(x: tenth(minX), y: tenth(minY), width: tenth(width), height: tenth(height))
+    }
+
     /// The strip from the top of the screen down to this frame, across its width: the bar a page starts under.
     var barAbove: CGRect { CGRect(x: minX, y: 0, width: width, height: max(0, minY)) }
 }

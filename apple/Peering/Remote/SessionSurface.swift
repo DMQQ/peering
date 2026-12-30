@@ -145,6 +145,7 @@ struct SessionSurface: View {
                     .transition(.opacity)
                 }
             }
+            .environment(\.surfaceLeading, proxy.safeAreaInsets.leading)
             .animation(Motion.settle, value: linkRecovery.stage)
             .onChange(of: linkRecoverySignals, initial: true) { updateLinkRecovery() }
             .task(id: linkRecoveryRecheckAt) { await recheckLinkRecoveryWhenDue() }
@@ -153,6 +154,7 @@ struct SessionSurface: View {
             // The immersive escape disc goes when pressed, so its region is tracked on the stack, which outlives it.
             .chromeFramePresence(.immersiveEscape, into: $chromeFrames, when: isImmersive)
         }
+        .coordinateSpace(.named(SurfaceSpace.name))
         // The keyboard must not resize the picture: a shrinking view moves every control being aimed at.
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .macUnlockSheet()
