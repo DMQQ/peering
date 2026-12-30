@@ -47,8 +47,9 @@ extension MacSession {
     func warnIfNearFiveHourLimit(_ usage: AgentUsage, in session: RemoteAgentSession) {
         let store = AgentGuardStore()
         var given = store.givenWarnings
-        guard let warning = AgentLimitWarning.due(in: usage.limits, given: &given) else { return }
-        store.givenWarnings = given
+        let due = AgentLimitWarning.due(in: usage.limits, given: &given)
+        if given != store.givenWarnings { store.givenWarnings = given }
+        guard let warning = due else { return }
         guard UIApplication.shared.applicationState != .active else { return }
         let content = UNMutableNotificationContent()
         content.title = AgentGuardText.limitTitle(warning)

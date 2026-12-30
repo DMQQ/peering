@@ -90,6 +90,29 @@ struct AgentLimitWarningTests {
         #expect(AgentLimitWarning.due(in: limits(0.81, resetsAt: next), given: &given)?.percent == 80)
     }
 
+    /// Without a reset time one window looks like the next, and what was given is kept across launches.
+    @Test("a window with no reset time warns once, and again after the use has fallen back")
+    func aWindowWithoutAResetTime() {
+        func unknown(_ fraction: Double) -> [AgentUsageLimit] { [AgentUsageLimit(label: "5 hours", usedFraction: fraction)] }
+        var given: Set<String> = []
+        #expect(AgentLimitWarning.due(in: unknown(0.82), given: &given)?.percent == 80)
+        #expect(AgentLimitWarning.due(in: unknown(0.96), given: &given)?.percent == 95)
+        #expect(AgentLimitWarning.due(in: unknown(0.85), given: &given) == nil)
+
+        #expect(AgentLimitWarning.due(in: unknown(0.1), given: &given) == nil)
+        #expect(AgentLimitWarning.due(in: unknown(0.81), given: &given)?.percent == 80)
+        #expect(AgentLimitWarning.due(in: unknown(0.95), given: &given)?.percent == 95)
+    }
+
+    @Test("a report with no five-hour window in it forgets nothing")
+    func aReportWithoutTheWindow() {
+        var given: Set<String> = []
+        let unknown = [AgentUsageLimit(label: "5 hours", usedFraction: 0.82)]
+        _ = AgentLimitWarning.due(in: unknown, given: &given)
+        _ = AgentLimitWarning.due(in: [], given: &given)
+        #expect(AgentLimitWarning.due(in: unknown, given: &given) == nil)
+    }
+
     @Test("other windows are not the five-hour one")
     func otherWindows() {
         let weekly = [AgentUsageLimit(label: "7 days", usedFraction: 0.99)]
