@@ -1,6 +1,6 @@
 import Foundation
 
-/// What the phone keeps of the clipboard the Mac sends. The text arrives unasked and is written to UserDefaults, which is decoded in full at every launch, so one huge copy would slow every start.
+/// What the phone keeps of the clipboard the Mac sends. The whole history is one file, read and written in full, so one huge copy would slow every later one.
 public enum ClipboardHistoryPolicy {
     public static let maximumEntryBytes = 100_000
 

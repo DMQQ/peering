@@ -2,6 +2,10 @@ import Foundation
 import PeeringKit
 import RemoteCore
 import UIKit
+import UniformTypeIdentifiers
+import os
+
+private let clipboardLog = Logger(subsystem: "pl.dmq.peering", category: "clipboard")
 
 enum ClipboardPushResult: Equatable {
     case sent
@@ -39,9 +43,10 @@ extension SessionModel {
         if case .tooLong(let bytes, _) = ControlTextPolicy.verdict(forClipboardOrPrompt: text) {
             return .textTooLarge(bytes: bytes)
         }
-        knownPhoneClipboard = (board.changeCount, text)
+        let isSecret = concealedClipboard.holds(text)
+        if !isSecret { knownPhoneClipboard = (board.changeCount, text) }
         session?.send(.pushClipboard(text: text))
-        hostClipboard = .text(text)
+        hostClipboard = isSecret ? .text(text).markedConcealed() : .text(text)
         return .sent
     }
 
@@ -66,6 +71,7 @@ extension SessionModel {
     func copyHostClipboard() {
         Analytics.featureUsed(.clipboardCopyHost)
         guard let payload = hostClipboard else { return }
+        if payload.isConcealed { return copySecret(payload) }
         switch payload.kind {
         case .text:
             guard let text = payload.text, !text.isEmpty else { return }
@@ -77,52 +83,69 @@ extension SessionModel {
         }
     }
 
+    /// Kept to this phone: Universal Clipboard would hand it to the person's other devices without its mark.
+    private func copySecret(_ payload: ClipboardPayload) {
+        let item: [String: Any]
+        if let png = payload.carriedImage {
+            item = [UTType.png.identifier: png]
+        } else if let text = payload.text, !text.isEmpty {
+            item = [UTType.utf8PlainText.identifier: text]
+        } else {
+            return
+        }
+        UIPasteboard.general.setItems([item], options: [.localOnly: true])
+        concealedPhoneClipboard = UIPasteboard.general.changeCount
+    }
+
     // MARK: - Clipboard history
 
-    struct ClipboardEntry: Codable, Equatable, Identifiable {
-        let id: UUID
-        let text: String
-        let at: Date
+    private static let clipboardHistoryFile = ClipboardHistoryFile()
+
+    /// Files a payload the Mac sent and answers with it as it is to be shown.
+    func clipboardArrived(_ payload: ClipboardPayload) -> ClipboardPayload {
+        let payload = concealedClipboard.received(payload)
+        openClipboardHistory()
+        let before = clipboardHistory
+        clipboardHistory.received(payload, at: Date())
+        if clipboardHistory != before { persistClipboardHistory() }
+        return payload
     }
 
-    static let clipboardHistoryKey = "Peering.clipboardHistory"
-    static let clipboardHistoryLimit = 25
-
-    static func loadClipboardHistory() -> [ClipboardEntry] {
-        guard let data = UserDefaults.standard.data(forKey: clipboardHistoryKey) else { return [] }
-        return (try? JSONDecoder().decode([ClipboardEntry].self, from: data)) ?? []
-    }
-
-    func rememberClipboard(_ text: String) {
-        guard ClipboardHistoryPolicy.remembers(text) else { return }
-        var history = clipboardHistory.filter { $0.text != text }
-        history.insert(ClipboardEntry(id: UUID(), text: text, at: Date()), at: 0)
-        if history.count > Self.clipboardHistoryLimit {
-            history.removeLast(history.count - Self.clipboardHistoryLimit)
+    /// Tried again at each use: the file cannot be read while the phone is locked.
+    func openClipboardHistory() {
+        guard !clipboardHistoryIsLoaded else { return }
+        do {
+            clipboardHistory.add(older: try Self.clipboardHistoryFile.load())
+            clipboardHistoryIsLoaded = true
+        } catch {
+            clipboardLog.error("The clipboard history could not be opened: \((error as NSError).code)")
         }
-        clipboardHistory = history
-        persistClipboardHistory()
+    }
+
+    /// At launch rather than when the panel is first opened, so an older build's copy does not stay in the preferences.
+    func moveOldClipboardHistory() {
+        if Self.clipboardHistoryFile.hasOldHistory { openClipboardHistory() }
     }
 
     func removeClipboardEntry(_ id: UUID) {
-        clipboardHistory.removeAll { $0.id == id }
+        clipboardHistory.remove(id)
         persistClipboardHistory()
     }
 
     func clearClipboardHistory() {
         Analytics.featureUsed(.clipboardHistoryCleared)
-        clipboardHistory = []
+        clipboardHistory.clear()
         persistClipboardHistory()
     }
 
-    func copyToPhone(_ entry: ClipboardEntry) {
+    func copyToPhone(_ entry: ClipboardHistoryEntry) {
         Analytics.featureUsed(.clipboardCopyToPhone)
         UIPasteboard.general.string = entry.text
         knownPhoneClipboard = (UIPasteboard.general.changeCount, entry.text)
         clipboardHistoryCount += 1
     }
 
-    func pushToMac(_ entry: ClipboardEntry) {
+    func pushToMac(_ entry: ClipboardHistoryEntry) {
         Analytics.featureUsed(.clipboardPushToMac)
         guard phase == .ready, ControlTextPolicy.verdict(forClipboardOrPrompt: entry.text) == .fits else { return }
         session?.send(.pushClipboard(text: entry.text))
@@ -131,7 +154,11 @@ extension SessionModel {
 
     private func persistClipboardHistory() {
         clipboardHistoryCount += 1
-        guard let data = try? JSONEncoder().encode(clipboardHistory) else { return }
-        UserDefaults.standard.set(data, forKey: Self.clipboardHistoryKey)
+        guard clipboardHistoryIsLoaded else { return }
+        do {
+            try Self.clipboardHistoryFile.save(clipboardHistory.entries)
+        } catch {
+            clipboardLog.error("The clipboard history was not saved: \((error as NSError).code)")
+        }
     }
 }

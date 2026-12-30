@@ -252,7 +252,12 @@ final class SessionModel {
     // MARK: - Clipboard history
 
     /// The Mac's pasteboard holds one thing, so this is the only place earlier pulls exist; held here because the panel is rebuilt each time it opens.
-    var clipboardHistory: [ClipboardEntry] = SessionModel.loadClipboardHistory()
+    var clipboardHistory = ClipboardHistory()
+    /// Until then what is stored is unknown, and nothing may be saved over it.
+    var clipboardHistoryIsLoaded = false
+    var concealedClipboard = ConcealedClipboard()
+    /// The pasteboard's change count after a secret was copied to it, so the panel does not offer to describe it.
+    var concealedPhoneClipboard: Int?
 
     /// A count so a view can tell the list changed: entries carry no identity and text can repeat.
     var clipboardHistoryCount = 0

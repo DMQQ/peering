@@ -151,6 +151,7 @@ struct PeeringApp: App {
                     switch phase {
                     case .active:
                         CrashLog.setForeground(true)
+                        model.moveOldClipboardHistory()
                         if SharedUploads.shared.files.isEmpty { SharedUploads.shared.files = SharedInbox.pending() }
                         guard model.backgroundNotice.takesBackgroundReturn() else {
                             model.becameActiveAgain()

@@ -42,6 +42,7 @@ struct ClipboardPanel: View {
         .padding(10)
         .onAppear {
             refreshPhone()
+            model.openClipboardHistory()
             model.pullClipboard()
         }
         .onReceive(NotificationCenter.default.publisher(for: UIPasteboard.changedNotification)) { _ in
@@ -60,7 +61,7 @@ struct ClipboardPanel: View {
         VStack(spacing: 8) {
             phoneRow
             macRow
-            if !model.clipboardHistory.isEmpty {
+            if !model.clipboardHistory.entries.isEmpty {
                 historyRow
             }
             screenTextRow
@@ -97,7 +98,7 @@ struct ClipboardPanel: View {
     }
 
     private var historyRow: some View {
-        pageRow(symbol: "clock.arrow.circlepath", title: String(localized: "History"), count: model.clipboardHistory.count) {
+        pageRow(symbol: "clock.arrow.circlepath", title: String(localized: "History"), count: model.clipboardHistory.entries.count) {
             showingHistory = true
         }
     }
@@ -213,7 +214,10 @@ struct ClipboardPanel: View {
         model.knownPhoneClipboard?.changeCount == phone.changeCount
     }
 
+    private var concealedDetail: String { String(localized: "Hidden by the app you copied it from") }
+
     private var phoneDetail: String {
+        if phone.changeCount == model.concealedPhoneClipboard, !phoneTextIsKnown { return concealedDetail }
         switch phone.kind {
         case .text:
             if let known = model.knownPhoneClipboard, known.changeCount == phone.changeCount {
@@ -237,6 +241,7 @@ struct ClipboardPanel: View {
         guard let payload = model.hostClipboard else {
             return model.clipboardPulling ? String(localized: "Checking…") : String(localized: "Not checked yet")
         }
+        if payload.isConcealed, macHasContent { return concealedDetail }
         switch payload.kind {
         case .text:
             let text = payload.text ?? ""

@@ -12,7 +12,7 @@ struct ClipboardHistoryPanel: View {
     var body: some View {
         VStack(spacing: 8) {
             header
-            if model.clipboardHistory.isEmpty {
+            if model.clipboardHistory.entries.isEmpty {
                 Text("Text copied from the Mac lands here, so the next copy does not lose it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -22,7 +22,7 @@ struct ClipboardHistoryPanel: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 8) {
-                        ForEach(model.clipboardHistory) { entry in
+                        ForEach(model.clipboardHistory.entries) { entry in
                             row(entry)
                         }
                     }
@@ -62,7 +62,7 @@ struct ClipboardHistoryPanel: View {
 
             Spacer(minLength: 10)
 
-            if !model.clipboardHistory.isEmpty {
+            if !model.clipboardHistory.entries.isEmpty {
                 Button("Clear", role: .destructive) { confirmsClear = true }
                     .font(.subheadline.weight(.medium))
             }
@@ -70,7 +70,7 @@ struct ClipboardHistoryPanel: View {
         .padding(.horizontal, 4)
     }
 
-    private func row(_ entry: SessionModel.ClipboardEntry) -> some View {
+    private func row(_ entry: ClipboardHistoryEntry) -> some View {
         Button {
             model.copyToPhone(entry)
             withAnimation(Motion.tap) { justCopied = entry.id }

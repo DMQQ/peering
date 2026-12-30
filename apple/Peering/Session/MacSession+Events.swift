@@ -87,10 +87,9 @@ extension MacSession {
         case .fieldState(let state):
             if isActive { model.fieldStateChanged(state) }
         case .clipboard(let payload):
-            hostClipboard = payload
+            // Text is filed, pictures are not, deliberately: the history is one file rewritten at every copy, and twelve screenshots would be a hundred megabytes of PNG in it.
+            hostClipboard = model.clipboardArrived(payload)
             clipboardPulling = false
-            // Text pulls are filed; pictures are not, deliberately: the history lives in `UserDefaults` and is read at launch, so twelve screenshots would be a hundred megabytes of PNG in a plist. A picture history needs a file store with its own eviction.
-            if let text = payload.text { model.rememberClipboard(text) }
         case .audio(let event):
             switch event {
             case .config(let config):

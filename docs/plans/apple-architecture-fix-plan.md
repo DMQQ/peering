@@ -387,8 +387,9 @@ Status marks: `[ ]` open, `[~]` dispatched and in progress, `[x]` done and verif
   `hostMACAddresses`, `hostLastConnectedAt`, relay report, `PushForgetDebt`. A few lines each.
 * [ ] C28c. Property list stores worth a `.propertyList` form on the slot: custom host names, `AgentChatNames`,
   `agentTabOrder`.
-* [?] D12. Clipboard history (25 entries of up to 100 KB, plain preferences, in backups; the Mac sends concealed
-  pasteboard types too): move to a protected file excluded from backup, loaded lazily, per the agent's proposal.
+* [x] D12. Decided 2026-12-30: what a Mac app marks as secret crosses with a mark, can be copied, and is never shown or
+  kept. The history lives in a protected file left out of backups, and an older build's history moves there. Android
+  ignores the mark, and the Windows host does not send one.
 * [?] D13. SSH stores (`Peering.sshHosts` and friends) need the slot, which means SSHCore depending on PeeringKit or
   moving `Storage/` into RemoteCore.
 * [x] B5. (ab557b7b; `HostSessionHistoryStore` left as it is) Host stores with the overwrite pattern: `DisplayPrivacyController` saved brightness, `PushTokenStore`.
