@@ -262,6 +262,17 @@ struct SSHKeyTests {
         }
     }
 
+    /// Accepted, it would only fail at the next sign in, as a connection error.
+    @Test("a key whose private half is damaged is refused when it is pasted")
+    func damagedPrivateHalf() throws {
+        let lines = KeyFixture.plainPrivate.split(separator: "\n")
+        var body = try #require(Data(base64Encoded: lines.dropFirst().dropLast().joined()))
+        // Magic, "none", "none", no options, one key, then the public half: the two check numbers follow.
+        body[15 + 8 + 8 + 4 + 4 + 4 + 51 + 4] ^= 0xFF
+        let damaged = [String(lines[0]), body.base64EncodedString(), String(lines[lines.count - 1])].joined(separator: "\n")
+        #expect(throws: SSHKeyError.self) { try SSHKeyPair.imported(damaged, passphrase: nil) }
+    }
+
     @Test("an ECDSA key is refused by name rather than accepted and unusable")
     func ecdsa() {
         #expect(throws: SSHKeyError.unsupportedAlgorithm("ecdsa-sha2-nistp256")) {
