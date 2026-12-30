@@ -47,7 +47,7 @@ struct ComputerPictureSheet: View {
         .tint(ColorPalette.accent)
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(ColorPalette.surface, in: Self.tileShape)
+        .glassSurface(in: Self.tileShape, tint: .clear)
     }
 
     private var automaticDetail: String {
@@ -87,7 +87,7 @@ struct ComputerPictureSheet: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(isSelected ? ColorPalette.accent.opacity(0.35) : ColorPalette.surface, in: Self.tileShape)
+            .glassSurface(in: Self.tileShape, interactive: true, tint: isSelected ? ColorPalette.accent.opacity(0.55) : .clear)
             .contentShape(Self.tileShape)
         }
         .buttonStyle(RailButtonStyle(scale: 0.97))

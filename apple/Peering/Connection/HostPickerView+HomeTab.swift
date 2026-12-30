@@ -141,7 +141,7 @@ struct HomeTab: View {
                 Text("The new name is only used on this device. The Mac keeps its own name.")
             }
             .sheet(isPresented: Binding(get: { pictureTarget != nil }, set: { if !$0 { pictureTarget = nil } })) {
-                if let pictureTarget { ComputerPictureSheet(hostID: pictureTarget).formSheetBackground() }
+                if let pictureTarget { ComputerPictureSheet(hostID: pictureTarget).clearGlassSheet() }
             }
         }
     }

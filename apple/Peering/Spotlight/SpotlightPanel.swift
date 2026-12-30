@@ -23,7 +23,7 @@ struct SpotlightPanel: View {
             field
             results
         }
-        .glassSurface(in: RoundedRectangle(cornerRadius: 24, style: .continuous), tint: .black.opacity(0.08))
+        .glassSurface(in: RoundedRectangle(cornerRadius: 24, style: .continuous), tint: .black.opacity(0.5))
         .frame(maxWidth: 520)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)

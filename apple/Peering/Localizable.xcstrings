@@ -111917,60 +111917,60 @@
         }
       }
     },
-    "Older MacBook" : {
+    "Intel MacBook" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Älteres MacBook"
+            "value" : "Intel-MacBook"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacBook anterior"
+            "value" : "MacBook con Intel"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ancien MacBook"
+            "value" : "MacBook Intel"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacBook precedente"
+            "value" : "MacBook Intel"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "旧型のMacBook"
+            "value" : "Intel搭載MacBook"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이전 MacBook"
+            "value" : "Intel MacBook"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MacBook mais antigo"
+            "value" : "MacBook com Intel"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Старый MacBook"
+            "value" : "MacBook с Intel"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "旧款 MacBook"
+            "value" : "Intel MacBook"
           }
         }
       }

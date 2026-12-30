@@ -25,7 +25,7 @@ private struct SpotlightPresentation: ViewModifier {
                 // Two siblings, so each runs its own transition: a child of a removed view does not.
                 ZStack(alignment: .top) {
                     if isPresented {
-                        // Light: the glass card carries itself, and the Mac should stay readable.
+                        // Light: the dark glass card carries itself, and the Mac should stay readable.
                         Color.black.opacity(0.18)
                             .ignoresSafeArea()
                             .onTapGesture { isPresented = false }
