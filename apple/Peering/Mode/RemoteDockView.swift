@@ -6,7 +6,6 @@ import SwiftUI
 struct RemoteDockView: View {
     @Environment(SessionModel.self) private var model
     /// Held by reference: a struct in @State rebuilt the whole dock on every move of a drag.
-    @State private var padSize = CGSize.zero
     @State private var engineBox = RemoteDockEngineBox()
     @State private var touch = RemoteDockTouch()
     @State private var ripple: RemoteDockRipple?
@@ -91,7 +90,7 @@ struct RemoteDockView: View {
             ColorPalette.surface
             RemoteDockTouchField(touch: touch, ripple: ripple)
             RemoteDockPad(actions: padActions)
-                .onGeometryChange(for: CGSize.self, of: \.size) { padSize = $0 }
+                .onGeometryChange(for: CGSize.self, of: \.size) { engineBox.padSize = $0 }
         }
         .clipShape(shape)
         // A tap away from a sheet puts it away rather than clicking on the Mac.
@@ -197,6 +196,7 @@ struct RemoteDockView: View {
     }
 
     private func movePointer(byPadFraction fraction: CGSize) {
+        let padSize = engineBox.padSize
         // Before the first picture there is no screen to measure against, and the fraction moves as it is.
         let screen = model.capturePointSize.width > 0 ? model.capturePointSize : padSize
         let travel = TrackpadEngine.travel(padFraction: fraction, padSize: padSize, screen: screen)

@@ -14,12 +14,20 @@ struct RemoteDockTouchField: View {
     let ripple: RemoteDockRipple?
 
     var body: some View {
-        RemoteDockDotField(touches: touch.points, ripple: ripple)
+        // As large as the pad gets, and cut to what it is: sized with it, every frame of the pad growing drew the whole field again.
+        Color.clear.overlay(alignment: .topLeading) {
+            RemoteDockDotField(touches: touch.points, ripple: ripple)
+                .containerRelativeFrame([.horizontal, .vertical]) { length, axis in
+                    axis == .horizontal ? length - ChromeMetrics.edgeInset * 2 : length
+                }
+        }
     }
 }
 
 final class RemoteDockEngineBox {
     var engine = TrackpadEngine()
+    /// Here and not in the dock's state, which rebuilt the dock on every frame of the pad growing.
+    var padSize = CGSize.zero
 }
 
 #if DEBUG
