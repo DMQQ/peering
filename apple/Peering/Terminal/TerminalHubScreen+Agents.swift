@@ -24,81 +24,25 @@ extension TerminalHubScreen {
         }
     }
 
-    /// The agents as a panel rising out of the bar, which a menu is too small to be. Always built, so the way out animates as well as the way in: a parent removed with its children never plays their transitions.
+    /// What the + opens into when there is more than one agent to start.
     var agentPicker: some View {
-        ZStack(alignment: .bottom) {
-            if pickerOpen {
-                Color.black.opacity(0.55)
-                    .ignoresSafeArea()
-                    .onTapGesture { closePicker() }
-                    .transition(.opacity)
-            }
-            // The column stays while the cards come and go inside it: a card's own transition only plays when its parent is not the thing being removed.
-            GeometryReader { geometry in
-                ScrollView {
-                    VStack(spacing: 10) {
-                        ForEach(model.availableAgents) { agent in
-                            if pickerOpen {
-                                pickerCard(agent)
-                                    .transition(Self.cardTransition)
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    // Resting on the bar when the cards fit, and opening on the first agent when they do not. Never empty: a scroll anchor lost its place as the cards arrived and opened with the first one under the buttons.
-                    .frame(maxWidth: .infinity, minHeight: max(0, geometry.size.height - Self.pickerClearance), alignment: .bottom)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .scrollIndicators(.hidden)
-                .hidingTopScrollEdgeEffect()
-                .contentMargins(.top, barInset, for: .scrollContent)
-                .contentMargins(.bottom, Self.pickerClearance, for: .scrollContent)
-                // Under the bar like the pages, so the cards scroll away beneath it instead of being cut below it.
-                .padding(.top, -barInset)
-                // The scroll view covers the dim, so a tap beside the cards lands here.
-                .onTapGesture { closePicker() }
-            }
+        AgentPickerCard(agents: model.availableAgents, status: status(of:), maxHeight: pickerRoom) { agent in
+            closeCards()
+            begin(agent)
         }
-        .allowsHitTesting(pickerOpen)
     }
 
-    /// Room for the bar under the last card.
-    private static let pickerClearance: CGFloat = 84
+    /// From the bar the card grows out of up to the navigation bar, less the gaps at both ends.
+    private var pickerRoom: CGFloat { max(180, hubHeight - 14) }
 
-    /// All at once, a short way up: a list to choose from, not a show.
-    private static let cardTransition = AnyTransition.asymmetric(
-        insertion: .offset(y: 14).combined(with: .opacity).animation(.easeOut(duration: 0.2)),
-        removal: .opacity.animation(.easeOut(duration: 0.14))
-    )
-
-    func closePicker() {
-        withAnimation(Self.pickerSpring) { pickerOpen = false; choosing = nil }
-    }
-
-    private func pickerCard(_ agent: TerminalAgent) -> some View {
+    private func status(of agent: TerminalAgent) -> AgentCardStatus {
         let chats = model.agentCards.filter { $0.agentID == agent.id && $0.isLive }
-        let status = AgentCardStatus(
+        return AgentCardStatus(
             working: chats.filter { $0.state == .working }.count,
             needsYou: chats.filter { $0.state == .awaitingApproval }.count,
             chats: chats.count,
             lastUsed: lastUsedLine(agent)
         )
-        return AgentHubCard(
-            agent: agent,
-            status: status,
-            isSelected: false,
-            select: {
-                withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { choosing = agent.id }
-                Task {
-                    try? await Task.sleep(for: .milliseconds(240))
-                    closePicker()
-                    begin(agent)
-                }
-            }
-        )
-        .scaleEffect(choosing == agent.id ? 1.045 : 1)
-        .opacity(choosing != nil && choosing != agent.id ? 0.4 : 1)
-        .background(ColorPalette.backdrop, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
     private func chatCapable(_ agent: TerminalAgent) -> Bool {
@@ -180,10 +124,8 @@ extension TerminalHubScreen {
         case .agents:
             if model.availableAgents.count == 1, let agent = model.availableAgents.first {
                 begin(agent)
-            } else if pickerOpen {
-                closePicker()
             } else {
-                withAnimation(Self.pickerSpring) { pickerOpen = true }
+                withAnimation(MorphingGlassCard<EmptyView, EmptyView>.morph) { pickerOpen = true }
             }
         case .files:
             break

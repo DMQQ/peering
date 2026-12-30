@@ -35,9 +35,11 @@ final class ShortScreenTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(first.frame.minY, back.frame.maxY, "The first agent should start under the bar's buttons.")
 
         let last = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Aider'")).firstMatch
-        let bar = app.buttons["hub-add"]
-        for _ in 0..<4 where last.frame.maxY > bar.frame.minY { first.exists && first.isHittable ? first.swipeUp() : app.swipeUp() }
-        XCTAssertLessThanOrEqual(last.frame.maxY, bar.frame.minY, "The last agent should scroll clear of the bar.")
+        let screen = app.windows.firstMatch.frame
+        for _ in 0..<4 where !last.isHittable || last.frame.maxY > screen.maxY { first.isHittable ? first.swipeUp() : app.swipeUp() }
+        XCTAssertLessThanOrEqual(last.frame.maxY, screen.maxY, "The last agent should scroll into the card.")
+        last.tap()
+        XCTAssertTrue(last.waitForNonExistence(timeout: 5), "Choosing an agent should put the list away.")
     }
 
     @MainActor

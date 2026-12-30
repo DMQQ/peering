@@ -10,6 +10,8 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
     var size: CGFloat = 52
     var cardRadius: CGFloat = 40
     var tint: Color?
+    /// The closed button's own colour, for a main action whose card is plain glass.
+    var buttonTint: Color?
     /// False when something else opens the card, as the toolbar's own button does: nothing is drawn until it is open.
     var showsButton = true
     /// Before iOS 26, where the bubble sits while closed, relative to its open place, for a trigger that lives outside this view's bounds.
@@ -81,7 +83,7 @@ struct MorphingGlassCard<Glyph: View, Card: View>: View {
         }
         .frame(width: widthIsOpen ? cardSize.width : size, height: heightIsOpen ? cardSize.height : size, alignment: alignment)
         .clipShape(shape)
-        .glassSurface(in: shape, tint: tint)
+        .glassSurface(in: shape, tint: isOpen ? tint : buttonTint ?? tint)
         .opacity(showsButton || isOpen ? 1 : 0)
         .offset(isOpen ? .zero : restingOffset)
         .background(alignment: alignment) {

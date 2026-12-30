@@ -76,19 +76,22 @@ extension TerminalHubScreen {
         }
     }
 
+    private var cardIsOpen: Bool { asksToDisconnect || guideIsOpen || pickerOpen }
+
     /// Dims the page behind an open card, under the bar so the card that grows out of it stays clear. A tap on it closes the card.
     var cardScrim: some View {
-        Color.black.opacity(asksToDisconnect || guideIsOpen ? 0.4 : 0)
+        Color.black.opacity(cardIsOpen ? 0.4 : 0)
             .ignoresSafeArea()
-            .allowsHitTesting(asksToDisconnect || guideIsOpen)
+            .allowsHitTesting(cardIsOpen)
             .onTapGesture { closeCards() }
-            .animation(.easeOut(duration: 0.25), value: asksToDisconnect || guideIsOpen)
+            .animation(.easeOut(duration: 0.25), value: cardIsOpen)
     }
 
     func closeCards() {
         withAnimation(MorphingGlassCard<EmptyView, EmptyView>.morph) {
             asksToDisconnect = false
             guideIsOpen = false
+            pickerOpen = false
         }
     }
 
@@ -103,26 +106,38 @@ extension TerminalHubScreen {
                 Button("Photos & Videos", systemImage: "photo.on.rectangle") { filesCommand = .uploadPhotos }
             } label: {
                 addGlyph
+                    .frame(width: 52, height: 52)
+                    .glassSurface(in: Circle(), interactive: true, tint: ColorPalette.accent)
             }
             .accessibilityLabel(String(localized: "Add to this folder"))
             .accessibilityIdentifier("hub-add")
         } else if showsAddButton {
-            Button(action: addTapped) { addGlyph }
-                .buttonStyle(.plain)
-                .accessibilityLabel(tab == .terminals ? String(localized: "New terminal") : String(localized: "New chat"))
-                .accessibilityIdentifier("hub-add")
+            addMorph
         } else {
             Color.clear.frame(width: 52, height: 52)
         }
+    }
+
+    /// The + of the Agents and Terminals pages. Only Agents has something to ask first, so only there does it open into a card.
+    private var addMorph: some View {
+        MorphingGlassCard(
+            isOpen: Binding { pickerOpen } set: { $0 ? addTapped() : closeCards() },
+            anchor: .bottomTrailing,
+            cardRadius: 34,
+            buttonTint: ColorPalette.accent,
+            accessibilityLabel: tab == .terminals ? String(localized: "New terminal") : String(localized: "New chat")
+        ) {
+            addGlyph
+        } card: {
+            agentPicker
+        }
+        // The identifier reaches everything inside, so the open card's rows are left without it.
+        .accessibilityIdentifier(pickerOpen ? "" : "hub-add")
     }
 
     private var addGlyph: some View {
         Image(systemName: "plus")
             .font(.system(size: 20, weight: .semibold))
             .foregroundStyle(.white)
-            .rotationEffect(.degrees(pickerOpen && tab == .agents ? 45 : 0))
-            .animation(Self.pickerSpring, value: pickerOpen)
-            .frame(width: 52, height: 52)
-            .glassSurface(in: Circle(), interactive: true, tint: ColorPalette.accent)
     }
 }

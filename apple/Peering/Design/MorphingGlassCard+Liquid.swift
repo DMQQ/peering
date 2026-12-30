@@ -5,6 +5,7 @@ extension MorphingGlassCard {
     /// The button and the card as one piece of the system's glass: they share an id inside one container, so when one replaces the other the glass stretches from the circle to the card and settles, as a menu does out of its button.
     var liquidBubble: some View {
         let glass = Glass.regular.tint(tint ?? ColorPalette.glassBlackTint)
+        let buttonGlass = Glass.regular.tint(buttonTint ?? tint ?? ColorPalette.glassBlackTint)
         return GlassEffectContainer {
             ZStack(alignment: alignment) {
                 if isOpen {
@@ -27,7 +28,7 @@ extension MorphingGlassCard {
                             .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
-                    .glassEffect(glass.interactive(), in: Circle())
+                    .glassEffect(buttonGlass.interactive(), in: Circle())
                     .glassEffectID("bubble", in: glassSpace)
                     .accessibilityLabel(accessibilityLabel)
                 }

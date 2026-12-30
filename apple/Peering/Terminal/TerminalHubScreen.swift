@@ -28,9 +28,10 @@ struct TerminalHubScreen: View {
     /// The folder the Files tab is on, kept here because the bar that names it is the hub's.
     @State var filesPlace = BrowsedFolder()
     @State var pickerOpen = false
+    /// The hub's height under the navigation bar.
+    @State var hubHeight: CGFloat = 0
     /// A page is built on first visit and kept after: Files lists a folder on the Mac as soon as it appears, and tearing a page down on each switch was the lag.
     @State var visitedTabs: Set<HubTab> = []
-    @State var choosing: String?
     @State var tab: HubTab = HubTab(rawValue: UserDefaults.standard.string(forKey: "Peering.hubTab") ?? "") ?? .agents
     /// Both kinds behind one alert: two alerts on one screen means one does not present.
     @State var pendingEnd: PendingEnd?
@@ -73,7 +74,6 @@ struct TerminalHubScreen: View {
         }
         .overlay(alignment: .top) { HubScrolledBackdrop(scroll: scroll, tab: tab) }
         .task { await buildEveryPage() }
-        .overlay { agentPicker }
         .overlay(alignment: .top) {
             if model.isBeingPutBack {
                 HubReconnectingPill()
@@ -96,6 +96,7 @@ struct TerminalHubScreen: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardIsUp = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardIsUp = false }
         .background(ColorPalette.backdrop)
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) { hubHeight = $0 }
         .terminalEndPrompt(
             name: pendingEndName,
             detail: pendingEndDetail,
@@ -178,6 +179,4 @@ struct TerminalHubScreen: View {
     /// One fade for the pages, the docks and the Files bar, so a tab change moves everything together.
     static let tabFade = Animation.easeOut(duration: 0.12)
     static let tabFadeOut = Animation.easeOut(duration: 0.08)
-
-    static let pickerSpring = Animation.spring(response: 0.45, dampingFraction: 0.78)
 }
