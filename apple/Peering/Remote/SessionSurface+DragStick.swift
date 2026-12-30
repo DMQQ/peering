@@ -64,16 +64,15 @@ extension SessionSurface {
     }
 
     private func stickFace(knob: CGSize) -> some View {
-        Circle()
-            .fill(.white.opacity(0.10))
-            .overlay(Circle().strokeBorder(.white.opacity(0.30), lineWidth: 1.5))
+        Color.clear
             .frame(width: Self.stickDiameter, height: Self.stickDiameter)
             .overlay {
-                Circle()
-                    .fill(.white.opacity(0.45))
+                Color.clear
                     .frame(width: Self.knobDiameter, height: Self.knobDiameter)
+                    .glassSurface(in: Circle(), tint: .white.opacity(0.45))
                     .offset(knob)
             }
+            .glassSurface(in: Circle())
     }
 
     /// The joystick, and sideways its mouse, drawn for the walkthrough's tip about them. Sized by layout alone, like the picture's spot.
