@@ -40,6 +40,8 @@ public actor SSHForwarder {
     private nonisolated let announce: AsyncStream<[UUID: SSHForwardState]>.Continuation
 
     private var listeners: [UUID: Channel] = [:]
+    /// Ports being bound. A stop takes the entry, which is how a start that comes back to nothing knows it was called off.
+    private var binding: [UUID: EventLoopFuture<Channel>] = [:]
     private var states: [UUID: SSHForwardState] = [:]
     /// The connections currently being carried; a listener closing does not close what it accepted, so stopping must end them too.
     private var connections: [UUID: [Channel]] = [:]
@@ -64,7 +66,7 @@ public actor SSHForwarder {
 
     /// Throws when the port cannot be bound (in use by another app or forward). NIO's message is kept because `address already in use` tells the user what to do.
     public func start(_ forward: SSHPortForward) async throws {
-        guard listeners[forward.id] == nil else { return }
+        guard listeners[forward.id] == nil, binding[forward.id] == nil else { return }
         set(.starting, for: forward.id)
 
         let dial = self.dial
@@ -93,12 +95,18 @@ public actor SSHForwarder {
                 }
             }
 
+        let bound = bootstrap.bind(host: "127.0.0.1", port: forward.localPort)
+        binding[id] = bound
         do {
-            let listener = try await bootstrap.bind(host: "127.0.0.1", port: forward.localPort).get()
+            let listener = try await bound.get()
+            guard binding[id] === bound else { return }
+            binding[id] = nil
             listeners[forward.id] = listener
             set(.running(problem: nil), for: forward.id)
             forwardLog.info("forward on \(localPort, privacy: .public) is listening")
         } catch {
+            guard binding[id] === bound else { return }
+            binding[id] = nil
             // The port is named as well as the OS reason: "Address already in use" alone does not say which, and the row is the only place the user reads this.
             let reason = SSHForwardError.cannotListen(
                 port: forward.localPort,
@@ -115,19 +123,29 @@ public actor SSHForwarder {
         for connection in connections.removeValue(forKey: id) ?? [] {
             connection.close(promise: nil)
         }
+        let unfinished = binding.removeValue(forKey: id)
         if let listener { await Self.release(listener) }
+        if let unfinished { await Self.release(unfinished) }
     }
 
     public func stopAll() async {
         let closing = Array(listeners.values)
+        let unfinished = Array(binding.values)
         for (_, carried) in connections {
             for connection in carried { connection.close(promise: nil) }
         }
         listeners.removeAll()
+        binding.removeAll()
         connections.removeAll()
         for id in states.keys { states[id] = .stopped }
         announce.yield(states)
         for listener in closing { await Self.release(listener) }
+        for bound in unfinished { await Self.release(bound) }
+    }
+
+    /// A bind that failed holds no port, so there is nothing to give back.
+    private static func release(_ bound: EventLoopFuture<Channel>) async {
+        if let listener = try? await bound.get() { await release(listener) }
     }
 
     /// Returns once the listener has let go of its port, so a forward turned straight back on can bind it. State is settled before this is awaited.
