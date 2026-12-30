@@ -65,8 +65,8 @@ struct ConnectingSequence: View {
         .animation(.easeInOut(duration: 0.3), value: reached)
         .animation(.easeOut(duration: 0.3), value: isFinishing)
         .animation(Motion.settle, value: notice)
-        // A keyboard must never squeeze this screen, as it did the reconnecting one.
-        .ignoresSafeArea(.keyboard)
+        // The whole display, with the keyboard too: the layout adds the insets itself, and only the way in from a card had them removed, so Disconnect sat higher on every other way in.
+        .ignoresSafeArea()
         .notesLongPictureWait(reached == 2 && !isFinishing, note: $pictureWaitNote)
         .task(id: reached) { await finishIfArrived() }
         .logsLoader(logName, step: reached, hasWallpaper: wallpaper != nil)

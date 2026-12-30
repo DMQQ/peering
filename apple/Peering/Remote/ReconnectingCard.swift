@@ -47,8 +47,8 @@ struct ReconnectingCard: View {
             .contentShape(Rectangle())
             .animation(Motion.tap, value: offersRetry)
         }
-        // A keyboard must never squeeze this screen: under one the Mac shrank to nothing and Disconnect was covered.
-        .ignoresSafeArea(.keyboard)
+        // A keyboard must never squeeze this screen: under one the Mac shrank to nothing and Disconnect was covered. The other insets for the reason ``ConnectingSequence`` gives.
+        .ignoresSafeArea()
         .notesLongPictureWait(reached == .ready, note: $pictureWaitNote)
         .logsLoader("reconnect", step: reached.markStage, hasWallpaper: wallpaper != nil)
     }
