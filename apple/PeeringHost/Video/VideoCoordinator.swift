@@ -38,6 +38,10 @@ final class VideoCoordinator: @unchecked Sendable {
     var lifecycleTail: Task<Void, Never>?
     var captureResolution: CaptureResolution = .full
     var captureFrameRate: CaptureFrameRate = .sixty
+    /// What the encoder is asked for next. The phone can change it while this coordinator lives.
+    var preferredCodec: VideoCodec
+    /// The rate the running capture was started at, which a phone's choice can arrive after.
+    var startedFrameRate: CaptureFrameRate?
     /// Fires if capture starts and then produces nothing at all.
     var watchdog: DispatchWorkItem?
     static let firstFrameGrace: TimeInterval = 5
@@ -72,6 +76,7 @@ final class VideoCoordinator: @unchecked Sendable {
 
     init(pipeline: CapturePipeline, reports: Reports) {
         self.pipeline = pipeline
+        preferredCodec = pipeline.preferredCodec
         self.reports = reports
 
         // Routed through the pipeline so the ask becomes a real keyframe instead of waiting out the encoder's two-second interval.
@@ -97,6 +102,10 @@ final class VideoCoordinator: @unchecked Sendable {
             captureResolution = resolution
             captureFrameRate = frameRate
         }
+    }
+
+    func setPreferredCodec(_ codec: VideoCodec) {
+        lock.withLock { preferredCodec = codec }
     }
 
     func setDirectInput(_ apply: @escaping @Sendable (RemoteCommand) -> Void) {

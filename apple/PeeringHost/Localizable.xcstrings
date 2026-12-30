@@ -3965,60 +3965,60 @@
         }
       }
     },
-    "Codec set to %@; it applies when the next stream starts" : {
+    "Codec set to %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codec auf %@ gesetzt; er gilt, wenn der nächste Stream startet"
+            "value" : "Codec auf %@ gesetzt"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Códec establecido en %@; se aplica cuando empiece la siguiente transmisión"
+            "value" : "Códec establecido en %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codec réglé sur %@ ; il s'applique au démarrage du prochain flux"
+            "value" : "Codec réglé sur %@"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codec impostato su %@; si applica all'avvio del prossimo stream"
+            "value" : "Codec impostato su %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "コーデックを%@に設定しました。次のストリームの開始時に反映されます"
+            "value" : "コーデックを%@に設定しました"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "코덱을 %@(으)로 설정했습니다. 다음 스트림이 시작될 때 적용됩니다"
+            "value" : "코덱을 %@(으)로 설정했습니다"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Codec definido como %@; vale quando o próximo stream começar"
+            "value" : "Codec definido como %@"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Кодек установлен: %@; он применится при запуске следующего потока"
+            "value" : "Кодек установлен: %@"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "编码器已设为 %@；下次串流开始时生效"
+            "value" : "编码器已设为 %@"
           }
         }
       }

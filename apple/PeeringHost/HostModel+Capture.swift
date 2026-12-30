@@ -13,11 +13,14 @@ extension HostModel {
     func setCaptureCodec(_ codec: VideoCodec) {
         captureCodec = codec
         HostDefaults.standard.captureCodec(default: VideoCodec.hevc).set(codec)
-        record("Codec set to \(codec.title); it applies when the next stream starts")
+        coordinator?.setPreferredCodec(codec)
+        coordinator?.applyFormatToRunningCapture()
+        record("Codec set to \(codec.title)")
     }
 
     func applyCaptureFormat() {
         coordinator?.setCaptureFormat(resolution: streamSettings.resolution, frameRate: streamSettings.frameRate)
+        coordinator?.applyFormatToRunningCapture()
     }
 }
 

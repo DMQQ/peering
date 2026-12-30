@@ -100,7 +100,7 @@ extension VideoCoordinator {
     }
 
     /// Compares the live source with what the pipeline holds. Finding the record stale is reported, since it once left phones waiting for a picture that never came.
-    private func startDecision(for target: CaptureSource, formatMatches: Bool, site: HostVideoEvent.WedgeSite) -> CaptureStartDecision {
+    func startDecision(for target: CaptureSource, formatMatches: Bool, site: HostVideoEvent.WedgeSite) -> CaptureStartDecision {
         let held = pipeline.heldSource
         let decision = lock.withLock { capture.startDecision(for: target, pipelineHolds: held, formatMatches: formatMatches) }
         if decision == .restartWedged {
@@ -130,7 +130,10 @@ extension VideoCoordinator {
         }
         let format = HostVideoEvent.CaptureFormat(resolution: resolution.rawValue, frameRate: frameRate.rawValue, codec: pipeline.codec.rawValue)
         diagnostics.captureStarted(source, trigger: trigger, begun: begun, format: format)
-        lock.withLock { capture.started(source) }
+        lock.withLock {
+            capture.started(source)
+            startedFrameRate = frameRate
+        }
         reports.onSourceChanged?(source)
         armWatchdog(source: source)
         reports.onStatus?("Capturing \(source.description)")
@@ -234,8 +237,10 @@ extension VideoCoordinator {
 
     /// The host's own codec, unless the client being served said it cannot decode it.
     func desiredCodec() -> VideoCodec {
-        let declared = lock.withLock { audience.served?.peerPublicKey.flatMap { declaredVideoCodecs[$0] } }
-        let chosen = RemoteCore.VideoCodec.negotiated(preferred: pipeline.preferredCodec.wireCodec, declared: declared)
+        let (preferred, declared) = lock.withLock {
+            (preferredCodec, audience.served?.peerPublicKey.flatMap { declaredVideoCodecs[$0] })
+        }
+        let chosen = RemoteCore.VideoCodec.negotiated(preferred: preferred.wireCodec, declared: declared)
         return chosen == .hevc ? .hevc : .h264
     }
 }
