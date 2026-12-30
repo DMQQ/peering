@@ -46,11 +46,17 @@ struct ControlLiveness: Sendable {
     /// When a look last found the app had been frozen, or the path moved: the silence is counted from here when it is later than the last pong.
     private(set) var silenceRestartedAt: Instant?
     private var reportedStall = false
+    /// The app came back from the background and the Mac has not answered since: it may have dropped the session meanwhile, which no move to another path can cure.
+    private(set) var awaitsAnswerAfterReturn = false
 
     var roundTripMilliseconds: Double? { latency.reported }
 
     mutating func becameReady(at now: Instant) {
         readyAt = now
+    }
+
+    mutating func appReturned() {
+        awaitsAnswerAfterReturn = true
     }
 
     /// The ping to send, numbered so its pong can be measured against it.
@@ -62,6 +68,7 @@ struct ControlLiveness: Sendable {
     mutating func pongArrived(sequence: UInt64?, at now: Instant) -> Answer {
         let gap = lastReplyAt.map { now - $0 }
         lastReplyAt = now
+        awaitsAnswerAfterReturn = false
         let afterGap = gap.flatMap { $0 > Self.replyGapWorthLogging ? $0 : nil }
         guard let ping = pingLedger.answered(sequence: sequence) else { return Answer(afterGap: afterGap, roundTripMilliseconds: nil) }
         latency.add((now - ping.sentAt) / .milliseconds(1), at: now)

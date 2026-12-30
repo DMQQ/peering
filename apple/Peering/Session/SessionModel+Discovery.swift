@@ -62,14 +62,15 @@ extension SessionModel {
     }
 
     /// Asks every connected Mac to answer now, so a connection that died with the old network or suspension is redialled at once rather than after the silence watchdog.
+    /// - Parameter afterAppReturn: see ``ClientSession/verifyStillAnswering(afterAppReturn:)``.
     /// - Parameter inSystemLog: false from a network change, whose one line counts what this returns (``networkPathChanged()``).
     /// - Returns: how many sessions were asked.
     @discardableResult
-    func verifyLiveSessions(inSystemLog: Bool = true) -> Int {
+    func verifyLiveSessions(afterAppReturn: Bool = false, inSystemLog: Bool = true) -> Int {
         let ready = sessions.filter { $0.phase == .ready }
         for session in ready {
-            session.logEvent("Network changed, checking the Mac still answers", toSystemLog: inSystemLog)
-            session.wire?.verifyStillAnswering()
+            session.logEvent("\(afterAppReturn ? "App returned" : "Network changed"), checking the Mac still answers", toSystemLog: inSystemLog)
+            session.wire?.verifyStillAnswering(afterAppReturn: afterAppReturn)
         }
         return ready.count
     }

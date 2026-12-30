@@ -77,32 +77,36 @@ extension ClientSession {
     static let stoppedAnswering = "The Mac stopped answering. It may have moved networks, or the connection was interrupted."
 
     /// Fails the session unless the Mac answers within a few round trips, for when a session may look healthy with nothing under it (network just changed, app just resumed). The wait scales with the measured round trip so a same-Wi-Fi Mac is not made to wait out a relay-sized figure.
-    public func verifyStillAnswering() {
+    /// - Parameter afterAppReturn: the app was away. A Mac that dropped the session meanwhile ignores its packets, so silence is met with a redial and not with a move onto the relay.
+    public func verifyStillAnswering(afterAppReturn: Bool = false) {
         let askedAt = SessionClock.now
-        let (isReady, roundTrip) = lock.withLock { (lifecycle.isReady, liveness.roundTripMilliseconds) }
+        let (isReady, roundTrip, isReturn) = lock.withLock { () -> (Bool, Double?, Bool) in
+            if afterAppReturn, lifecycle.isReady { liveness.appReturned() }
+            return (lifecycle.isReady, liveness.roundTripMilliseconds, liveness.awaitsAnswerAfterReturn)
+        }
         guard isReady else { return }
         // A QUIC session first moves its connection to the new network (a relay route asked for, a path validated), which takes longer than a round trip.
-        let onLANWithRelay = canCarryOntoRelay()
-        let grace = onLANWithRelay ? CarryOverPolicy.answerAfterNetworkChange(roundTripMilliseconds: roundTrip) : isOnQuic ? Self.quicMoveGrace : Self.answerGrace(roundTripMilliseconds: roundTrip)
-        prepareRelayRoute()
+        let onLANWithRelay = !isReturn && canCarryOntoRelay()
+        let grace = isReturn || onLANWithRelay ? CarryOverPolicy.answerAfterNetworkChange(roundTripMilliseconds: roundTrip) : isOnQuic ? Self.quicMoveGrace : Self.answerGrace(roundTripMilliseconds: roundTrip)
+        if !isReturn { prepareRelayRoute() }
         sendPing()
         let check = Task { [weak self] in
             try? await Task.sleep(for: .seconds(grace))
             guard let self else { return }
-            await failUnlessAnswered(since: askedAt, askingAgainAfter: onLANWithRelay ? grace : nil)
+            await failUnlessAnswered(since: askedAt, askingAgainAfter: isReturn || onLANWithRelay ? grace : nil, mayMove: !isReturn)
         }
         // One check at a time, the newest: each one left running kept pinging and could start a move of its own, and only a ping sent after the latest change says anything about it.
         keep(check, as: \.answerCheck)
     }
 
-    private func failUnlessAnswered(since askedAt: ControlLiveness.Instant, askingAgainAfter secondWait: TimeInterval?) async {
+    private func failUnlessAnswered(since askedAt: ControlLiveness.Instant, askingAgainAfter secondWait: TimeInterval?, mayMove: Bool) async {
         if let secondWait { await askOnceMore(since: askedAt, waiting: secondWait) }
         var waited = false
         while isSilent(since: askedAt) {
             let now = Self.monotonicNow()
             let canCarry = canCarryOntoRelay()
             let startedAt = lock.withLock { relayMove.startedAt }
-            guard CarryOverPolicy.afterSilentCheck(canCarry: canCarry, moveStartedAt: startedAt, alreadyWaited: waited, now: now) == .waitForMove else {
+            guard mayMove, CarryOverPolicy.afterSilentCheck(canCarry: canCarry, moveStartedAt: startedAt, alreadyWaited: waited, now: now) == .waitForMove else {
                 clientSessionLog.error("no answer \(String(format: "%.1f", now - SessionClock.seconds(at: askedAt)), privacy: .public)s after being asked; failing the session")
                 fail(Self.stoppedAnswering, reason: .unresponsiveAfterCheck, cause: .hostUnresponsive)
                 return
@@ -118,7 +122,7 @@ extension ClientSession {
         }
     }
 
-    /// A LAN session's second ping after a network change: one late pong is a lost packet or a keyframe ahead of it, not a network that has gone.
+    /// A second ping, after a network change on the LAN or the app's return: one late pong is a lost packet or a keyframe ahead of it, not a network that has gone.
     private func askOnceMore(since askedAt: ControlLiveness.Instant, waiting wait: TimeInterval) async {
         guard isSilent(since: askedAt) else { return }
         sendPing()

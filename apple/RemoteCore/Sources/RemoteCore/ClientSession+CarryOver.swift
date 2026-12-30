@@ -59,7 +59,9 @@ extension ClientSession {
     /// From the silence watchdog: a session whose dialled path has stopped carrying the Mac's answers moves now, without waiting for iOS to report the network gone or for a check to time out.
     func carryOverIfSilent(silentFor: TimeInterval?, now: TimeInterval, evidence: CarryOverPolicy.PathEvidence = CarryOverPolicy.PathEvidence()) {
         guard canCarryOntoRelay() else { return }
-        let (startedAt, dialled) = lock.withLock { (relayMove.startedAt, dial.path) }
+        let (startedAt, dialled, isReturning) = lock.withLock { (relayMove.startedAt, dial.path, liveness.awaitsAnswerAfterReturn) }
+        // The silence is the time the app was away, and ``verifyStillAnswering(afterAppReturn:)`` is already asking.
+        guard !isReturning else { return }
         guard !CarryOverPolicy.isMoving(startedAt: startedAt, now: now), let reason = CarryOverPolicy.carryReason(silentFor: silentFor, evidence: evidence) else { return }
         let fault = reason == .gone ? "delivered nothing" : "left pings unanswered though its packets arrive"
         clientSessionLog.notice("the \(dialled.rawValue, privacy: .public) path has \(fault, privacy: .public) for \(String(format: "%.1f", silentFor ?? 0), privacy: .public)s; carrying the session onto the relay")

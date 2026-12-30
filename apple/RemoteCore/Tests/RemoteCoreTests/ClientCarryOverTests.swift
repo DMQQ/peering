@@ -133,4 +133,43 @@ extension ClientPairingTests.Reconnect {
             #expect(!macSide.frames(.ping).isEmpty, "the phone gave up without asking")
         }
     }
+
+    /// The Mac drops a session its phone left in the background and says nothing to a packet for one it no longer knows. Moving such a session onto the relay only puts off the redial, by ten seconds.
+    @Test func aSessionTheMacForgotWhileTheAppWasAwayEndsInTwoSecondsAndIsNotMoved() async throws {
+        try await withPairedMac { mac, session, log, _ in
+            let relay = try FakeRelay(forwardingTo: mac.port)
+            _ = giveRelay(to: session) { relay.session }
+            let (control, _) = try await bringUp(mac, session, log)
+            let macSide = AnsweringMac(control, answersPings: false)
+
+            let returned = ContinuousClock.now
+            session.verifyStillAnswering(afterAppReturn: true)
+            // The network is often reported changed as the app returns, and that question must not bring the long wait back.
+            session.verifyStillAnswering()
+            let failed = await log.wait(within: 12) { $0.failure != nil }
+
+            #expect(failed, "the dead session was kept: \(log.phases)")
+            #expect(ContinuousClock.now - returned < .seconds(3))
+            #expect(log.handovers.isEmpty, "a session the Mac had forgotten was moved onto the relay")
+            #expect(macSide.frames(.ping).count >= 2, "one lost ping ended the session")
+        }
+    }
+
+    @Test func aSessionTheMacStillHoldsWhenTheAppReturnsIsKept() async throws {
+        try await withPairedMac { mac, session, log, _ in
+            let relay = try FakeRelay(forwardingTo: mac.port)
+            _ = giveRelay(to: session) { relay.session }
+            let (control, _) = try await bringUp(mac, session, log)
+            let macSide = AnsweringMac(control, answersPings: true)
+
+            session.verifyStillAnswering(afterAppReturn: true)
+            try await Task.sleep(for: .seconds(3))
+            #expect(session.phase == .ready, "\(log.phases)")
+
+            // The return is over once the Mac has answered: a silence after it is the network's, which the relay can cure.
+            macSide.answerPings(false)
+            let moved = await waitUntil(within: 10) { relay.packetsToMac > 0 }
+            #expect(moved, "a later silence was still judged as a return")
+        }
+    }
 }
