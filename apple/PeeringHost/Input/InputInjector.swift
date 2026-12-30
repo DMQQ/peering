@@ -24,6 +24,8 @@ final class InputInjector: @unchecked Sendable {
         didSet { windowMove?.travel.moved(to: cursor) }
     }
 
+    var glideInProgress: GlideInProgress?
+    var pointerPostedAt: DispatchTime?
     var joystick = JoystickMotion()
     /// Told where the pointer ended up once the joystick has been still, since the phone only has an estimate built from the nudges it sent.
     private(set) var onJoystickSettled: (@Sendable (NormalizedPoint) -> Void)?
@@ -133,6 +135,7 @@ final class InputInjector: @unchecked Sendable {
     func releaseAll() {
         dispatchPrecondition(condition: .onQueue(queue))
         windowMove = nil
+        dropGlide()
         let held = posted.takeKeysAndButtons()
         let heldModifiers = posted.modifiers
         // Nothing to undo: a flags change with no change, or a mouse-up for a button never pressed, invents input (a real event a view under the cursor acts on).

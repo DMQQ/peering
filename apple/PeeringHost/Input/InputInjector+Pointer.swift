@@ -30,15 +30,15 @@ extension InputInjector {
 
     func movePointer(to point: NormalizedPoint) {
         guard let location = location(for: point) else { return }
-        // Recorded even when a window is being moved: the next click, drag or scroll posts here, and leaving it at the grab would land the first click where the window used to be.
-        cursor = location
+        guard windowMove != nil else { return glidePointer(to: location) }
         // Posted and the window carried too: the window position is computed from cursor, not from what was posted, so both move by the same delta. Swallowing the move left the drawn pointer parked at the grab while the window slid away, since the phone draws it from the live cursor.
-        let held = posted.newestButton
-        postMouse(moveType(holding: held), at: location, button: cgButton(held ?? .left))
+        // Not glided: every step would be an Accessibility call into the window's own application.
+        postPointer(at: location)
         carryWindowToPointer()
     }
 
     func press(_ button: MouseButton) {
+        finishGlide()
         // A press with command held is a window move (the Move button latches the command bit) or a command-click, and only the mouse-up knows which. Armed at press and kept even if command is released. Nothing is posted and no button recorded held until then.
         if button == .left, posted.modifiers.contains(.command) {
             beginWindowMove()
@@ -50,6 +50,7 @@ extension InputInjector {
     }
 
     func release(_ button: MouseButton) {
+        finishGlide()
         let wasHeld = posted.release(button)
         if button == .left, let travel = endWindowMove() {
             // A window move posts nothing: no mouse-down went out, so a release would be one with no press. A press that stayed put was a command-click, sent whole now.
@@ -62,6 +63,7 @@ extension InputInjector {
     }
 
     func scroll(dx: Double, dy: Double) {
+        finishGlide()
         // Vertical is wheel1, horizontal wheel2. The sign is flipped here: the client delta is positive-downward while the wheel reads positive toward the end of the document.
         guard let event = CGEvent(
             scrollWheelEvent2Source: nil,
@@ -80,6 +82,7 @@ extension InputInjector {
 
     func nudgePointer(dx: Double, dy: Double) {
         guard dx.isFinite, dy.isFinite else { return }
+        finishGlide()
         let now = DispatchTime.now()
         let idle = joystick.lastNudgeAt.map { now.uptimeNanoseconds - $0.uptimeNanoseconds } ?? .max
         joystick.lastNudgeAt = now
@@ -106,6 +109,7 @@ extension InputInjector {
         let pending = joystick.takePending()
         // Clamped: the origin is wherever the physical mouse was left, and a joystick has no idea where it pushes to, so unclamped it walks off the content and keeps walking.
         cursor = clamped(CGPoint(x: origin.x + pending.dx, y: origin.y + pending.dy), to: mapping)
+        pointerPostedAt = .now()
         postMouse(.mouseMoved, at: cursor, button: .left)
     }
 
