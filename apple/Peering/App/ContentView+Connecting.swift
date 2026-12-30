@@ -154,6 +154,16 @@ extension ContentView {
         dismissConnecting()
     }
 
+    /// At once, without the floor: the code entry under these screens already has the keyboard.
+    func uncoverPairingCode() {
+        if holdsLaunch { withAnimation(Self.connectingFade) { holdsLaunch = false } }
+        guard showsConnecting else { return }
+        connectingSince = nil
+        slowTask?.cancel()
+        slowTask = nil
+        scheduleConnectingFade(after: 0)
+    }
+
     /// A floor so the card can be read: the connection it covers finishes before anyone registers it started.
     func endConnecting() {
         slowTask?.cancel()

@@ -153,7 +153,10 @@ struct ContentView: View {
             withAnimation(Motion.settle) { holdsLaunch = false }
         }
         .onChange(of: model.phase) { old, new in
-            if case .confirming = new { pairingIsFirst = coversPairing }
+            if case .confirming = new {
+                pairingIsFirst = coversPairing
+                uncoverPairingCode()
+            }
             if case .confirming = old, new == .ready, pairingIsFirst {
                 pairingIsFirst = false
                 celebratePairing()
@@ -233,18 +236,11 @@ struct ContentView: View {
         }
     }
 
-    /// `.confirming` is excluded: a pairing code is on screen by then and the session's own screen is the place for it.
-    /// Dialling counts too: a Tailscale dial races the relay, and its phase can go straight from idle to ready.
+    /// Agents stream no picture, so nothing is waited for there.
     private var isConnectingPhase: Bool {
-        if model.isDialling, model.phase != .ready { return true }
-        // Held past the handshake until the first picture: a ready session over a black screen read as not connected. Agents stream no picture.
-        if model.phase == .ready, framesAtConnect != nil, !PictureArrival.hasArrived(framesNow: model.frameArrived, framesAtStart: framesAtConnect), model.activeSession?.mode != .workspace {
-            return true
-        }
-        switch model.phase {
-        case .connecting, .handshaking: return true
-        default: return false
-        }
+        let awaitsPicture = framesAtConnect != nil && model.activeSession?.mode != .workspace
+            && !PictureArrival.hasArrived(framesNow: model.frameArrived, framesAtStart: framesAtConnect)
+        return ConnectingOverlay.covers(phase: model.phase, isDialling: model.isDialling, awaitsPicture: awaitsPicture)
     }
 
     private func celebratePairing() {

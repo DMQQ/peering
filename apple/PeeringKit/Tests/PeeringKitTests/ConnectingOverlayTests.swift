@@ -1,3 +1,4 @@
+import RemoteCore
 import Testing
 
 @testable import PeeringKit
@@ -36,5 +37,26 @@ struct ConnectingOverlayTests {
         #expect(ConnectingOverlay.leaveEnd(ranItsLength: true, anotherLeaveBegan: false) == .finished)
         #expect(ConnectingOverlay.leaveEnd(ranItsLength: false, anotherLeaveBegan: false) == .calledOff)
         #expect(ConnectingOverlay.leaveEnd(ranItsLength: false, anotherLeaveBegan: true) == .replaced)
+    }
+
+    /// Waiting for the code is still a dial to the lifecycle, which left the code entry open under the connecting screen, to be typed blind.
+    @Test("a pairing code is never covered, though the dial that asked for it is still in flight", arguments: [true, false])
+    func aPairingCodeIsNotCovered(isDialling: Bool) {
+        #expect(!ConnectingOverlay.covers(phase: .confirming(code: "123456"), isDialling: isDialling, awaitsPicture: true))
+    }
+
+    @Test("a dial is covered before its phase moves, and through the handshake", arguments: [ClientSession.Phase.idle, .connecting, .handshaking])
+    func aDialIsCovered(phase: ClientSession.Phase) {
+        #expect(ConnectingOverlay.covers(phase: phase, isDialling: true, awaitsPicture: false))
+    }
+
+    @Test("a ready session is covered only until its picture arrives", arguments: [true, false])
+    func aReadySessionIsCoveredUntilItsPicture(awaitsPicture: Bool) {
+        #expect(ConnectingOverlay.covers(phase: .ready, isDialling: false, awaitsPicture: awaitsPicture) == awaitsPicture)
+    }
+
+    @Test("a connection that has ended is not covered", arguments: [ClientSession.Phase.idle, .disconnected, .failed("Refused")])
+    func anEndedConnectionIsNotCovered(phase: ClientSession.Phase) {
+        #expect(!ConnectingOverlay.covers(phase: phase, isDialling: false, awaitsPicture: true))
     }
 }

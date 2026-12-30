@@ -1,3 +1,5 @@
+import RemoteCore
+
 /// How the connecting overlay stands once a leave of it has ended. A leave is the fade into the session or the return into the Mac's card, and either can be called off part way.
 public struct ConnectingOverlay: Equatable, Sendable {
     public var isShown: Bool
@@ -16,6 +18,18 @@ public struct ConnectingOverlay: Equatable, Sendable {
         self.isShown = isShown
         self.isFading = isFading
         self.isReturning = isReturning
+    }
+
+    /// Whether a connection on its way in is to be covered. A dial counts before its phase moves: a Tailscale dial races the relay, and its phase can go straight from idle to ready.
+    /// `awaitsPicture` holds it past the handshake, since a ready session over a black screen read as not connected.
+    public static func covers(phase: ClientSession.Phase, isDialling: Bool, awaitsPicture: Bool) -> Bool {
+        switch phase {
+        // Trap: before `isDialling`, which stays true while the code is waited for and left the code entry to be typed blind.
+        case .confirming: return false
+        case .connecting, .handshaking: return true
+        case .ready: return awaitsPicture
+        case .idle, .failed, .disconnected: return isDialling
+        }
     }
 
     public static func leaveEnd(ranItsLength: Bool, anotherLeaveBegan: Bool) -> LeaveEnd {
