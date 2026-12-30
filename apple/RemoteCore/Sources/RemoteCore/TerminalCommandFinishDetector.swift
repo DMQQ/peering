@@ -3,7 +3,7 @@ import Foundation
 /// Recognises the marker a Mac-hosted terminal's shell hook emits when a long command returns to the prompt: an OSC sequence private to this app (see ``TerminalSessionManager``'s hook injection), which real terminals swallow as unrecognised.
 public struct TerminalCommandFinishDetector: Sendable {
     private static let maximumTailBytes = 4_096
-    private static let marker = "\u{1B}]9999;"
+    private static let marker = Data("\u{1B}]9999;".utf8)
 
     private var tail = Data()
 
@@ -21,27 +21,25 @@ public struct TerminalCommandFinishDetector: Sendable {
         }
     }
 
-    /// At most one marker per call; bytes through its terminator are dropped so it is never matched twice.
-    public mutating func receive(_ data: Data) -> Finish? {
-        guard !data.isEmpty else { return nil }
+    /// Every marker completed by this read, in order; bytes through a terminator are dropped so it is never matched twice.
+    /// Counted in bytes and not in decoded text: output that is not UTF-8 changes length when decoded.
+    public mutating func receive(_ data: Data) -> [Finish] {
+        guard !data.isEmpty else { return [] }
 
         tail.append(data)
-        if tail.count > Self.maximumTailBytes {
-            tail.removeFirst(tail.count - Self.maximumTailBytes)
+        var finishes: [Finish] = []
+        var rest = tail[...]
+        while let start = rest.range(of: Self.marker),
+              // BEL is what the hook sends; ESC (start of ST) is accepted as the OSC-stripping regexes do.
+              let terminator = rest[start.upperBound...].firstIndex(where: { $0 == 0x07 || $0 == 0x1B }) {
+            if let finish = Self.parse(body: String(decoding: rest[start.upperBound..<terminator], as: UTF8.self)) {
+                finishes.append(finish)
+            }
+            // An ESC is left in place: it may be the start of the next marker.
+            rest = rest[(rest[terminator] == 0x07 ? terminator + 1 : terminator)...]
         }
-
-        let text = String(decoding: tail, as: UTF8.self)
-        guard let markerRange = text.range(of: Self.marker) else { return nil }
-        let bodyStart = markerRange.upperBound
-        // BEL is what the hook sends; ESC (start of ST) is accepted as the OSC-stripping regexes do.
-        guard let terminator = text[bodyStart...].firstIndex(where: { $0 == "\u{07}" || $0 == "\u{1B}" })
-        else { return nil }
-
-        let body = String(text[bodyStart..<terminator])
-        let consumedBytes = text.utf8.distance(from: text.startIndex, to: text.index(after: terminator))
-        tail.removeFirst(min(consumedBytes, tail.count))
-
-        return Self.parse(body: body)
+        tail = Data(rest.suffix(Self.maximumTailBytes))
+        return finishes
     }
 
     /// Anything longer reads the same: a marker is printed by whatever runs in the terminal, so the number is not to be trusted.

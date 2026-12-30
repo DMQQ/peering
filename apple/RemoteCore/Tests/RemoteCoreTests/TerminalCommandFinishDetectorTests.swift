@@ -17,7 +17,7 @@ struct TerminalCommandFinishDetectorTests {
         var detector = TerminalCommandFinishDetector()
         let data = Self.marker(durationMS: 5_500, exitStatus: 0, command: "npm run build")
 
-        let finish = detector.receive(data)
+        let finish = detector.receive(data).first
 
         #expect(finish?.command == "npm run build")
         #expect(finish?.duration == 5.5)
@@ -31,7 +31,7 @@ struct TerminalCommandFinishDetectorTests {
         data.append(Self.marker(durationMS: 12_340, exitStatus: 1, command: "make test"))
         data.append(Data("$ ".utf8))
 
-        let finish = detector.receive(data)
+        let finish = detector.receive(data).first
 
         #expect(finish?.command == "make test")
         #expect(finish?.exitStatus == 1)
@@ -45,8 +45,8 @@ struct TerminalCommandFinishDetectorTests {
         let first = whole.prefix(splitPoint)
         let second = whole.suffix(from: splitPoint)
 
-        #expect(detector.receive(Data(first)) == nil)
-        #expect(detector.receive(Data(second))?.command == "sleep 8")
+        #expect(detector.receive(Data(first)).isEmpty)
+        #expect(detector.receive(Data(second)).first?.command == "sleep 8")
     }
 
     @Test("the same marker is never reported twice")
@@ -54,8 +54,33 @@ struct TerminalCommandFinishDetectorTests {
         var detector = TerminalCommandFinishDetector()
         let data = Self.marker(durationMS: 5_000, exitStatus: 0, command: "sleep 5")
 
-        #expect(detector.receive(data) != nil)
-        #expect(detector.receive(Data()) == nil)
+        #expect(detector.receive(data).count == 1)
+        #expect(detector.receive(Data()).isEmpty)
+        #expect(detector.receive(Data("$ ".utf8)).isEmpty)
+    }
+
+    @Test("two commands that finish in one read are both reported, in order")
+    func twoInOneRead() {
+        var detector = TerminalCommandFinishDetector()
+        let data = Self.marker(durationMS: 6_000, exitStatus: 0, command: "make") + Data("$ ".utf8)
+            + Self.marker(durationMS: 7_000, exitStatus: 1, command: "make test")
+        #expect(detector.receive(data).map(\.command) == ["make", "make test"])
+    }
+
+    @Test("output that is not text before a marker does not eat the start of the next one")
+    func invalidBytesDoNotShiftTheCount() {
+        var detector = TerminalCommandFinishDetector()
+        let first = Data(repeating: 0xFF, count: 30) + Self.marker(durationMS: 6_000, exitStatus: 0, command: "cat photo.jpg")
+        let second = Self.marker(durationMS: 7_000, exitStatus: 0, command: "make")
+        #expect(detector.receive(first + second.prefix(12)).map(\.command) == ["cat photo.jpg"])
+        #expect(detector.receive(Data(second.dropFirst(12))).map(\.command) == ["make"])
+    }
+
+    @Test("a marker with a long output behind it in the same read is still seen")
+    func longOutputAfterAMarker() {
+        var detector = TerminalCommandFinishDetector()
+        let data = Self.marker(durationMS: 6_000, exitStatus: 0, command: "make") + Data(repeating: 0x61, count: 10_000)
+        #expect(detector.receive(data).map(\.command) == ["make"])
     }
 
     @Test("a malformed marker is ignored rather than crashing")
@@ -63,7 +88,7 @@ struct TerminalCommandFinishDetectorTests {
         var detector = TerminalCommandFinishDetector()
         let malformed = Data("\u{1B}]9999;not-a-number;0;not-base64\u{07}".utf8)
 
-        #expect(detector.receive(malformed) == nil)
+        #expect(detector.receive(malformed).isEmpty)
     }
 
     @Test("no command survives when the payload cannot be decoded")
@@ -71,7 +96,7 @@ struct TerminalCommandFinishDetectorTests {
         var detector = TerminalCommandFinishDetector()
         let text = "\u{1B}]9999;5000;2;not-valid-base64!!!\u{07}"
 
-        #expect(detector.receive(Data(text.utf8))?.command == nil)
+        #expect(detector.receive(Data(text.utf8)) == [.init(command: nil, duration: 5, exitStatus: 2)])
     }
 
     @Test("notification durations round at the seconds, minutes and hours boundaries")
@@ -96,10 +121,10 @@ struct TerminalCommandFinishDetectorTests {
     func hostileDurationsAreContained() {
         for text in ["inf", "nan", "-5"] {
             var detector = TerminalCommandFinishDetector()
-            #expect(detector.receive(Data("\u{1B}]9999;\(text);0;\u{07}".utf8)) == nil)
+            #expect(detector.receive(Data("\u{1B}]9999;\(text);0;\u{07}".utf8)).isEmpty)
         }
         var detector = TerminalCommandFinishDetector()
-        let huge = detector.receive(Data("\u{1B}]9999;1e30;0;\u{07}".utf8))
+        let huge = detector.receive(Data("\u{1B}]9999;1e30;0;\u{07}".utf8)).first
         #expect(huge?.duration == TerminalCommandFinishDetector.maximumDuration)
         #expect(TerminalCommandFinishDetector.spokenDuration(.infinity, locale: english) == TerminalCommandFinishDetector.spokenDuration(1e30, locale: english))
         #expect(TerminalCommandFinishDetector.spokenDuration(.nan, locale: english) == "0s")
