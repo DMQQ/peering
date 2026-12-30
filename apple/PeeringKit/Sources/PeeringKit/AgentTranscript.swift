@@ -143,7 +143,7 @@ public struct AgentTranscript: Equatable {
         case .toolStarted(let call):
             openReplyID = nil
             if let plan = call.plan, !plan.isEmpty { latestPlan = plan }
-            append(.tool(id: UUID(), item: AgentToolItem(call: call, state: .running, output: nil, truncated: false)), bytes: 0)
+            append(AgentToolItem(call: call, state: .running, output: nil, truncated: false))
             state = .working
 
         case .toolFinished(let callID, let ok, let output, let truncated):
@@ -151,13 +151,14 @@ public struct AgentTranscript: Equatable {
                 if case .tool(_, let tool) = item { return tool.call.id == callID }
                 return false
             }), case .tool(let id, var tool) = items[index] else { return }
+            let held = Self.approximateBytes(of: items[index])
             tool.state = ok ? .ok : .failed
             children[callID]?.state = .idle
             // A second finish (a background task's notice) carries no output and must not wipe the first one's.
             tool.output = output ?? tool.output
             tool.truncated = output == nil ? tool.truncated : truncated
             items[index] = .tool(id: id, item: tool)
-            bytes += (output ?? "").utf8.count
+            bytes += Self.approximateBytes(of: items[index]) - held
 
         case .approvalRequested(let approvalID, let call, let reason):
             pendingApprovals.append(AgentApproval(id: approvalID, call: call, reason: reason))
@@ -170,7 +171,7 @@ public struct AgentTranscript: Equatable {
                 items[index] = .tool(id: id, item: tool)
             } else {
                 let tool = AgentToolItem(call: call, state: .awaitingApproval(id: approvalID), output: nil, truncated: false)
-                append(.tool(id: UUID(), item: tool), bytes: 0)
+                append(tool)
             }
             state = .awaitingApproval
 
@@ -218,6 +219,11 @@ public struct AgentTranscript: Equatable {
 
     public mutating func markTruncatedAtFront() {
         truncatedAtFront = true
+    }
+
+    private mutating func append(_ tool: AgentToolItem) {
+        let item = AgentTranscriptItem.tool(id: UUID(), item: tool)
+        append(item, bytes: Self.approximateBytes(of: item))
     }
 
     private mutating func append(_ item: AgentTranscriptItem, bytes added: Int) {
