@@ -17,7 +17,7 @@ extension SessionModel {
 
     /// The chat agents this Mac offers, in the order the hub shows them.
     var routineAgents: [TerminalAgent] {
-        TerminalAgent.all.filter { $0.supportsChat && activeSession?.hostChatAgents.contains($0.id) == true }
+        TerminalAgent.offered.filter { $0.supportsChat && activeSession?.hostChatAgents.contains($0.id) == true }
     }
 
     /// The modes a chat with this agent listed, or every mode when none is open to ask; the Mac refuses one its CLI lacks.

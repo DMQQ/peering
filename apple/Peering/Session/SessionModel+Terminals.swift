@@ -45,11 +45,11 @@ extension SessionModel {
     /// Before the Mac has said, what it said last time, else nothing for a Mac that will answer: a list of all that then shrank was a blink.
     var availableAgents: [TerminalAgent] {
         #if DEBUG
-        if UserDefaults.standard.bool(forKey: "Peering.showAllAgents") { return TerminalAgent.all }
+        if UserDefaults.standard.bool(forKey: "Peering.showAllAgents") { return TerminalAgent.offered }
         #endif
-        guard let session = activeSession else { return TerminalAgent.all }
+        guard let session = activeSession else { return TerminalAgent.offered }
         guard let installed = session.knownInstalledAgents else { return [] }
-        return TerminalAgent.all.filter { installed.contains($0.command) }
+        return TerminalAgent.offered.filter { installed.contains($0.command) }
     }
 
     /// Whether anything the Agents page lays out is still on its way: the agent list, the chat listing, the conversations found on the Mac.
