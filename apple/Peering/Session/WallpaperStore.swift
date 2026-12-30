@@ -8,10 +8,12 @@ import PeeringKit
 /// Each Mac's wallpaper as it last sent it, so the next connection can open on it before the Mac answers.
 enum WallpaperStore {
     private nonisolated static let log = Logger(subsystem: "pl.dmq.peering", category: "wallpaper")
+    /// One at a time, so a save already under way cannot bring back the picture of a Mac just forgotten.
+    private nonisolated static let files = DispatchQueue(label: "pl.dmq.peering.wallpaper", qos: .utility)
 
     static func save(_ jpeg: Data, hostID: String) {
         let url = fileURL(hostID: hostID)
-        DispatchQueue.global(qos: .utility).async {
+        files.async {
             // A Mac sends its wallpaper on every connection. An unchanged one keeps its prepared copy: dropping it left the next connecting screen on black until the picture was decoded again.
             guard (try? Data(contentsOf: url)) != jpeg else { return }
             do { try jpeg.write(to: url, options: .atomic) } catch { log.error("could not keep a Mac's wallpaper: \(error)") }
@@ -21,6 +23,20 @@ enum WallpaperStore {
         }
     }
 
+    /// The app's copy, the widgets' copy and the one held in memory.
+    @MainActor static func remove(hostID: String) {
+        prepared[hostID] = nil
+        WallpaperErasures.shared.count += 1
+        let copies = [fileURL(hostID: hostID), WidgetWallpaper.fileURL(hostID: hostID)].compactMap(\.self)
+        // Waited for: the row drawn next reads the file again.
+        files.sync {
+            for url in copies where FileManager.default.fileExists(atPath: url.path()) {
+                do { try FileManager.default.removeItem(at: url) } catch { log.error("could not delete a forgotten Mac's wallpaper: \(error)") }
+            }
+        }
+        reloadWallpaperWidgets()
+    }
+
     /// Copies wallpapers kept before the widgets drew them, once for each Mac.
     static func shareSavedWithWidgets(hostIDs: [String]) {
         let missing = hostIDs.compactMap { hostID -> (hostID: String, source: URL)? in
@@ -28,7 +44,7 @@ enum WallpaperStore {
             return (hostID, fileURL(hostID: hostID))
         }
         guard !missing.isEmpty else { return }
-        DispatchQueue.global(qos: .utility).async {
+        files.async {
             var sharedAny = false
             for item in missing {
                 guard let jpeg = try? Data(contentsOf: item.source) else { continue }

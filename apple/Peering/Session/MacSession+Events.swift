@@ -74,7 +74,8 @@ extension MacSession {
         case .hostSettings(let settings):
             hostSettings = settings
         case .wallpaper(let jpeg):
-            if let hostID { WallpaperStore.save(jpeg, hostID: hostID) }
+            // One can arrive while the session of a Mac just forgotten is closing.
+            if let hostID, model.pairedHostIDs.contains(hostID) { WallpaperStore.save(jpeg, hostID: hostID) }
         case .fileOffer(let offer):
             // Fetched through the session on screen, so an offer from another is not one it could fetch.
             if isActive { model.receiveFile(offer) }

@@ -37,6 +37,8 @@ extension SessionModel {
             return false
         }
 
+        if let hostID = target.hostID { pauseOwedUnpair(hostID: hostID) }
+
         // Only the session being replaced: tearing down the active one here closed the first Mac whenever a second was opened.
         // Also a dead attempt at this same Mac, whose ladder or watch would otherwise race this dial.
         let targetHostID = target.hostID

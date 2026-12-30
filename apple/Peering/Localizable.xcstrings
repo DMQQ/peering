@@ -1,6 +1,122 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Everything kept here about this Mac is deleted. A Mac with the latest Peering also unpairs this device, stops its terminals and agents, and deletes its chats and routines." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles, was hier über diesen Mac gespeichert ist, wird gelöscht. Ein Mac mit dem neuesten Peering entkoppelt auch dieses Gerät, beendet dessen Terminals und Agenten und löscht dessen Chats und Routinen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se borra todo lo guardado aquí sobre este Mac. Un Mac con la última versión de Peering también desempareja este dispositivo, detiene sus terminales y agentes, y borra sus chats y rutinas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce qui est conservé ici sur ce Mac est supprimé. Un Mac doté de la dernière version de Peering dissocie aussi cet appareil, arrête ses terminaux et agents, et supprime ses discussions et routines."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutto ciò che è conservato qui su questo Mac viene eliminato. Un Mac con l'ultima versione di Peering annulla anche l'associazione di questo dispositivo, ne interrompe terminali e agenti ed elimina chat e routine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacについてここに保存されている情報はすべて削除されます。最新のPeeringを使用しているMacでは、このデバイスのペアリングも解除され、そのターミナルとエージェントが停止し、チャットとルーチンが削除されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac에 관해 여기에 저장된 모든 정보가 삭제됩니다. 최신 Peering을 사용하는 Mac은 이 기기의 페어링도 해제하고, 이 기기의 터미널과 에이전트를 중지하며, 채팅과 루틴을 삭제합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tudo o que está guardado aqui sobre este Mac é apagado. Um Mac com o Peering mais recente também desfaz o pareamento deste dispositivo, encerra seus terminais e agentes e apaga seus chats e rotinas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Всё, что сохранено здесь об этом Mac, будет удалено. Mac с последней версией Peering также разорвёт связь с этим устройством, остановит его терминалы и агентов и удалит его чаты и расписания."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此处保存的有关此 Mac 的所有内容都会被删除。装有最新版 Peering 的 Mac 还会取消与此设备的配对，停止其终端和智能体，并删除其聊天和例行任务。"
+          }
+        }
+      }
+    },
+    "Forgot %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ entfernt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se olvidó %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a été oublié."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rimosso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を削除しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@을(를) 삭제했습니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ foi esquecido."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ удалён."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已忘记 %@。"
+          }
+        }
+      }
+    },
     "" : {
 
     },
@@ -31649,64 +31765,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除此 Mac？"
-          }
-        }
-      }
-    },
-    "Forgot %@. Unpair this device on the Mac as well." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ entfernt. Löse die Kopplung dieses Geräts auch am Mac."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se olvidó %@. Desempareja también este dispositivo en el Mac."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ oublié. Dissociez aussi cet appareil sur le Mac."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ dimenticato. Annulla l'associazione di questo dispositivo anche sul Mac."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@を削除しました。Mac側でもこのデバイスのペアリングを解除してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@을(를) 삭제했습니다. Mac에서도 이 기기의 페어링을 해제하세요."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ esquecido. Desfaça também o pareamento deste dispositivo no Mac."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ забыт. Отмените связывание этого устройства и на Mac."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已移除%@。也请在 Mac 上取消配对此设备。"
           }
         }
       }
@@ -91636,64 +91694,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "这台 Mac 使用协议 v%@，此 App 使用 v%@。请更新较旧的一方。"
-          }
-        }
-      }
-    },
-    "This Mac will be removed from Trusted Macs. You can re-pair it at any time." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieser Mac wird aus den vertrauenswürdigen Macs entfernt. Du kannst ihn jederzeit erneut koppeln."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este Mac se quitará de Mac de confianza. Puedes volver a emparejarlo cuando quieras."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce Mac sera retiré des Mac de confiance. Vous pourrez l'associer à nouveau à tout moment."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo Mac verrà rimosso dai Mac attendibili. Puoi associarlo di nuovo in qualsiasi momento."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このMacは信頼済みのMacから削除されます。いつでも再度ペアリングできます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 Mac은 신뢰하는 Mac에서 제거됩니다. 언제든 다시 페어링할 수 있습니다."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este Mac será removido dos Macs confiáveis. Você pode pareá-lo de novo quando quiser."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот Mac будет удалён из доверенных. Вы можете связать его снова в любой момент."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "此 Mac 将从受信任的 Mac 中移除。你可以随时重新配对。"
           }
         }
       }

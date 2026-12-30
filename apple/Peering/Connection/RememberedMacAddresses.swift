@@ -5,8 +5,8 @@ import RemoteCore
 /// The addresses each paired Mac announced in earlier sessions, kept across launches so a later dial can reach it
 /// without Bonjour or the relay. Read only by ``SessionModel/routeAddresses(hostID:name:)``.
 enum RememberedMacAddresses {
-    private static let tailnet = RememberedAddressBook(key: "Peering.rememberedTailnetAddresses")
-    private static let hotspot = RememberedAddressBook(key: "Peering.rememberedHotspotAddress")
+    private static let tailnet = RememberedAddressBook.tailnet()
+    private static let hotspot = RememberedAddressBook.hotspot()
 
     /// Every kind of address is updated from one announcement, so none is left from a network the Mac has left.
     static func record(announced: [String], for hostID: String) {

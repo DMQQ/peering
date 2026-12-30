@@ -14,7 +14,8 @@ extension MacSession {
     }
 
     /// The record is filed first because everything it describes is cleared below, and the player is released because its `deinit` stops the engine.
-    func endSession(deliberate: Bool) {
+    /// - Parameter unpairing: the person forgot this Mac, and the caller asks it to unpair this phone instead.
+    func endSession(deliberate: Bool, unpairing: Bool = false) {
         // First, since the record filed below says who ended it. An end the app made owes a redial from here, and leaves a Mac the person had closed as it was.
         handle(deliberate ? .personEnded : .appEndedSession)
         // Its paths can be fetched only through this session; a session ended to be resumed keeps them.
@@ -28,7 +29,7 @@ extension MacSession {
         if deliberate {
             // The push-to-start token outlives the card, and a Mac that keeps it can raise a new one with an alert for a phone that said goodbye.
             LiveActivityTokens.shared.release(leaving)
-            tellMacToForgetPushToken(through: leaving)
+            if !unpairing { tellMacToForgetPushToken(through: leaving) }
         } else {
             leaving?.disconnect()
         }

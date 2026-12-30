@@ -51,7 +51,7 @@ struct MacThumbnail: View {
             }
         }
         .animation(Motion.settle, value: status)
-        .task(id: hostID) {
+        .task(id: WallpaperErasures.shared.taskID(for: hostID)) {
             let image = await WallpaperStore.thumbnail(hostID: hostID, maxPixels: max(240, Int(displayWidth * 3)))
             withAnimation(.easeOut(duration: 0.2)) { wallpaper = image }
             await WallpaperStore.prepareAhead(hostID: hostID)

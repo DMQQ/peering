@@ -105,6 +105,12 @@ final class SessionModel {
 
     /// Kept apart from `hostNames`, which is rewritten from `ServerHello` on every connect, so a rename stored there would silently revert.
     var customHostNames: [String: String] = [:]
+    /// See ``forget(hostID:)``.
+    var owedUnpairs = OwedUnpairs.load() {
+        didSet { if owedUnpairs != oldValue { owedUnpairs.save() } }
+    }
+    @ObservationIgnored var unpairsUnderWay: [String: ClientSession] = [:]
+    @ObservationIgnored var unpairAttempts: [String: Date] = [:]
 
     /// Set when the device's own identity could not be loaded: without a client certificate there is
     var identityFailure: String?

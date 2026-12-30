@@ -88,7 +88,7 @@ extension SessionModel {
     }
 
     /// The picture, sound, floating window and Live Activity are singular, so ending the Mac on screen hands them to the next; leaving them on a stopped session would keep drawing a gone Mac.
-    func endSession(_ id: UUID) {
+    func endSession(_ id: UUID, unpairing: Bool = false) {
         guard let session = sessions.first(where: { $0.id == id }) else { return }
 
         // Cleared before the teardown so it reads as a switch out of a session: `activateSession(_:)` is a no-op for the Mac already on screen.
@@ -97,7 +97,7 @@ extension SessionModel {
 
         // The only evidence that the user, not the network, ended it: `wire` announces its own end after the phases have moved.
         session.reportEnd(.user)
-        session.endSession(deliberate: true)
+        session.endSession(deliberate: true, unpairing: unpairing)
         if wasActive { session.noteLatchedModifiersLost() }
         // The last open Mac was closed by the person, so the next launch does not open on it, as after Disconnect.
         if !hasOpenSession { UserDefaults.standard.set(false, forKey: Self.resumeKey) }

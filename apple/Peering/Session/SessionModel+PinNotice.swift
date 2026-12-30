@@ -9,6 +9,7 @@ extension SessionModel {
         guard !pins.isUnreadable else { return }
         pinsUnreadableNoticeShown = false
         reloadPairedHostIDs()
+        eraseMacsLeftBehind()
     }
 
     /// The only way the trusted list is refreshed: from the pins on file, or in a UI test's seeded state from the seed.
@@ -35,6 +36,7 @@ extension SessionModel {
         pinsNeedReset = false
         pinsUnreadableNoticeShown = false
         reloadPairedHostIDs()
+        eraseMacsLeftBehind()
         publishKnownMacs()
         append(note: String(localized: "Paired Macs were reset. Pair each Mac again."))
     }

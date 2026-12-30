@@ -62,7 +62,9 @@ extension MacSession {
             noteFailure(message)
         case .disconnected:
             videoStatus = String(localized: "Disconnected")
-        case .idle, .connecting, .handshaking, .confirming:
+        case .confirming:
+            if let hostID { model.macForgotThisPhone(hostID: hostID) }
+        case .idle, .connecting, .handshaking:
             break
         }
         if phase != .ready { sessionStartedAt = nil }
@@ -105,7 +107,10 @@ extension MacSession {
         openFileScope()
         model.sendPushToken()
         // This session registers the token afresh, so a forget still owed to this Mac would undo it.
-        if let hostID { PushForgetDebtStore.shared.clear(hostID) }
+        if let hostID {
+            PushForgetDebtStore.shared.clear(hostID)
+            model.owedUnpairs.clear(hostID)
+        }
         // Every arrival at `.ready`, a reconnect included: the Mac on the other end has no memory of the one before. See ``pendingSourceReassertion``.
         pendingSourceReassertion = true
         hostAudioAsked = nil

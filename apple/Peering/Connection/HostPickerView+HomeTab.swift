@@ -123,7 +123,7 @@ struct HomeTab: View {
                 }
                 Button("Cancel", role: .cancel) { forgetTarget = nil }
             } message: {
-                Text("This Mac will be removed from Trusted Macs. You can re-pair it at any time.")
+                Text("Everything kept here about this Mac is deleted. A Mac with the latest Peering also unpairs this device, stops its terminals and agents, and deletes its chats and routines.")
             }
             .alert("Rename this Mac", isPresented: Binding(
                 get: { renameTarget != nil },
