@@ -136,11 +136,9 @@ public final class SSHSession: Sendable {
             store: store,
             ask: ask,
             record: { prompt, blob in
-                _ = store.record(
-                    endpoint: prompt.endpoint,
-                    algorithm: prompt.algorithm,
-                    publicKey: blob
-                )
+                if !store.record(endpoint: prompt.endpoint, algorithm: prompt.algorithm, publicKey: blob) {
+                    sessionLog.error("the server's key could not be saved, so it will be asked about again")
+                }
             },
             onAccepted: { [emit] in emit.yield(.hostKeyAccepted) }
         )
@@ -177,29 +175,7 @@ public final class SSHSession: Sendable {
         isUp.value = true
         emit.yield(.connected)
 
-        /// Nested because the client is a local of this task and does not leave it. The originator address is this phone's loopback port for the forward; `sshd` logs it, and a made-up value would lie about which tunnel a connection came through.
-        func openDirectChannel(
-            to host: String,
-            port: Int,
-            from localPort: Int
-        ) async throws -> NIOAsyncChannel<ByteBuffer, ByteBuffer> {
-            let originator = try SocketAddress(ipAddress: "127.0.0.1", port: localPort)
-            let channel = try await client.createDirectTCPIPChannel(
-                using: SSHChannelType.DirectTCPIP(
-                    targetHost: host,
-                    targetPort: port,
-                    originatorAddress: originator
-                )
-            ) { channel in
-                // Nothing to add: `createDirectTCPIPChannel` already installed the codec that turns `SSHChannelData` into `ByteBuffer`.
-                channel.eventLoop.makeSucceededVoidFuture()
-            }
-
-            // On the channel's own loop before anything can read from it: the async wrapping initialiser is one hop later, and a fast server's first bytes would be dropped.
-            return try await channel.eventLoop.submit {
-                try NIOAsyncChannel<ByteBuffer, ByteBuffer>(wrappingChannelSynchronously: channel)
-            }.get()
-        }
+        let dialer = SSHForwardDialer(client: client)
 
         let request = SSHChannelRequestEvent.PseudoTerminalRequest(
             wantReply: true,
@@ -231,9 +207,12 @@ public final class SSHSession: Sendable {
                     for await request in browseRequests { await worker.service.answer(request) }
                 }
 
-                let reader = Task {
+                let reader = Task { () -> Bool in
+                    var hasSpoken = false
+                    var isRefused = false
                     do {
                         for try await chunk in boxed.inbound {
+                            hasSpoken = true
                             switch chunk {
                             case .stdout(let buffer), .stderr(let buffer):
                                 emit.yield(.output(Data(buffer: buffer)))
@@ -241,9 +220,12 @@ public final class SSHSession: Sendable {
                         }
                     } catch {
                         sessionLog.error("shell read ended: \(String(describing: error), privacy: .public)")
+                        // The library hands the shell over before the server has answered for it, so a refusal arrives here.
+                        isRefused = !hasSpoken
                     }
                     // The shell is over, so finishing the command stream is what lets the loop below stop.
                     issue.finish()
+                    return isRefused
                 }
 
                 for await command in commands {
@@ -257,17 +239,7 @@ public final class SSHSession: Sendable {
                         request.reply.expire(after: Self.browseTimeout)
                         browseIssue.yield(request)
                     case .forward(let request):
-                        // Answered in line for the same reason; the bytes are pumped outside by a task with only `Sendable` handles.
-                        do {
-                            let channel = try await openDirectChannel(
-                                to: request.host,
-                                port: request.port,
-                                from: request.localPort
-                            )
-                            request.continuation.resume(returning: channel)
-                        } catch {
-                            request.continuation.resume(throwing: SSHSessionError.forward(error))
-                        }
+                        dialer.answer(request)
                     case .close:
                         break
                     }
@@ -280,18 +252,24 @@ public final class SSHSession: Sendable {
                 browseIssue.finish()
                 browseWorker.cancel()
                 reader.cancel()
-                _ = await reader.value
+                if await reader.value { throw SSHSessionError.notConnected }
             }
         } catch {
             sessionLog.error("shell failed: \(String(describing: error), privacy: .public)")
+            if !isCloseRequested.value {
+                emit.yield(.failed(.transport("The server signed you in but did not open a shell.")))
+            }
         }
 
         shell.detach()
+        dialer.end()
         try? await client.close()
         // Cleared before the events are, so a late dial is refused on the flag rather than sent into a stream nobody reads.
         isUp.value = false
+        issue.finish()
+        // Whatever was asked behind the close, or while no shell ever opened, still has a caller waiting.
+        for await command in commands { command.refuse() }
         emit.yield(.closed)
         emit.finish()
-        issue.finish()
     }
 }

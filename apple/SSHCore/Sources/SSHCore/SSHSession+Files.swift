@@ -62,14 +62,10 @@ extension SSHSession {
         guard isUp.value else { throw SSHSessionError.notConnected }
 
         return try await withCheckedThrowingContinuation { continuation in
-            let request = SSHForwardRequest(
-                host: host,
-                port: port,
-                localPort: localPort,
-                continuation: continuation
-            )
+            let reply = SSHReply(continuation)
+            let request = SSHForwardRequest(host: host, port: port, localPort: localPort, reply: reply)
             if case .terminated = issue.yield(.forward(request)) {
-                continuation.resume(throwing: SSHSessionError.notConnected)
+                reply.resume(throwing: SSHSessionError.notConnected)
             }
         }
     }
