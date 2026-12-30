@@ -35,6 +35,7 @@ extension TerminalRoster {
         if selectedID == nil || !terminals.contains(where: { $0.id == selectedID }) {
             selectedID = terminals.first?.id
         }
+        if !terminals.contains(where: { $0.id == newID }) { newID = nil }
         return []
     }
 
@@ -77,6 +78,7 @@ extension TerminalRoster {
         let name = terminals.first { $0.id == id }?.name
         terminals.removeAll { $0.id == id }
         if selectedID == id { selectedID = terminals.first?.id }
+        if newID == id { newID = nil }
         return [.forgetBrowsing(terminalID: id), .note(.closed(name: name))]
     }
 

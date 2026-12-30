@@ -33,6 +33,24 @@ struct TerminalRosterListTests {
         #expect(effects.isEmpty)
     }
 
+    /// The panel opens the shell this names, so one that is gone would open on nothing.
+    @Test("a new shell that closes, or that the Mac no longer lists, is not left to be opened")
+    func aGoneShellIsNotTheNewOne() {
+        var closed = roster(first)
+        _ = closed.handle(.created(info(second)))
+        _ = closed.handle(.closed(id: first))
+        #expect(closed.newID == second)
+        _ = closed.handle(.closed(id: second))
+        #expect(closed.newID == nil)
+
+        var unlisted = roster(first)
+        _ = unlisted.handle(.created(info(second)))
+        _ = unlisted.handle(.listed([info(first), info(second)]))
+        #expect(unlisted.newID == second)
+        _ = unlisted.handle(.listed([info(first)]))
+        #expect(unlisted.newID == nil)
+    }
+
     @Test("a listing leaves the shell in front where it is while the Mac still has it")
     func aListingKeepsTheSelection() {
         var roster = roster(first, second)
@@ -179,15 +197,5 @@ struct TerminalRosterListTests {
         #expect(roster.terminals.map(\.id) == [first])
         #expect(roster.selectedID == first)
         #expect(effects == [.forgetBrowsing(terminalID: second), .note(.closed(name: nil))])
-    }
-
-    @Test("a new shell closed before the panel took it is still the one left for the panel")
-    func closingANewShellLeavesItMarkedNew() {
-        var roster = roster(first)
-        _ = roster.handle(.created(info(second)))
-        _ = roster.handle(.closed(id: second))
-
-        #expect(roster.newID == second)
-        #expect(roster.selectedID == first)
     }
 }

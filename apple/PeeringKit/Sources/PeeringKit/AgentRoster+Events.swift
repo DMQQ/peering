@@ -73,6 +73,7 @@ extension AgentRoster {
     private mutating func close(_ id: UUID) -> [Effect] {
         sessions.removeAll { $0.id == id }
         if selectedID == id { selectedID = sessions.first?.id }
+        if newID == id { newID = nil }
         return [.forgetChat(chatID: id)]
     }
 

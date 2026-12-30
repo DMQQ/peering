@@ -233,13 +233,17 @@ struct AgentRosterListTests {
         #expect(effects == [.forgetChat(chatID: unknown)])
     }
 
-    @Test("a new chat closed before the panel took it is still held for the panel")
-    func closingANewChatLeavesItsMark() {
+    @Test("a new chat closed before the panel took it is not left to be opened")
+    func closingANewChatTakesItsMark() {
         var roster = roster(first)
         _ = roster.handle(.created(info(second), typedName: nil))
         _ = roster.handle(.closed(id: second))
 
-        #expect(roster.newID == second)
+        #expect(roster.newID == nil)
         #expect(roster.selectedID == first)
+
+        _ = roster.handle(.created(info(second), typedName: nil))
+        _ = roster.handle(.closed(id: first))
+        #expect(roster.newID == second)
     }
 }
