@@ -46,6 +46,7 @@ final class VideoCoordinator: @unchecked Sendable {
 
     /// What the client asked for, the transport the picture is on, and what the link is measured to carry.
     var rate = StreamRate<ObjectIdentifier>()
+    var parity = ParityGovernor<ObjectIdentifier>()
     /// Ends with the coordinator: nothing holds it but this.
     let rateTimer = DispatchSource.makeTimerSource(queue: DispatchQueue(label: "pl.dmq.peering.host.rate"))
 

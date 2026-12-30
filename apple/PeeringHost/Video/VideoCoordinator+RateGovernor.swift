@@ -23,6 +23,7 @@ extension VideoCoordinator {
             if wasGoverning { applyStreamShape() }
             return
         }
+        governParity(of: link, sample: sample)
         let reading = QuicRateGovernor.Reading(
             ceilingKbps: askedBitrateKbps,
             backlogBytes: link.datagramBacklogBytes,
@@ -39,6 +40,12 @@ extension VideoCoordinator {
         guard let changed else { return }
         rateLog.notice("link carries the picture at \(changed, privacy: .public) kbps · backlog \(reading.backlogBytes, privacy: .public) B · delivered \(sample.deliveryRateBytesPerSecond * 8 / 1000, privacy: .public) kbps · rtt \(Self.milliseconds(sample.roundTrip), privacy: .public) ms (min \(Self.milliseconds(sample.minimumRoundTrip), privacy: .public))")
         applyStreamShape()
+    }
+
+    private func governParity(of link: QuicFrameLink, sample: QuicConnection.PathSample) {
+        guard let group = lock.withLock({ parity.group(for: sample, on: ObjectIdentifier(link)) }) else { return }
+        link.setParityGroup(group)
+        rateLog.notice("one repair datagram for every \(group, privacy: .public) of picture · lost \(sample.lostBytes, privacy: .public) of \(sample.sentBytes, privacy: .public) B so far")
     }
 
     /// A rate far under what was asked is silent in the log between changes, which hid an 80 s stretch at the floor.

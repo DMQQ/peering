@@ -3,6 +3,12 @@ import Foundation
 extension QuicFrameLink {
     /// What quiche measures about the path, and the datagrams it has not sent yet: what the picture's bitrate is set from.
     public var pathSample: QuicConnection.PathSample? { lock.withLock { session }?.connection.pathSample }
+
+    /// How many picture datagrams one parity datagram covers from the next picture on.
+    public func setParityGroup(_ group: Int) {
+        lock.withLock { session }?.parityGroup = ParityPolicy.clamped(group)
+    }
+
     public var datagramBacklogBytes: Int { lock.withLock { session }?.connection.datagramBacklogBytes ?? 0 }
     /// When a packet of the connection last arrived, in ``SessionClock`` seconds; nil for a link sharing a listener's socket.
     public var lastHeardAt: TimeInterval? { endpoint?.lastHeardAt }

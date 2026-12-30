@@ -61,7 +61,6 @@ final class MacSession: Identifiable {
     var datagramCounts: ClientSession.DatagramCounts?
     /// Share of the Mac's datagrams lost in the last sample; read by auto quality, so not observed by any view.
     @ObservationIgnored var datagramLoss = 0.0
-    @ObservationIgnored var parityGroupAsked = VideoChunk.parityGroupSize
     var latencyMilliseconds: Double?
     /// The control channel has been quiet long enough that the picture may be a frozen one: the screen says so and takes no input until it answers.
     var linkIsStalled = false
