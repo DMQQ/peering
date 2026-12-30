@@ -2,10 +2,19 @@ import SwiftUI
 
 /// A rounded card with a triangle on one edge, one outline so the glass runs through both.
 nonisolated struct CalloutShape: InsettableShape {
-    /// The edge the tip stands on: under a card over the dock, on the leading side of one beside the rail.
+    /// The edge the tip stands on: under a card over the dock, on the side of one beside a rail.
     nonisolated enum TipEdge {
         case bottom
         case leading
+        case trailing
+
+        var padded: Edge.Set {
+            switch self {
+            case .bottom: .bottom
+            case .leading: .leading
+            case .trailing: .trailing
+            }
+        }
     }
 
     /// The tip, measured along its edge from the card's middle.
@@ -37,13 +46,17 @@ nonisolated struct CalloutShape: InsettableShape {
         let isBottom = edge == .bottom
         let body = isBottom
             ? CGRect(x: area.minX, y: area.minY, width: area.width, height: area.height - Self.tipHeight)
-            : CGRect(x: area.minX + Self.tipHeight, y: area.minY, width: area.width - Self.tipHeight, height: area.height)
+            : CGRect(x: area.minX + (edge == .leading ? Self.tipHeight : 0), y: area.minY, width: area.width - Self.tipHeight, height: area.height)
         // Clear of the corners, where a tip would break the curve.
         let reach = max(0, (isBottom ? body.width : body.height) / 2 - cornerRadius - Self.tipWidth / 2)
         let middle = (isBottom ? body.midX : body.midY) + min(max(tipOffset, -reach), reach)
         // `along` runs down the tip's edge and `out` away from the card, so one drawing serves both edges.
         func point(_ along: CGFloat, _ out: CGFloat) -> CGPoint {
-            isBottom ? CGPoint(x: along, y: body.maxY + out) : CGPoint(x: body.minX - out, y: along)
+            switch edge {
+            case .bottom: CGPoint(x: along, y: body.maxY + out)
+            case .leading: CGPoint(x: body.minX - out, y: along)
+            case .trailing: CGPoint(x: body.maxX + out, y: along)
+            }
         }
         let half = Self.tipWidth / 2
         var tip = Path()

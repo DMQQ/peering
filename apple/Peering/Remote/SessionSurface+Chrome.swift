@@ -71,6 +71,7 @@ extension SessionSurface {
                                 tabButton
                                 navigationButtons
                             }
+                            .arrowPad(arrowPad, side: .beside, press: pressArrow)
                             .reportChromeFrame(.trailingRail, into: $chromeFrames)
                         }
                     }

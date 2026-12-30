@@ -6,11 +6,12 @@ import SwiftUI
 struct RemoteDockView: View {
     @Environment(SessionModel.self) private var model
     /// Held by reference: a struct in @State rebuilt the whole dock on every move of a drag.
-    @State private var engineBox = RemoteDockEngineBox()
     @State private var padSize = CGSize.zero
+    @State private var engineBox = RemoteDockEngineBox()
     @State private var touch = RemoteDockTouch()
     @State private var ripple: RemoteDockRipple?
     @State private var openPanel: RemoteDockPanel?
+    @State private var arrowPad = ArrowPad()
     @State private var padFillsScreen = false
     @Environment(\.verticalSizeClass) private var verticalSizeClass
 
@@ -53,15 +54,9 @@ struct RemoteDockView: View {
                         .transition(.blurReplace)
                 }
             }
-            .overlay(alignment: .bottomTrailing) {
-                if showsArrows {
-                    RemoteDockArrows(press: press)
-                        .padding(12)
-                        .transition(.scale(scale: 0.92, anchor: .trailing).combined(with: .opacity))
-                }
-            }
             if !padFillsScreen, !model.showKeyboard {
-                RemoteDockSideRail(items: RemoteDockItem.all(desktops: desktops, actions: controlActions), openPanel: openPanel)
+                RemoteDockSideRail(items: items, openPanel: openPanel)
+                    .arrowPad(arrowPad, side: .beside, press: press)
             }
         }
     }
@@ -77,33 +72,14 @@ struct RemoteDockView: View {
             }
             if !padFillsScreen, !model.showKeyboard {
                 RemoteDockControls(
-                    items: RemoteDockItem.all(desktops: desktops, actions: controlActions),
+                    items: items,
                     openPanel: openPanel,
                     panel: panelContent,
                     onClosePanel: closePanel
                 )
-                .overlay(alignment: .bottom) { arrowsOverDock }
+                .arrowPad(arrowPad, side: .above(lift: 0), press: press)
                 .padding(.bottom, Self.dockLift)
             }
-        }
-    }
-
-    private var showsArrows: Bool { openPanel == .arrows && !padFillsScreen && !model.showKeyboard }
-
-    /// In a reader of its own for the dock's width. Above the dock's row, which stays free for its buttons.
-    private var arrowsOverDock: some View {
-        GeometryReader { dock in
-            let place = RemoteDockArrows.place(dockWidth: dock.size.width)
-            ZStack {
-                if showsArrows {
-                    RemoteDockArrows(tipOffset: place.tip, press: press)
-                        .fixedSize()
-                        .transition(.scale(scale: 0.92, anchor: UnitPoint(x: 0.5 + place.tip / RemoteDockArrows.width, y: 1)).combined(with: .opacity))
-                        .offset(x: place.card, y: 4 - dock.size.height)
-                }
-            }
-            // Framed to the dock, which the card is taller than, so it stands on the dock's bottom before it is lifted.
-            .frame(width: dock.size.width, height: dock.size.height, alignment: .bottom)
         }
     }
 
@@ -120,8 +96,7 @@ struct RemoteDockView: View {
         .clipShape(shape)
         // A tap away from a sheet puts it away rather than clicking on the Mac.
         .overlay {
-            // The arrows leave the pad working beside them.
-            if openPanel != nil, openPanel != .arrows {
+            if openPanel != nil {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: closePanel)
             }
         }
@@ -146,8 +121,20 @@ struct RemoteDockView: View {
     private func toggle(_ panel: RemoteDockPanel) {
         withAnimation(Motion.settle) {
             openPanel = openPanel == panel ? nil : panel
-            if openPanel != nil { model.showKeyboard = false }
+            if openPanel != nil {
+                model.showKeyboard = false
+                arrowPad.isOpen = false
+            }
         }
+    }
+
+    private func toggleArrows() {
+        arrowPad.isOpen.toggle()
+        if openPanel != nil { closePanel() }
+    }
+
+    private func press(_ arrow: ArrowKey) {
+        model.press(keyCode: arrow.macKeyCode)
     }
 
     private func closePanel() {
@@ -162,9 +149,13 @@ struct RemoteDockView: View {
             AnyView(RemoteDockShortcutsPanel())
         case .desktops:
             AnyView(RemoteDockDesktopsPanel(onClose: closePanel))
-        case .arrows, .keys, .ports, nil:
+        case .keys, .ports, nil:
             nil
         }
+    }
+
+    private var items: [RemoteDockItem] {
+        RemoteDockItem.all(desktops: desktops, arrows: arrowPad, actions: controlActions)
     }
 
     private var desktops: (count: Int, current: Int?)? {
@@ -178,7 +169,7 @@ struct RemoteDockView: View {
             onDesktops: { toggle(.desktops) },
             onApps: { toggle(.apps) },
             onShortcuts: { toggle(.shortcuts) },
-            onArrows: { toggle(.arrows) },
+            onArrows: toggleArrows,
             onKey: press
         )
     }

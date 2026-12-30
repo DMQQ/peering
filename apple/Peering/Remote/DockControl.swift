@@ -5,18 +5,17 @@ import UIKit
 
 enum DockControl: String, CaseIterable, Identifiable {
     case sources, keys, trackpad, clipboard, files, shortcuts, tab
-    case left, up, down, right, delete
+    case arrows, delete
     case escape, enter, missionControl
 
     var id: String { rawValue }
 
-    static let navigation: [DockControl] = [.up, .down, .left, .right, .delete]
+    static let navigation: [DockControl] = [.arrows, .delete]
 
     /// What the dock offers, in order: the tools, then keys. The tools come first because the apps page already ends in the two that lead them.
     static let portraitGroups: [[DockControl]] = [
         [.sources, .keys, .trackpad, .clipboard, .files, .shortcuts],
-        [.escape, .tab, .enter, .delete, .missionControl],
-        [.left, .up, .down, .right],
+        [.arrows, .escape, .tab, .enter, .delete, .missionControl],
     ]
 
     var title: String {
@@ -32,10 +31,7 @@ enum DockControl: String, CaseIterable, Identifiable {
         case .enter: String(localized: "Return")
         case .delete: String(localized: "Delete")
         case .missionControl: String(localized: "Mission Control")
-        case .up: String(localized: "Up")
-        case .down: String(localized: "Down")
-        case .left: String(localized: "Left")
-        case .right: String(localized: "Right")
+        case .arrows: ArrowPad.title
         }
     }
 
@@ -52,10 +48,7 @@ enum DockControl: String, CaseIterable, Identifiable {
         case .enter: "return"
         case .delete: "delete.backward"
         case .missionControl: "rectangle.3.group"
-        case .up: "chevron.up"
-        case .down: "chevron.down"
-        case .left: "chevron.left"
-        case .right: "chevron.right"
+        case .arrows: ArrowPad.symbol
         }
     }
 

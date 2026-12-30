@@ -19,7 +19,7 @@ extension SessionSurface {
                             withAnimation(Motion.settle) { keyStripMode = keyStripMode.next }
                         }
                         Divider().frame(height: 24).overlay(Color.white.opacity(0.2))
-                        KeyStrip(mode: keyStripMode) { code, modifiers in sendKey(keyCode: code, modifiers: modifiers) }
+                        KeyStrip(mode: keyStripMode, arrowPad: keyboardArrowPad) { code, modifiers in sendKey(keyCode: code, modifiers: modifiers) }
                     }
                     .padding(.horizontal, 10)
                 }
@@ -32,6 +32,7 @@ extension SessionSurface {
         .animation(Motion.settle, value: dictation.state)
         .padding(.vertical, deviceIsLandscape ? 8 : 10)
         .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.cornerRadius, style: .continuous))
+        .arrowPad(keyboardArrowPad, side: .above(lift: ArrowPadPlace.stripLift)) { sendKey(keyCode: $0.macKeyCode) }
         .padding(.horizontal, ChromeMetrics.edgeInset)
         .padding(.top, deviceIsLandscape ? 4 : ChromeMetrics.edgeInset)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in

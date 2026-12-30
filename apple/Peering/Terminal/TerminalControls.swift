@@ -9,6 +9,7 @@ struct TerminalControls<Content: View>: View {
     let shell: TerminalShell
     @ViewBuilder let content: () -> Content
 
+    @State private var arrowPad = ArrowPad()
     @State private var line = TypedLine()
     @State private var dictation = VoiceDictation()
     @State private var isEditingCommands = false
@@ -113,10 +114,7 @@ struct TerminalControls<Content: View>: View {
                         stripKey("esc", "\u{1B}")
                         stripKey("tab", "\t")
                         stripKey("⌃C", "\u{03}")
-                        stripKey("←", "\u{1B}[D")
-                        stripKey("↑", "\u{1B}[A")
-                        stripKey("↓", "\u{1B}[B")
-                        stripKey("→", "\u{1B}[C")
+                        ArrowsStripKey(pad: arrowPad)
                     }
                     .padding(.horizontal, 10)
                 }
@@ -130,6 +128,7 @@ struct TerminalControls<Content: View>: View {
         .animation(Motion.settle, value: dictation.state)
         .padding(.vertical, 10)
         .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.cornerRadius, style: .continuous))
+        .arrowPad(arrowPad, side: .above(lift: ArrowPadPlace.stripLift)) { press($0.terminalBytes) }
         .padding(.horizontal, ChromeMetrics.edgeInset)
         .padding(.vertical, ChromeMetrics.edgeInset)
     }
@@ -189,7 +188,7 @@ struct TerminalControls<Content: View>: View {
             ))
         case .ports:
             shell.ports
-        case .apps, .shortcuts, .desktops, .arrows, nil:
+        case .apps, .shortcuts, .desktops, nil:
             nil
         }
     }

@@ -22,6 +22,7 @@ extension SessionSurface {
         return ControlRail(maxHeight: height) {
             stripRailButtons(sideways: sideways, height: height)
         }
+        .arrowPad(arrowPad, side: .beside, press: pressArrow)
         .reportChromeFrame(.trailingRail, into: $chromeFrames)
         .tourAnchor(.screenRail)
         .padding(.top, strip.clearance)

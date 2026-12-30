@@ -27,6 +27,26 @@ struct DockLayoutTests {
         #expect(layout.arranged(["sources", "escape", "files"]) == ["escape", "sources", "files"])
     }
 
+    @Test("four arrows arranged before they were one button become it, where the first of them stood")
+    func joinsTheArrows() {
+        var old = DockLayout()
+        old.reorder(["escape", "down", "keys", "left", "up", "right"])
+        old.setShown(false, "left")
+        let layout = DockLayout(stored: old.stored)
+        #expect(layout.arranged(["keys", "arrows", "escape"]) == ["escape", "arrows", "keys"])
+        #expect(DockLayout(stored: layout.stored) == layout)
+    }
+
+    @Test("the arrows stay out of a dock that had hidden all four")
+    func keepsHiddenArrowsHidden() {
+        var old = DockLayout()
+        for arrow in ["left", "up", "down", "right"] { old.setShown(false, arrow) }
+        var layout = DockLayout(stored: old.stored)
+        #expect(layout.arranged(["keys", "arrows"]) == ["keys"])
+        layout.setShown(true, "arrows")
+        #expect(DockLayout(stored: layout.stored).arranged(["keys", "arrows"]) == ["keys", "arrows"])
+    }
+
     @Test("a custom shortcut is offered, and removing it forgets it")
     func customShortcuts() {
         var layout = DockLayout()

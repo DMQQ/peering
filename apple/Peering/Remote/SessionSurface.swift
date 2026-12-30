@@ -58,6 +58,9 @@ struct SessionSurface: View {
     @AppStorage(DockLayout.storageKey) var storedDockLayout = ""
     /// The keyboard bar's top edge in screen points, so the picture can be centred in what is left above it.
     @State var keyboardBarTop: CGFloat = 0
+    @State var arrowPad = ArrowPad()
+    /// Its own: a foldable shows the rail and the keyboard bar at once.
+    @State var keyboardArrowPad = ArrowPad()
     @State var keyboardBarHeight: CGFloat = 0
     @Namespace var floatingSurface
     @State var statusBarExpanded = false

@@ -9,18 +9,20 @@ struct RemoteDockItem: Identifiable {
     var panel: RemoteDockPanel?
     /// Shown as selected without opening a panel, such as a file browser standing in for a shell.
     var isOn = false
+    /// The button the arrows stand on.
+    var arrowPad: ArrowPad?
     let action: () -> Void
 
     private static let keys: [RemoteDockKey] = [.escape, .tab, .delete]
 
-    static func all(desktops: (count: Int, current: Int?)?, actions: RemoteDockControlActions) -> [RemoteDockItem] {
+    static func all(desktops: (count: Int, current: Int?)?, arrows: ArrowPad, actions: RemoteDockControlActions) -> [RemoteDockItem] {
         let desktopTitle = desktops?.current.map { String(localized: "Desktop \($0)") } ?? String(localized: "Desktops")
         let controls = [
             RemoteDockItem(id: "keyboard", icon: "keyboard", label: String(localized: "Keyboard"), action: actions.onKeyboard),
             RemoteDockItem(id: "desktops", icon: "square.split.2x1", label: desktopTitle, panel: .desktops, action: actions.onDesktops),
             RemoteDockItem(id: "apps", icon: "rectangle.on.rectangle", label: String(localized: "Apps"), panel: .apps, action: actions.onApps),
             RemoteDockItem(id: "shortcuts", icon: "command", label: String(localized: "Shortcuts"), panel: .shortcuts, action: actions.onShortcuts),
-            RemoteDockItem(id: "arrows", icon: "arrow.up.and.down.and.arrow.left.and.right", label: String(localized: "Arrows"), panel: .arrows, action: actions.onArrows),
+            RemoteDockItem(id: "arrows", icon: ArrowPad.symbol, label: ArrowPad.title, isOn: arrows.isOpen, arrowPad: arrows, action: actions.onArrows),
         ]
         let keyItems = keys.map { key in
             RemoteDockItem(id: "key-\(key.keyCode)", icon: key.symbol, label: key.shortName, spokenLabel: key.label) { actions.onKey(key) }

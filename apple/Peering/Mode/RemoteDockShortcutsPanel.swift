@@ -6,7 +6,18 @@ import SwiftUI
 struct RemoteDockShortcutsPanel: View {
     @Environment(SessionModel.self) private var model
 
+    @State private var contentHeight: CGFloat = 420
+
+    /// As tall as its rows, and scrolling where the screen has less than that, as beside the rail in landscape.
     var body: some View {
+        ScrollView(.vertical, showsIndicators: false) {
+            rows.onGeometryChange(for: CGFloat.self, of: \.size.height) { contentHeight = $0 }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .frame(maxHeight: contentHeight)
+    }
+
+    private var rows: some View {
         VStack(spacing: 8) {
             ShortcutSets(
                 application: applicationProfile.map { profile in

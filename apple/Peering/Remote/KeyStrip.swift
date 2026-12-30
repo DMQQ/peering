@@ -32,6 +32,7 @@ struct KeyStrip: View {
 
     @Environment(SessionModel.self) private var model
     let mode: Mode
+    let arrowPad: ArrowPad
     let sendKey: (UInt16, Modifiers) -> Void
 
     private static let shortcutIDs = [
@@ -78,10 +79,7 @@ struct KeyStrip: View {
                         model.toggleModifier(key.bit, keyCode: key.keyCode)
                     }
                 }
-                StripKey(label: .symbol("chevron.left"), name: String(localized: "Left")) { sendKey(MacKeyCode.left, []) }
-                StripKey(label: .symbol("chevron.up"), name: String(localized: "Up")) { sendKey(MacKeyCode.up, []) }
-                StripKey(label: .symbol("chevron.down"), name: String(localized: "Down")) { sendKey(MacKeyCode.down, []) }
-                StripKey(label: .symbol("chevron.right"), name: String(localized: "Right")) { sendKey(MacKeyCode.right, []) }
+                ArrowsStripKey(pad: arrowPad)
                 StripKey(label: .text("home")) { sendKey(MacKeyCode.home, []) }
                 StripKey(label: .text("end")) { sendKey(MacKeyCode.end, []) }
                 StripKey(label: .text("pg up")) { sendKey(MacKeyCode.pageUp, []) }
@@ -167,19 +165,19 @@ private struct StripKeyStyle: ButtonStyle {
 
 #if DEBUG
 #Preview("Keys", traits: .sizeThatFitsLayout) {
-    KeyStrip(mode: .keys, sendKey: { _, _ in })
+    KeyStrip(mode: .keys, arrowPad: ArrowPad(), sendKey: { _, _ in })
         .previewEnvironment(.connected(.lan))
         .background(ColorPalette.backdrop)
 }
 
 #Preview("Shortcuts", traits: .sizeThatFitsLayout) {
-    KeyStrip(mode: .shortcuts, sendKey: { _, _ in })
+    KeyStrip(mode: .shortcuts, arrowPad: ArrowPad(), sendKey: { _, _ in })
         .previewEnvironment(.connected(.lan))
         .background(ColorPalette.backdrop)
 }
 
 #Preview("Function keys", traits: .sizeThatFitsLayout) {
-    KeyStrip(mode: .functionKeys, sendKey: { _, _ in })
+    KeyStrip(mode: .functionKeys, arrowPad: ArrowPad(), sendKey: { _, _ in })
         .previewEnvironment(.connected(.lan))
         .background(ColorPalette.backdrop)
 }

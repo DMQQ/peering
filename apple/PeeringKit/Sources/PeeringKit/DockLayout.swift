@@ -33,6 +33,16 @@ public struct DockLayout: Codable, Equatable, Sendable {
 
     public init(stored: String) {
         self = (try? JSONDecoder().decode(DockLayout.self, from: Data(stored.utf8))) ?? DockLayout()
+        joinArrows()
+    }
+
+    /// The four arrows of a dock arranged before they became one button: it stands where the first of them did, and is left out only if all four were.
+    private mutating func joinArrows() {
+        let four: Set = ["left", "up", "down", "right"]
+        if let first = order.firstIndex(where: four.contains), !order.contains("arrows") { order[first] = "arrows" }
+        order.removeAll(where: four.contains)
+        if hidden.isSuperset(of: four) { hidden.insert("arrows") }
+        hidden.subtract(four)
     }
 
     public var stored: String {

@@ -45,6 +45,7 @@ extension SessionSurface {
                                 navigationButtons
                                 filesButton
                             }
+                            .arrowPad(arrowPad, side: .beside, press: pressArrow)
                             ScrollWheelView(
                                 onNotch: wheelNotch(_:),
                                 label: wheelLabel,

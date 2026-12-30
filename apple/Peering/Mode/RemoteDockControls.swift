@@ -41,7 +41,7 @@ struct RemoteDockControls: View {
                 if let panel {
                     panelHandle
                     panel
-                        .containerRelativeFrame(.vertical) { height, _ in height * 0.45 }
+                        .modifier(RemoteDockPanelHeight(isItsOwn: openPanel == .shortcuts))
                         .id(openPanel)
                         .transition(.blurReplace(.downUp))
                     Rectangle().fill(.white.opacity(0.12)).frame(height: 1)
@@ -96,9 +96,7 @@ struct RemoteDockControls: View {
         HStack(spacing: 0) {
             ForEach(0..<ChromeMetrics.dockColumns, id: \.self) { column in
                 if let item = sheet[safe: column] {
-                    RailButton(
-                        icon: item.icon, label: item.label, spokenLabel: item.spokenLabel,
-                        selected: item.isOn || (item.panel != nil && item.panel == openPanel), action: item.action)
+                    RemoteDockButton(item: item, openPanel: openPanel)
                 } else {
                     Color.clear
                         .frame(maxWidth: .infinity)
@@ -117,6 +115,35 @@ struct RemoteDockControls: View {
     }
 }
 
+struct RemoteDockButton: View {
+    let item: RemoteDockItem
+    let openPanel: RemoteDockPanel?
+
+    var body: some View {
+        let button = RailButton(
+            icon: item.icon, label: item.label, spokenLabel: item.spokenLabel,
+            selected: item.isOn || (item.panel != nil && item.panel == openPanel), action: item.action)
+        if let pad = item.arrowPad {
+            button.arrowPadButton(pad)
+        } else {
+            button
+        }
+    }
+}
+
+/// Lists fill a set part of the screen. The shortcuts are rows of a fixed size: held to that part, they spilled out over the handle and the dock.
+private struct RemoteDockPanelHeight: ViewModifier {
+    let isItsOwn: Bool
+
+    func body(content: Content) -> some View {
+        if isItsOwn {
+            content
+        } else {
+            content.containerRelativeFrame(.vertical) { height, _ in height * 0.45 }
+        }
+    }
+}
+
 private extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
@@ -128,7 +155,7 @@ private let previewDockActions = RemoteDockControlActions(
 
 #Preview("Shut, first page") {
     RemoteDockControls(
-        items: RemoteDockItem.all(desktops: (count: 4, current: 2), actions: previewDockActions),
+        items: RemoteDockItem.all(desktops: (count: 4, current: 2), arrows: ArrowPad(), actions: previewDockActions),
         openPanel: nil,
         panel: nil,
         onClosePanel: {}
@@ -140,7 +167,7 @@ private let previewDockActions = RemoteDockControlActions(
 
 #Preview("Shortcuts panel open") {
     RemoteDockControls(
-        items: RemoteDockItem.all(desktops: nil, actions: previewDockActions),
+        items: RemoteDockItem.all(desktops: nil, arrows: ArrowPad(), actions: previewDockActions),
         openPanel: .shortcuts,
         panel: AnyView(RemoteDockShortcutsPanel()),
         onClosePanel: {}

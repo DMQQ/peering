@@ -64,7 +64,8 @@ extension SessionSurface {
 
         }
         .frame(width: width)
-        .overlay { dockScrollArrows })
+        .overlay { dockScrollArrows }
+        .arrowPad(arrowPad, side: .above(lift: 0), press: pressArrow))
     }
 
     var dockCornerRadius: CGFloat { ChromeMetrics.dockCollapsedRadius }
@@ -185,6 +186,10 @@ extension SessionSurface {
         }
     }
 
+    func pressArrow(_ arrow: ArrowKey) {
+        sendKey(keyCode: arrow.macKeyCode)
+    }
+
     @ViewBuilder
     func dockControlView(_ control: DockControl) -> some View {
         switch control {
@@ -198,10 +203,7 @@ extension SessionSurface {
         case .tab: tabButton
         case .missionControl: missionControlButton
         case .enter: RailButton(icon: "return", label: String(localized: "Return")) { sendKey(keyCode: MacKeyCode.returnKey) }
-        case .up: RailButton(icon: "chevron.up", label: String(localized: "Up")) { sendKey(keyCode: MacKeyCode.up) }
-        case .down: RailButton(icon: "chevron.down", label: String(localized: "Down")) { sendKey(keyCode: MacKeyCode.down) }
-        case .left: RailButton(icon: "chevron.left", label: String(localized: "Left")) { sendKey(keyCode: MacKeyCode.left) }
-        case .right: RailButton(icon: "chevron.right", label: String(localized: "Right")) { sendKey(keyCode: MacKeyCode.right) }
+        case .arrows: ArrowsRailButton(pad: arrowPad)
         case .delete: RailButton(icon: "delete.backward", label: String(localized: "Delete")) { model.handleBackspace() }
         }
     }
