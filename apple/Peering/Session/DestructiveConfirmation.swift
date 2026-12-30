@@ -5,13 +5,14 @@ struct DestructiveConfirmation: ViewModifier {
     @Environment(SessionModel.self) private var model
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(
+        // An alert, not a dialog: from iOS 26 a dialog is a popover pointing at what asked, and the dock's card that asks has closed by then.
+        content.alert(
             title,
             isPresented: Binding(get: { model.destructiveRequest != nil }, set: { if !$0 { model.destructiveRequest = nil } }),
-            titleVisibility: .visible,
             presenting: model.destructiveRequest
         ) { request in
             Button(confirmation(request), role: .destructive) { model.perform(request) }
+            Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text(message)
         }
