@@ -101,9 +101,10 @@ struct TerminalControls<Content: View>: View {
     private var keyBar: some View {
         ZStack {
             HStack(spacing: 0) {
+                KeyboardDoneKey { isTyping = false }
+                    .padding(.leading, 10)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        KeyboardDoneKey { isTyping = false }
                         StripKey(label: .symbol("mic.fill"), name: String(localized: "Dictate", table: "Dictation")) {
                             dictation.start { spoken, _ in
                                 line.type(spoken)

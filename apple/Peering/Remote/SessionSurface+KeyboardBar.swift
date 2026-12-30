@@ -8,10 +8,10 @@ extension SessionSurface {
     var keyboardInputBar: some View {
         ZStack {
             HStack(spacing: 0) {
-                // Return stays put, outside the strip that scrolls; the scroll view clips, so no key slides under it.
+                // The way out and Return stay put, outside the strip that scrolls; the scroll view clips, so no key slides under them.
+                hideKeyboardKey.padding(.leading, 10)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
-                        hideKeyboardKey
                         StripKey(label: .symbol("mic.fill"), name: String(localized: "Dictate", table: "Dictation")) {
                             dictation.start { [model] spoken, _ in model.insertDictation(spoken) }
                         }
