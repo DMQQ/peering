@@ -55,8 +55,7 @@ final class AgentEnvironment: @unchecked Sendable {
             .split(separator: "\n")
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .last { $0.hasPrefix("/") }
-            ?? Self.commonInstallDirectories.map { "\($0)/\(name)" }
-            .first { FileManager.default.isExecutableFile(atPath: $0) }
+            ?? Self.commonInstall(of: name)
 
         // A miss is not cached: a slow dotfile can time the probe out once, and a remembered
         // failure would keep reporting "not installed" until the host restarts.
@@ -66,6 +65,10 @@ final class AgentEnvironment: @unchecked Sendable {
             lock.unlock()
         }
         return path
+    }
+
+    static func commonInstall(of name: String) -> String? {
+        commonInstallDirectories.map { "\($0)/\(name)" }.first { FileManager.default.isExecutableFile(atPath: $0) }
     }
 
     private static let commonInstallDirectories = [

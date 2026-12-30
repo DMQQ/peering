@@ -19,4 +19,14 @@ public enum LoginShellCommand {
         guard let found = output.range(of: marker + "\n") else { return output.isEmpty ? nil : output }
         return String(output[found.upperBound...])
     }
+
+    /// Prints each of `commands` the shell can run, a line each. One plain statement per command: fish cannot read a `for … do … done`, and says nothing at all.
+    public static func script(naming commands: [String]) -> String {
+        commands.map { "command -v \($0) >/dev/null 2>&1 && echo \($0)" }.joined(separator: "; ")
+    }
+
+    public static func names(_ commands: [String], in answer: String) -> [String] {
+        let lines = Set(answer.split(separator: "\n").map(String.init))
+        return commands.filter(lines.contains)
+    }
 }
