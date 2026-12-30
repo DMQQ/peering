@@ -12,24 +12,12 @@ struct AgentCardStatus: Equatable {
 struct AgentHubCard: View {
     let agent: TerminalAgent
     let status: AgentCardStatus
-    let index: Int
     let isSelected: Bool
-    let select: () -> Void
     /// Set when the card is the closed selector: the mark at its end says it opens a list, with the direction it will go.
     var opens: Bool?
+    let select: () -> Void
 
-    @State private var arrived: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    init(agent: TerminalAgent, status: AgentCardStatus, index: Int, isSelected: Bool, opens: Bool? = nil, select: @escaping () -> Void) {
-        self.agent = agent
-        self.status = status
-        self.index = index
-        self.isSelected = isSelected
-        self.select = select
-        self.opens = opens
-        _arrived = State(initialValue: ArrivalMemory.seen.contains("agent|" + agent.id))
-    }
 
     private var isBusy: Bool { status.working > 0 }
 
@@ -72,19 +60,8 @@ struct AgentHubCard: View {
             .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
         .buttonStyle(CardPress())
-        .opacity(arrived ? 1 : 0)
-        .offset(y: arrived || reduceMotion ? 0 : 26)
-        .scaleEffect(arrived || reduceMotion ? 1 : 0.95)
-        .animation(
-            reduceMotion ? .none : .spring(response: 0.55, dampingFraction: 0.7).delay(0.04 + Double(index) * 0.07),
-            value: arrived
-        )
         .animation(.spring(response: 0.38, dampingFraction: 0.66), value: isSelected)
         .animation(Motion.settle, value: status)
-        .onAppear {
-            ArrivalMemory.seen.insert("agent|" + agent.id)
-            arrived = true
-        }
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

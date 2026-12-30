@@ -37,10 +37,10 @@ extension TerminalHubScreen {
             GeometryReader { geometry in
                 ScrollView {
                     VStack(spacing: 10) {
-                        ForEach(Array(model.availableAgents.enumerated()), id: \.element.id) { index, agent in
+                        ForEach(model.availableAgents) { agent in
                             if pickerOpen {
-                                pickerCard(agent, index: index)
-                                    .transition(Self.cardTransition(index: index, of: model.availableAgents.count))
+                                pickerCard(agent)
+                                    .transition(Self.cardTransition)
                             }
                         }
                     }
@@ -65,22 +65,17 @@ extension TerminalHubScreen {
     /// Room for the bar under the last card.
     private static let pickerClearance: CGFloat = 84
 
-    /// Cards fan up out of the bar nearest first and fold back into it farthest first, so the panel reads as one thing opening and closing from the button.
-    private static func cardTransition(index: Int, of count: Int) -> AnyTransition {
-        let fromBar = Double(count - 1 - index)
-        return .asymmetric(
-            insertion: AnyTransition(RisingCard(distance: Int(fromBar)))
-                .animation(.spring(response: 0.5, dampingFraction: 0.74).delay(0.04 * fromBar)),
-            removal: AnyTransition(RisingCard(distance: Int(fromBar)))
-                .animation(.spring(response: 0.34, dampingFraction: 0.9).delay(0.035 * Double(index)))
-        )
-    }
+    /// All at once, a short way up: a list to choose from, not a show.
+    private static let cardTransition = AnyTransition.asymmetric(
+        insertion: .offset(y: 14).combined(with: .opacity).animation(.easeOut(duration: 0.2)),
+        removal: .opacity.animation(.easeOut(duration: 0.14))
+    )
 
     func closePicker() {
         withAnimation(Self.pickerSpring) { pickerOpen = false; choosing = nil }
     }
 
-    private func pickerCard(_ agent: TerminalAgent, index: Int) -> some View {
+    private func pickerCard(_ agent: TerminalAgent) -> some View {
         let chats = model.agentCards.filter { $0.agentID == agent.id && $0.isLive }
         let status = AgentCardStatus(
             working: chats.filter { $0.state == .working }.count,
@@ -91,7 +86,6 @@ extension TerminalHubScreen {
         return AgentHubCard(
             agent: agent,
             status: status,
-            index: index,
             isSelected: false,
             select: {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.55)) { choosing = agent.id }

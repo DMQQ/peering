@@ -6,7 +6,6 @@ import SwiftUI
     AgentHubCard(
         agent: TerminalAgent.all[0],
         status: AgentCardStatus(lastUsed: "Yesterday"),
-        index: 0,
         isSelected: false
     ) {}
     .darkPreviewCanvas()
@@ -16,7 +15,6 @@ import SwiftUI
     AgentHubCard(
         agent: TerminalAgent.all[1],
         status: AgentCardStatus(working: 2, needsYou: 1, chats: 3, lastUsed: "2 min ago"),
-        index: 1,
         isSelected: true
     ) {}
     .darkPreviewCanvas()
@@ -26,7 +24,6 @@ import SwiftUI
     AgentHubCard(
         agent: TerminalAgent.all[4],
         status: AgentCardStatus(lastUsed: "Never"),
-        index: 2,
         isSelected: false
     ) {}
     .darkPreviewCanvas()
