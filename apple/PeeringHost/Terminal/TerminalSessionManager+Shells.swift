@@ -146,18 +146,26 @@ extension TerminalSessionManager {
     }
 
     func received(_ data: Data, from session: Session) {
-        let (attention, finishes, question, name): (
-            TerminalAttentionKind?, [TerminalCommandFinishDetector.Finish], String?, String
+        let (attention, finishes, question, name, identityQueries): (
+            TerminalAttentionKind?, [TerminalCommandFinishDetector.Finish], String?, String, Int
         ) = lock.withLock {
-            guard sessions[session.id] === session else { return (nil, [], nil, "") }
+            guard sessions[session.id] === session else { return (nil, [], nil, "", 0) }
             session.history.append(data)
             let kind = session.attentionDetector.receive(data)
-            return (kind, session.finishDetector.receive(data), session.attentionDetector.question, session.name)
+            return (kind, session.finishDetector.receive(data), session.attentionDetector.question, session.name, session.identityQuery.receive(data))
         }
+        for _ in 0..<identityQueries { answerIdentityQuery(in: session) }
 
         send(.output(sessionID: session.id, data: data), to: session.ownerClientID)
         if let attention { announce(attention, question: question, in: session, named: name) }
         for finish in finishes { announce(finish, in: session, named: name) }
+    }
+
+    /// Here and not on the phone: a phone may be away, and a history replayed to one must not be answered twice.
+    private func answerIdentityQuery(in session: Session) {
+        do { try session.master.write(contentsOf: TerminalIdentityQuery.answer) } catch {
+            terminalLog.error("could not tell a shell what its terminal is: \(error.localizedDescription, privacy: .public)")
+        }
     }
 
     /// `name` is the shell's name as read under the lock: a rename can land while this runs on the pty's reader thread.

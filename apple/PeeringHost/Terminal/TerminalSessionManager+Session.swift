@@ -22,6 +22,7 @@ extension TerminalSessionManager {
         var rows = 30
         var attentionDetector = TerminalAttentionDetector()
         var finishDetector = TerminalCommandFinishDetector()
+        var identityQuery = TerminalIdentityQuery()
         var manualName: String?
         var lastCommand: String?
 
