@@ -128,7 +128,7 @@ struct TerminalControls<Content: View>: View {
         }
         .animation(Motion.settle, value: dictation.state)
         .padding(.vertical, 10)
-        .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.cornerRadius, style: .continuous))
+        .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.keyboardBarRadius, style: .continuous))
         .arrowPad(arrowPad, side: .above(lift: ArrowPadPlace.stripLift)) { press($0.terminalBytes) }
         .padding(.horizontal, ChromeMetrics.edgeInset)
         .padding(.vertical, ChromeMetrics.edgeInset)

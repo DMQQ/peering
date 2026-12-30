@@ -7,6 +7,8 @@ enum ChromeMetrics {
     /// A capsule's corner is half its height and cut into the controls of a three-row pill, so the pill takes two radii instead.
     static let pillCollapsedRadius: CGFloat = 30
     static let pillExpandedRadius: CGFloat = 26
+    /// The status pill's, and what follows the round keys inside it: half a key and the gap around it.
+    static let keyboardBarRadius = pillCollapsedRadius
     static let statusBarMaxWidth: CGFloat = 460
     static let railPadding: CGFloat = 4
     static let railSidePadding: CGFloat = 4

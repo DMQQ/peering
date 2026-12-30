@@ -137,8 +137,8 @@ struct StripKey: View {
             .foregroundStyle(ColorPalette.ink)
             .padding(.horizontal, 12)
             .frame(minWidth: Self.height, minHeight: Self.height, maxHeight: Self.height)
-            .glassSurface(in: RoundedRectangle(cornerRadius: 10, style: .continuous), tint: isOn ? ColorPalette.selectedFill : nil)
-            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .glassSurface(in: Capsule(), tint: isOn ? ColorPalette.selectedFill : nil)
+            .contentShape(Capsule())
         }
         .buttonStyle(StripKeyStyle())
         .accessibilityLabel(name ?? spokenText)

@@ -31,7 +31,7 @@ extension SessionSurface {
         }
         .animation(Motion.settle, value: dictation.state)
         .padding(.vertical, deviceIsLandscape ? 8 : 10)
-        .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.cornerRadius, style: .continuous))
+        .glassSurface(in: RoundedRectangle(cornerRadius: ChromeMetrics.keyboardBarRadius, style: .continuous))
         .arrowPad(keyboardArrowPad, side: .above(lift: ArrowPadPlace.stripLift)) { sendKey(keyCode: $0.macKeyCode) }
         .padding(.horizontal, ChromeMetrics.edgeInset)
         .padding(.top, deviceIsLandscape ? 4 : ChromeMetrics.edgeInset)
