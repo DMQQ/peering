@@ -34,6 +34,13 @@ struct QuicRateGovernorStartTests {
         #expect(lowest >= 2_500)
     }
 
+    @Test("a link that is queueing before it has shown any speed is not sent more")
+    func aSwollenStartIsNotClimbed() {
+        var governor = QuicRateGovernor(startingKbps: 3_000)
+        for _ in 0..<QuicRateGovernor.warmUpDecisions { _ = governor.decide(reading(160, delivered: 0)) }
+        #expect(governor.targetKbps == 3_000)
+    }
+
     @Test("once that queue has drained the picture goes to what the link has shown, not back up in small steps")
     func theDrainedLinkIsUsedAtOnce() {
         var governor = QuicRateGovernor(startingKbps: 3_000)
