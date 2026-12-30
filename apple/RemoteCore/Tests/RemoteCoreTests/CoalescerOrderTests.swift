@@ -5,28 +5,21 @@ import Testing
 @Suite("CommandCoalescer order")
 struct CoalescerOrderTests {
     private final class Recorder: @unchecked Sendable {
-        /// Guards `names`.
+        /// Guards `commands`.
         private let lock = NSLock()
-        private var names: [String] = []
+        private var commands: [RemoteCommand] = []
         let firstMoveArrived = DispatchSemaphore(value: 0)
         let release = DispatchSemaphore(value: 0)
         let finished = DispatchSemaphore(value: 0)
 
-        var recorded: [String] { lock.withLock { names } }
+        var recorded: [RemoteCommand] { lock.withLock { commands } }
 
         func record(_ command: RemoteCommand) {
-            let name: String
-            switch command {
-            case .mouseMove: name = "move"
-            case .scroll: name = "scroll"
-            case .mouseDown: name = "down"
-            default: name = "other"
-            }
-            if name == "move", !recorded.contains("move") {
+            if case .mouseMove = command {
                 firstMoveArrived.signal()
                 release.wait()
             }
-            lock.withLock { names.append(name) }
+            lock.withLock { commands.append(command) }
         }
     }
 
@@ -46,7 +39,9 @@ struct CoalescerOrderTests {
         coalescer.enqueue(.mouseDown(button: .left))
         recorder.release.signal()
         recorder.finished.wait()
-        #expect(recorder.recorded == ["scroll", "move", "scroll", "down"])
+        #expect(recorder.recorded == [
+            .scroll(dx: 0, dy: 0), .mouseMove(to: NormalizedPoint(x: 0.5, y: 0.5)), .scroll(dx: 1, dy: 1), .mouseDown(button: .left),
+        ])
         coalescer.stop()
     }
 }

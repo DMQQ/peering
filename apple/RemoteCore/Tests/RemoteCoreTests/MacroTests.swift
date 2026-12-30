@@ -95,4 +95,28 @@ struct MacroTests {
         let decoded = try JSONDecoder().decode(Macro.self, from: JSONEncoder().encode(macro))
         #expect(decoded == macro)
     }
+
+    /// Written out, not encoded here: a macro saved by an earlier version must still open, so a renamed key has to fail.
+    @Test func aMacroSavedByAnEarlierVersionStillOpens() throws {
+        let saved = #"""
+        {"id":"00010203-0405-0607-0809-0A0B0C0D0E0F","name":"Scroll","isEnabled":false,"createdAt":700000000,
+         "schedule":{"daily":{"hour":9,"minute":30,"weekdays":[2,3]}},
+         "lastRun":{"startedAt":700000100,"outcome":"aborted","detail":"The Mac was in use."},
+         "steps":[{"delayMilliseconds":0,"command":{"mouseMove":{"to":{"x":0.25,"y":0.75}}}},
+                  {"delayMilliseconds":500,"command":{"scroll":{"dx":1,"dy":-2}}}]}
+        """#
+        let expected = Macro(
+            id: try #require(UUID(uuidString: "00010203-0405-0607-0809-0A0B0C0D0E0F")),
+            name: "Scroll",
+            steps: [
+                MacroStep(delayMilliseconds: 0, command: point(0.25, 0.75)),
+                MacroStep(delayMilliseconds: 500, command: .scroll(dx: 1, dy: -2)),
+            ],
+            schedule: .daily(hour: 9, minute: 30, weekdays: [2, 3]),
+            isEnabled: false,
+            createdAt: Date(timeIntervalSinceReferenceDate: 700_000_000),
+            lastRun: MacroRun(startedAt: Date(timeIntervalSinceReferenceDate: 700_000_100), outcome: .aborted, detail: "The Mac was in use.")
+        )
+        #expect(try JSONDecoder().decode(Macro.self, from: Data(saved.utf8)) == expected)
+    }
 }

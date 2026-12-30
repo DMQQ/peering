@@ -33,9 +33,9 @@ struct CandidateFreshnessTests {
         #expect(offered == ["192.168.1.20:4433", "2001:db8::2:4433", "2001:db8::1:4433"])
     }
 
-    @Test("this machine's sending address, when it has one, is a global IPv6 address")
-    func liveSendingAddress() {
-        guard let sending = HostCandidates.ipv6SendingAddress() else { return }
+    @Test("this machine's sending address is a global IPv6 address", .enabled(if: HostCandidates.ipv6SendingAddress() != nil, "this machine has no IPv6 route"))
+    func liveSendingAddress() throws {
+        let sending = try #require(HostCandidates.ipv6SendingAddress())
         #expect(AddressScope.isNativeIPv6(sending))
         #expect(AddressScope(host: sending) == .global)
     }

@@ -5,8 +5,9 @@ import Testing
 
 struct HostSettingsTests {
     @Test func untouchedFieldsStayNilSoAPatchChangesOnlyWhatItNames() throws {
-        let data = try MessageCodec.encode(HostSettings(keepRunningWithLidClosed: true))
-        let decoded = try MessageCodec.decode(HostSettings.self, from: data)
+        let patch = HostSettings(keepRunningWithLidClosed: true)
+        #expect(WireSampleValues.sortedJSON(patch) == #"{"keepRunningWithLidClosed":true}"#)
+        let decoded = try MessageCodec.decode(HostSettings.self, from: MessageCodec.encode(patch))
         #expect(decoded.keepRunningWithLidClosed == true)
         #expect(decoded.captureFrameRate == nil)
         #expect(decoded.keepMacAwake == nil)

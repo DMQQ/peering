@@ -72,9 +72,8 @@ struct TerminalTextSanitizerTests {
         #expect(!TerminalTextSanitizer.reportsUnknownCommand(Data("everything is fine\r\n".utf8)))
     }
 
-    @Test("output that spans several reads still renders")
-    func splitReads() {
-        #expect(render("first half") == "first half")
-        #expect(render("first half second half\r\n") == "first half second half\n")
+    @Test("a line that has not ended yet is shown, without an end")
+    func unfinishedLine() {
+        #expect(render("done\r\nfirst half") == "done\nfirst half")
     }
 }

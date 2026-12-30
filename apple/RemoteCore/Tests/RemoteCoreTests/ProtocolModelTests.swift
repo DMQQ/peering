@@ -117,8 +117,8 @@ struct CaptureSourceTests {
             kind: .application, title: "Notes", source: .application(7),
             pixelSize: CGSize(width: 800, height: 600)
         )
-        #expect(app.thumbnail == nil)
-        #expect(try roundTrip(app).thumbnail == nil)
+        let json = try #require(WireSampleValues.sortedJSON(app))
+        #expect(json.contains(#""title":"Notes""#) && !json.contains("thumbnail"))
     }
 
     @Test("withThumbnail attaches, and a nil leaves the descriptor alone")

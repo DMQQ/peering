@@ -64,18 +64,18 @@ struct FramingTests {
         }
     }
 
-    @Test("buffers a header that arrives one byte at a time")
+    @Test("a frame that arrives one byte at a time comes out once, on its last byte")
     func byteAtATime() throws {
         let original = Frame(kind: .clientHello, payload: Data("abc".utf8))
         var decoder = FrameDecoder()
-        for byte in FrameEncoder.encode(original) {
+        let encoded = FrameEncoder.encode(original)
+        var decoded: [Int: [Frame]] = [:]
+        for (index, byte) in encoded.enumerated() {
             decoder.append(Data([byte]))
-            _ = try decoder.next()
+            let frames = try drain(&decoder)
+            if !frames.isEmpty { decoded[index] = frames }
         }
-        decoder.append(Data())
-        var fresh = FrameDecoder()
-        fresh.append(FrameEncoder.encode(original))
-        #expect(try drain(&fresh) == [original])
+        #expect(decoded == [encoded.count - 1: [original]])
     }
 
     /// Refused before allocating, or four bytes of input exhaust host memory.

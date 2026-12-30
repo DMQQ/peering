@@ -61,9 +61,17 @@ struct StreamMuxTests {
     @Test func aStreamFrameSurvivesEncodingAndRejectsGarbage() {
         let frame = StreamFrame(stream: .files, pipe: .data(offset: 9, payload: Data([1, 2, 3])))
         #expect(StreamFrame.decode(frame.encoded()) == frame)
-        #expect(StreamFrame.decode(StreamFrame(stream: .pulse, pipe: .ack(upTo: 5)).encoded())?.stream == .pulse)
+        let ack = StreamFrame(stream: .pulse, pipe: .ack(upTo: 5))
+        #expect(StreamFrame.decode(ack.encoded()) == ack)
         #expect(StreamFrame.decode(Data()) == nil)
         #expect(StreamFrame.decode(Data([99, 0, 0, 0, 0, 0, 0, 0, 0, 0])) == nil)
+    }
+
+    /// Stream, tag (0 data, 1 ack), offset as eight big-endian bytes, payload: written out because shipped versions read this layout.
+    @Test func aStreamFrameIsLaidOutAsShippedVersionsReadIt() {
+        let data = StreamFrame(stream: .files, pipe: .data(offset: 0x0102, payload: Data([0xAA, 0xBB])))
+        #expect(Array(data.encoded()) == [5, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0xAA, 0xBB])
+        #expect(Array(StreamFrame(stream: .pulse, pipe: .ack(upTo: 5)).encoded()) == [2, 1, 0, 0, 0, 0, 0, 0, 0, 5])
     }
 
     @Test func framesOfEveryStreamArriveInOrderOverALossyReorderingCarrier() throws {

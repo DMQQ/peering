@@ -152,14 +152,14 @@ extension ClientPairingTests {
                 try #require(await log.wait { $0.phases.contains(.connecting) })
                 let second = Task { await session.connect(to: target, timeout: 10) }
 
+                // Goes on past the first, since a second handshake is what would be wrong. The ready session's video socket is not one.
                 var greeted = 0
-                while let link = await mac.nextConnection(within: 3) {
-                    guard (try? await link.expect(.connectionRole, within: 2)) != nil else { continue }
-                    let frame = try await link.expect(.clientHello)
-                    _ = try MessageCodec.decode(ClientHello.self, from: frame.payload)
+                while let link = await mac.nextConnection(within: greeted == 0 ? 3 : 1) {
+                    guard let role = try? await link.expect(.connectionRole, within: 2),
+                          role.payload == Data([ConnectionRole.control.rawValue]) else { continue }
+                    try await link.expect(.clientHello)
                     link.sendHello(serverID: hostID, alreadyPaired: true)
                     greeted += 1
-                    if greeted == 1 { break }
                 }
                 await first.value
                 await second.value
@@ -168,11 +168,6 @@ extension ClientPairingTests {
                 #expect(await log.wait { $0.isReady }, "neither dial reached ready: \(log.phases)")
                 #expect(log.failure == nil || log.failure == ClientSession.Failure.busy.errorDescription)
                 #expect(session.phase == .ready)
-                // Whatever arrives next is the ready session's video socket, never a second control.
-                if let extra = await mac.nextConnection(within: 1) {
-                    let role = try? await extra.expect(.connectionRole, within: 1)
-                    #expect(role?.payload != Data([ConnectionRole.control.rawValue]))
-                }
             }
         }
 

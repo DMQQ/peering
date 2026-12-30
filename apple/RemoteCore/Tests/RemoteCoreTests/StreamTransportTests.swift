@@ -9,6 +9,9 @@ private final class Duplex: @unchecked Sendable {
     private var _dropLane = false
     private var _atB: [Frame] = []
     private var _atA: [Frame] = []
+    private var _fromA: (control: Int, lane: Int) = (0, 0)
+    /// How many payloads `a` put on each carrier.
+    var fromA: (control: Int, lane: Int) { lock.withLock { _fromA } }
     var a: StreamTransport!
     var b: StreamTransport!
 
@@ -33,9 +36,15 @@ private final class Duplex: @unchecked Sendable {
     private func hooks(toB: Bool) -> StreamTransport.Hooks {
         StreamTransport.Hooks(
             // Weak: a transport's queue can run a send after the test let go of the pair, and `unowned` crashed CI there.
-            sendOnControl: { [weak self] payload in self.map { (toB ? $0.b : $0.a).receive(payload) } },
+            sendOnControl: { [weak self] payload in
+                guard let self else { return }
+                if toB { lock.withLock { _fromA.control += 1 } }
+                (toB ? b : a).receive(payload)
+            },
             sendOnLane: { [weak self] payload in
-                guard let self, !dropLane else { return }
+                guard let self else { return }
+                if toB { lock.withLock { _fromA.lane += 1 } }
+                guard !dropLane else { return }
                 (toB ? b : a).receive(payload)
             },
             laneIsLive: { [weak self] in self?.laneLive ?? false },
@@ -69,6 +78,7 @@ struct StreamTransportTests {
         let done = await link.waitFor { link.atB.count == 20 }
         #expect(done)
         #expect(link.atB == (0..<20).map(command))
+        #expect(link.fromA.lane == 0)
     }
 
     @Test func framesCrossTheLaneOnceItIsLive() async {
@@ -79,6 +89,8 @@ struct StreamTransportTests {
         let done = await link.waitFor { link.atB.count == 20 }
         #expect(done)
         #expect(link.atB == (0..<20).map(command))
+        #expect(link.fromA.lane > 0)
+        #expect(link.fromA.control == 0)
     }
 
     @Test func aLaneThatStopsCarryingIsLeftWithoutLosingAFrame() async {

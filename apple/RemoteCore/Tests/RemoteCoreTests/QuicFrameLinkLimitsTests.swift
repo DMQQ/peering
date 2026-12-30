@@ -160,28 +160,23 @@ extension ClientPairingTests {
             }
         }
 
-        @Test("handlers read back what was set, and a connected link reports its path and that nothing is waiting")
-        func gettersAndPathSample() async throws {
+        @Test("a connected link reports the Mac's key, its path and that nothing is waiting")
+        func aConnectedLinkDescribesItself() async throws {
             try await withTestEnds { client, mac in
                 let listener = try QuicListener(port: 0, configuration: QuicConfiguration(identity: mac), label: "test.listener")
                 defer { listener.cancel() }
                 listener.onLink = { link, _ in link.onFrame = { [weak link] frame in link?.send(frame) } }
                 let (phone, _) = try Self.phone(client, to: listener)
                 defer { phone.close() }
-                #expect(phone.onFrame == nil)
-                phone.onFrame = { _ in }
-                phone.onEstablished = {}
-                #expect(phone.onFrame != nil)
-                #expect(phone.onEstablished != nil)
-                #expect(phone.onClose != nil)
-                let established = Counter()
-                phone.onFrame = { _ in established.add() }
-                phone.send(Frame(kind: .ping, payload: Data("hi".utf8)))
-                #expect(await loopbackEventually { established.value > 0 })
+                let received = Received()
+                phone.onFrame = { received.add($0) }
+                let ping = Frame(kind: .ping, payload: Data("hi".utf8))
+                phone.send(ping)
+                #expect(await received.wait { $0.contains(ping) })
                 #expect(phone.isEstablished)
                 #expect(phone.pathSample != nil)
                 #expect(phone.datagramBacklogBytes == 0)
-                #expect(phone.peerPublicKey != nil)
+                #expect(phone.peerPublicKey == mac.publicKeyBytes)
             }
         }
     }

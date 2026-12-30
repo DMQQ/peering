@@ -72,7 +72,7 @@ struct InputEncodingTests {
     func degenerateChunkSizeStillProgresses() {
         // maxUnits 1 cannot clear a surrogate pair: left alone it would split it or fail to advance.
         let chunks = InputEncoding.unicodeChunks("😀😀", maxUnits: 1)
-        #expect(chunks.flatMap { $0 } == Array("😀😀".utf16))
+        #expect(chunks == [Array("😀".utf16), Array("😀".utf16)])
     }
 
     // MARK: - Scroll deltas

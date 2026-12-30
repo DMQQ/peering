@@ -72,9 +72,14 @@ extension ClientPairingTests {
                 #expect(await loopbackEventually(seconds: 8) { endpoint.queue.sync { endpoint.relayStream != nil } }, "no answer to the pings: carried over TCP")
                 #expect(await loopbackEventually { tcp.tokens == [token] }, "the relay is shown the token first")
 
+                // What went out over UDP before the carrier took over must not pass for what goes out after it.
+                while silent.receive(timeoutMilliseconds: 0) != nil {}
                 tcp.hangUp()
                 #expect(await loopbackEventually { endpoint.queue.sync { endpoint.relayStream == nil } }, "the carrier closed: back to UDP")
                 #expect(endpoint.queue.sync { endpoint.relayAnswered } == false)
+                // Longer than a token or a ping, so one of the connection's own packets.
+                let packet = silent.receive(matching: { $0.starts(with: token) && $0.count > 1000 }, timeoutMilliseconds: 10_000)
+                #expect(packet != nil, "nothing went out over UDP after the carrier closed")
             }
         }
     }

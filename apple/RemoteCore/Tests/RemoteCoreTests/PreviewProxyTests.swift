@@ -5,9 +5,9 @@ import Testing
 
 @Suite struct PreviewProxyPolicyTests {
     private func request(
-        port: UInt16 = 3000, method: String = "GET", target: String = "/", body: Data? = nil
+        port: UInt16 = 3000, method: String = "GET", target: String = "/", headers: [PreviewHeader] = [], body: Data? = nil
     ) -> PreviewProxyRequest {
-        PreviewProxyRequest(id: 1, port: port, method: method, target: target, body: body)
+        PreviewProxyRequest(id: 1, port: port, method: method, target: target, headers: headers, body: body)
     }
 
     @Test func aPlainRequestOnAnOrdinaryPortIsServed() {
@@ -29,9 +29,16 @@ import Testing
         #expect(PreviewProxyPolicy.refusal(for: request(target: target)) == .invalidRequest)
     }
 
-    @Test func anOversizedBodyIsRefused() {
-        let body = Data(count: PreviewProxyLimits.maxRequestBodyBytes + 1)
-        #expect(PreviewProxyPolicy.refusal(for: request(method: "POST", body: body)) == .tooLarge)
+    @Test func aBodyIsServedUpToTheLimitAndRefusedPastIt() {
+        let largest = Data(count: PreviewProxyLimits.maxRequestBodyBytes)
+        #expect(PreviewProxyPolicy.refusal(for: request(method: "POST", body: largest)) == nil)
+        #expect(PreviewProxyPolicy.refusal(for: request(method: "POST", body: largest + Data([0]))) == .tooLarge)
+    }
+
+    @Test func moreThanSixtyFourHeadersAreRefused() {
+        let headers = (0..<65).map { PreviewHeader(name: "X-Header-\($0)", value: "v") }
+        #expect(PreviewProxyPolicy.refusal(for: request(headers: Array(headers.prefix(64)))) == nil)
+        #expect(PreviewProxyPolicy.refusal(for: request(headers: headers)) == .invalidRequest)
     }
 
     @Test func theDestinationIsAlwaysTheLoopbackAddress() {
@@ -46,6 +53,11 @@ import Testing
     @Test(arguments: ["192.168.1.10", "10.0.0.2", "example.com", "0.0.0.0", "::1", "localhost.evil.example", "127.0.0.2"])
     func aHostThatIsNotLoopbackIsNotLoopback(host: String) {
         #expect(!PreviewProxyPolicy.isLoopbackHost(host))
+    }
+
+    @Test(arguments: ["127.0.0.1", "localhost", "LocalHost"])
+    func thisMacsOwnNamesAreLoopback(host: String) {
+        #expect(PreviewProxyPolicy.isLoopbackHost(host))
     }
 
     @Test func requestHeadersKeepWhatAPageNeedsAndDropTheRest() {

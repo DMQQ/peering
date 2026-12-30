@@ -124,11 +124,11 @@ struct RelayProtocolTests {
         #expect(!plain.contains("proofTime"))
     }
 
-    /// Ids cannot contain a newline and times only digits, so no two registrations sign the same bytes.
-    @Test("the payload separates its fields so two registrations cannot collide")
+    /// The pair would sign the same bytes if the id ran straight into the time.
+    @Test("the payload separates the id from the time, so two registrations cannot collide")
     func proofPayloadIsUnambiguous() {
-        let one = RelayDeviceProof.payload(deviceID: "a\n1", proofTime: 2)
-        let two = RelayDeviceProof.payload(deviceID: "a", proofTime: 1)
+        let one = RelayDeviceProof.payload(deviceID: "mac1", proofTime: 2)
+        let two = RelayDeviceProof.payload(deviceID: "mac", proofTime: 12)
         #expect(String(decoding: one, as: UTF8.self) != String(decoding: two, as: UTF8.self))
     }
 

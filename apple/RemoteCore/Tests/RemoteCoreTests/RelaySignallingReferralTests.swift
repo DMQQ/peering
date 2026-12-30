@@ -141,7 +141,7 @@ extension ClientPairingTests {
                 defer { server.stop() }
 
                 let attempt = Task {
-                    try await RelaySignallingConnection.referralStatus(at: server.url, clientID: "phone-1", identity: identity)
+                    try await RelaySignallingConnection.redeemReferral(at: server.url, clientID: "phone-1", code: "ABCDEFGH", identity: identity)
                 }
                 #expect(await waitUntil(within: 5) { server.received.count == 1 })
                 attempt.cancel()

@@ -275,14 +275,17 @@ extension ClientPairingTests {
             }
         }
 
-        @Test("sends still waiting when the connection ends are told so")
+        @Test("every send is answered once when the connection ends, those still waiting with the failure")
         func waitingSendsFailWhenTheConnectionEnds() async throws {
             try await withNetwork { network, _, _ in
-                let failed = Counter()
+                let (failed, answers) = (Counter(), (0..<30).map { _ in Counter() })
                 let chunk = Data(repeating: 0x43, count: 200_000)
-                for _ in 0..<30 { network.phone.send(Frame(kind: .clipboardContent, payload: chunk)) { if $0 != nil { failed.add() } } }
+                for answer in answers {
+                    network.phone.send(Frame(kind: .clipboardContent, payload: chunk)) { if $0 != nil { failed.add() }; answer.add() }
+                }
                 network.phone.failWaiting(QuicFrameLink.Closed())
                 #expect(failed.value > 0)
+                #expect(answers.map(\.value) == Array(repeating: 1, count: 30))
                 #expect(network.phone.unsentBytes == 0)
             }
         }

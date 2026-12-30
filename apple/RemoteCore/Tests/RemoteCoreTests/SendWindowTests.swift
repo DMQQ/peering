@@ -55,18 +55,30 @@ struct SendWindowTests {
         try await window.reserve(40)
     }
 
+    @available(macOS 15, iOS 18, *)
     @Test func aReservationThatHadToWaitIsAdmittedOnceBytesComplete() async throws {
         let window = SendWindow(limit: 100)
         try await window.reserve(100)
-        let waiting = Task { try await window.reserve(50) }
+        let executor = DrainingExecutor()
+        let admitted = Counter()
+        let waiting = Task(executorPreference: executor) {
+            try await window.reserve(50)
+            admitted.add()
+        }
+        await executor.drained()
+        #expect(admitted.value == 0, "nothing had completed yet")
         window.complete(100, error: nil)
         try await waiting.value
+        #expect(admitted.value == 1)
     }
 
+    @available(macOS 15, iOS 18, *)
     @Test func cancellingTheWaitingTaskEndsTheWaitWithCancellationError() async throws {
         let window = SendWindow(limit: 10)
         try await window.reserve(10)
-        let waiting = Task { try await window.reserve(5) }
+        let executor = DrainingExecutor()
+        let waiting = Task(executorPreference: executor) { try await window.reserve(5) }
+        await executor.drained()
         waiting.cancel()
         await #expect(throws: CancellationError.self) { try await waiting.value }
     }
@@ -77,11 +89,30 @@ struct SendWindowTests {
         await #expect(throws: SendWindowFailure.cancelled) { try await window.reserve(1) }
     }
 
+    @available(macOS 15, iOS 18, *)
     @Test func cancelFailsAWaitingReservation() async throws {
         let window = SendWindow(limit: 10)
         try await window.reserve(10)
-        let waiting = Task { try await window.reserve(5) }
+        let executor = DrainingExecutor()
+        let waiting = Task(executorPreference: executor) { try await window.reserve(5) }
+        await executor.drained()
         window.cancel()
-        await #expect(throws: SendWindowFailure.self) { try await waiting.value }
+        await #expect(throws: SendWindowFailure.cancelled) { try await waiting.value }
+    }
+}
+
+/// Runs a task's work on one queue and says when none is left, which for a task that has not finished means it is suspended. A plain `Task` may not have reached the wait yet when the test goes on.
+@available(macOS 15, iOS 18, *)
+private final class DrainingExecutor: TaskExecutor {
+    private let queue = DispatchQueue(label: "test.draining-executor")
+    private let work = DispatchGroup()
+
+    func enqueue(_ job: consuming ExecutorJob) {
+        let job = UnownedJob(job)
+        queue.async(group: work) { job.runSynchronously(on: self.asUnownedTaskExecutor()) }
+    }
+
+    func drained() async {
+        await withCheckedContinuation { continuation in work.notify(queue: queue) { continuation.resume() } }
     }
 }

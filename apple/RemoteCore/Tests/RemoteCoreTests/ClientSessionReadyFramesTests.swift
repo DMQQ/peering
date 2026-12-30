@@ -198,7 +198,8 @@ extension ClientPairingTests {
                               tape.count { if case .pointer = $0 { return true } else { return false } },
                               tape.count { if case .terminal = $0 { return true } else { return false } },
                               tape.count { if case .agent = $0 { return true } else { return false } },
-                              tape.count { if case .clipboard = $0 { return true } else { return false } }] {
+                              tape.count { if case .clipboard = $0 { return true } else { return false } },
+                              tape.count { if case .fileOffer = $0 { return true } else { return false } }] {
                     #expect(event == 0, "an unreadable frame was reported as an event")
                 }
             }
@@ -227,14 +228,14 @@ extension ClientPairingTests {
         @Test func aReadySessionAnswersWhatTheAppAsksItAboutTheMacAndItself() async throws {
             try await withReadySession { _, session, _ in
                 #expect(session.serverHello?.serverID == Self.hostID)
-                #expect(session.millisecondsToReady != nil)
+                let toReady = try #require(session.millisecondsToReady)
                 #expect(session.failureDiagnosis == nil)
                 #expect(session.failureReason == nil && session.failureCause == nil)
                 #expect(session.isOnQuic)
 
                 session.abandonBecauseNetworkLeft()
-                #expect(session.failureDiagnosis != nil, "a failed session kept no diagnosis")
-                #expect(session.millisecondsToReady != nil || session.phase != .ready)
+                #expect(!session.isReady)
+                #expect(session.failureDiagnosis?.millisecondsToReady == toReady, "the diagnosis lost how long the connection took")
             }
         }
 

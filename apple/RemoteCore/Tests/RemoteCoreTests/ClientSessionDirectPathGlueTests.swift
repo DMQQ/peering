@@ -76,7 +76,9 @@ extension ClientPairingTests {
 
                 #expect(await waitUntil(within: 5) { !macSide.frames(.directCandidates).isEmpty }, "the phone never announced its addresses")
                 let announced = try MessageCodec.decode(DirectCandidates.self, from: macSide.frames(.directCandidates)[0].payload)
-                #expect(announced.addresses.allSatisfy { DirectCandidates.parse($0) != nil })
+                // Empty on a machine with no global IPv6 address, so compared with what this machine has.
+                let port = try #require(session.connection()?.quic?.localPort)
+                #expect(announced.addresses == HostCandidates.current(port: port, includeLocal: false))
             }
         }
 

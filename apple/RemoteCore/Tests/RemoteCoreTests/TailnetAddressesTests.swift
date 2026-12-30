@@ -15,10 +15,10 @@ struct TailnetAddressesTests {
         #expect(TailnetAddresses.pick(from: ["192.168.1.20:51515", "[::1]:x"]).isEmpty)
     }
 
-    @Test("no more than the limit are kept")
+    @Test("the first two are kept when more are announced")
     func capped() {
         let announced = ["100.64.0.1:1", "100.64.0.2:1", "100.64.0.3:1"]
-        #expect(TailnetAddresses.pick(from: announced).count == TailnetAddresses.limit)
+        #expect(TailnetAddresses.pick(from: announced) == ["100.64.0.1:1", "100.64.0.2:1"])
     }
 }
 

@@ -138,14 +138,19 @@ struct VideoChunkParityTests {
         #expect(done?.payload == payload)
     }
 
-    @Test func anOversizedDataChunkNeverBreaksRecovery() throws {
-        let (_, frames) = elevenChunks()
+    @Test func anOversizedDataChunkCostsItsOwnPictureAndNotTheNext() throws {
+        let (payload, frames) = elevenChunks()
         var reassembler = VideoChunkReassembler()
         var fat = frames[3].payload
         fat.append(contentsOf: [UInt8](repeating: 9, count: 40))
-        _ = try reassembler.ingest(frames[0])
-        _ = try reassembler.ingest(Frame(kind: frames[3].kind, payload: fat))
-        _ = try reassembler.ingest(frames[11])
-        for frame in frames[4..<10] { _ = try reassembler.ingest(frame) }
+        // Two of the group are missing, so nothing may be rebuilt from it.
+        for frame in [frames[0], Frame(kind: frames[3].kind, payload: fat), frames[11]] + frames[4..<10] {
+            #expect(try reassembler.ingest(frame) == nil)
+        }
+        var done: Frame?
+        for frame in VideoChunkEncoder.encodeWithParity(kind: .videoFrame, payload: payload, frameID: 8, chunkSize: 2) {
+            done = try reassembler.ingest(frame) ?? done
+        }
+        #expect(done?.payload == payload)
     }
 }

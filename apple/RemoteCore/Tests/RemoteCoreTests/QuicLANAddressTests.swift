@@ -23,7 +23,8 @@ struct QuicLANAddressTests {
     @Test("an endpoint that names a host is resolved")
     func namedEndpoint() async throws {
         let address = try #require(await QuicLANAddress.resolve(.hostPort(host: .name("localhost", nil), port: 4000)))
-        #expect(address.port == 4000)
+        let loopback = [QuicAddress(host: "127.0.0.1", port: 4000), QuicAddress(host: "::1", port: 4000)]
+        #expect(loopback.contains(address), "\(address)")
     }
 
     @Test("a Bonjour service nobody advertises gives no address once the timeout passes")

@@ -53,12 +53,10 @@ struct AgentWireTests {
         #expect(decoded.permissionModes == nil)
     }
 
-    @Test("agent frames have distinct stable message kinds")
+    @Test("agent frames keep the kind bytes shipped versions use")
     func messageKinds() {
         #expect(MessageKind.agentRequest.rawValue == 0x1E)
         #expect(MessageKind.agentEvent.rawValue == 0x1F)
-        #expect(MessageKind.allCases.contains(.agentRequest))
-        #expect(MessageKind.allCases.contains(.agentEvent))
     }
 
 }
