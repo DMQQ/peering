@@ -3,7 +3,7 @@ import SwiftUI
 
 extension SessionSurface {
     private var showsZoomPill: Bool {
-        zoom > 1.01 && !model.isShowingMosaic && (openPanel == nil || openPanel == .trackpad) && !statusBarExpanded && !isHoldDragging
+        pictureViewport.isZoomedIn && !model.isShowingMosaic && (openPanel == nil || openPanel == .trackpad) && !statusBarExpanded && !isHoldDragging
     }
 
     /// Just above the keyboard while typing, where the thumb is; otherwise top centre, under the status bar where one runs along the top.
@@ -13,7 +13,7 @@ extension SessionSurface {
         let aboveKeyboard = showsKeyboardBar && restingKeyboardBarTop > 0
         return ZStack {
             if showsZoomPill {
-                zoomPill
+                FollowsPicture { zoomPill }
                     .padding(.top, aboveKeyboard ? 0 : (statusBottom ?? SceneInsets.shared.top) + ChromeMetrics.edgeInset)
                     .padding(.bottom, aboveKeyboard ? canvasSize.height - restingKeyboardBarTop + ChromeMetrics.edgeInset : 0)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: aboveKeyboard ? .bottom : .top)

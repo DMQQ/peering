@@ -11,9 +11,11 @@ extension SessionSurface {
         }
         .buttonStyle(RailButtonStyle(scale: 0.94))
         .accessibilityLabel("Take screenshot")
-        if zoom > 1.01 {
+        if pictureViewport.isZoomedIn {
             Button { resetPicture() } label: {
-                PanelTileLabel(title: "\(Int((zoom * 100).rounded()))%", systemImage: "arrow.counterclockwise", isVerbatim: true)
+                FollowsPicture {
+                    PanelTileLabel(title: "\(Int((zoom * 100).rounded()))%", systemImage: "arrow.counterclockwise", isVerbatim: true)
+                }
                     .monospacedDigit()
                     .foregroundStyle(ColorPalette.ink)
                     .panelTile()

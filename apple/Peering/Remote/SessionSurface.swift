@@ -17,7 +17,7 @@ struct SessionSurface: View {
     @State var panelDragState = PanelDragState()
     @State var keyStripMode = KeyStrip.Mode.keys
 
-    @State var picture = PictureViewportMachine()
+    @State var pictureViewport = PictureViewportStore()
     @State var pictureClock = PictureClock()
     @State var caretFollowedPoint: NormalizedPoint?
     @State var windowSize: CGSize = .zero

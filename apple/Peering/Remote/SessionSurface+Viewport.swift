@@ -6,9 +6,14 @@ extension SessionSurface {
     /// What a picture covered at the bottom rests on: the sheet's gap, or none for the keyboard bar, which centres it in the room left.
     static let pictureRestGap: CGFloat = 8
 
+    /// Changes on every frame of a move. In a body, read it only inside ``FollowsPicture``: anywhere else it rebuilds the whole screen each frame, which froze the zoom to a text field.
+    var picture: PictureViewportMachine {
+        get { pictureViewport.machine }
+        nonmutating set { pictureViewport.machine = newValue }
+    }
+
     var zoom: CGFloat { picture.drawn.zoom }
     var pan: CGSize { picture.drawn.pan }
-    var isPinchingPicture: Bool { picture.isPinching }
 
     /// Where something other than the picture starts at the bottom of the screen: an open sheet, or the keyboard bar.
     private var coverTop: CGFloat? {
@@ -48,7 +53,7 @@ extension SessionSurface {
 
     /// Where the picture stops being covered along the top. Upright, an open pill is a short visit that reaches far down it, so the room is held as it was.
     private var pictureRoomTop: CGFloat {
-        statusBarExpanded && !deviceIsLandscape ? picture.scene.roomTop : typingVisibleTop
+        statusBarExpanded && !deviceIsLandscape ? pictureViewport.scene.roomTop : typingVisibleTop
     }
 
     var pictureScene: PictureViewportMachine.Scene {
@@ -62,10 +67,10 @@ extension SessionSurface {
             baseScale: pictureBaseScale,
             topInset: SceneInsets.shared.top,
             roomTop: pictureRoomTop,
-            coverTop: holds ? picture.scene.coverTop : coverTop,
-            restingGap: holds ? picture.scene.restingGap : (coveringPanelTop == nil ? nil : Self.pictureRestGap),
+            coverTop: holds ? pictureViewport.scene.coverTop : coverTop,
+            restingGap: holds ? pictureViewport.scene.restingGap : (coveringPanelTop == nil ? nil : Self.pictureRestGap),
             // Held with the rest: the wheel beside the tray widens it, and losing that on close moved a panned picture.
-            margin: holds ? picture.scene.margin : panMargin
+            margin: holds ? pictureViewport.scene.margin : panMargin
         )
     }
 

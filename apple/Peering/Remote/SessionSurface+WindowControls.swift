@@ -34,7 +34,7 @@ extension SessionSurface {
     /// Hidden while zoomed in: the window's top is then off screen and the bar slid under the floating header.
     @ViewBuilder
     var windowControls: some View {
-        if effectiveZoom <= 1.01, let cast = castSource,
+        if !pictureViewport.isEnlarged, let cast = castSource,
            let rect = CanvasGeometry.rect(
                normalized: NormalizedRect(x: 0, y: 0, width: 1, height: 1),
                bounds: canvasSize, pixelSize: model.capturePixelSize, zoom: effectiveZoom, pan: pan

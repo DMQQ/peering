@@ -5,14 +5,14 @@ extension SessionSurface {
     /// Everything drawn in the picture's own coordinates: a layer left unpadded would map touches to the wrong spot. The video takes the same insets itself.
     var pictureLayers: some View {
         ZStack {
-            video
+            FollowsPicture { video }
             #if DEBUG
-            seededPicture
+            FollowsPicture { seededPicture }
             #endif
             ZStack {
-                mosaicOverlay
-                clientCursor
-                carryingScrim
+                FollowsPicture { mosaicOverlay }
+                FollowsPicture { clientCursor }
+                FollowsPicture { carryingScrim }
                 // Out to the screen's edges, so the stick can use the room the rails leave; they sit above and take their own touches.
                 gestures
                     .padding(.leading, -(pictureSideInsets?.leading ?? 0))
@@ -21,8 +21,8 @@ extension SessionSurface {
                 stickMouseLayer
                 if isHoldDragging || isDragLocked { holdDragPill }
                 // Above the gesture surface, which otherwise takes every tap meant for the window's buttons.
-                windowControls
-                mosaicDismissButtons
+                FollowsPicture { windowControls }
+                FollowsPicture { mosaicDismissButtons }
             }
             .padding(.leading, pictureSideInsets?.leading ?? 0)
             .padding(.trailing, pictureSideInsets?.trailing ?? 0)

@@ -71,7 +71,7 @@ extension SessionSurface {
 
     /// As two fingers on the picture do: they move a zoomed picture, and scroll the Mac when it is fitted.
     private func scrollFromPad(_ travel: CGSize) {
-        if effectiveZoom > 1.01 {
+        if pictureViewport.isEnlarged {
             movePicture { $0.pan(by: travel) }
         } else {
             model.send(.scroll(dx: travel.width * ScrollNotch.pixelsPerPoint, dy: travel.height * ScrollNotch.pixelsPerPoint))

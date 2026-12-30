@@ -55,7 +55,7 @@ extension SessionSurface {
     var caretResumeLayer: some View {
         GeometryReader { proxy in
             let barTop = keyboardBarTop - proxy.frame(in: .global).minY
-            if picture.caretIsReleased, showsKeyboardBar, keyboardBarTop > 0 {
+            if pictureViewport.caretIsReleased, showsKeyboardBar, keyboardBarTop > 0 {
                 caretResumeButton
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                     .padding(.top, max(0, barTop - Self.caretResumeHeight - 10))
