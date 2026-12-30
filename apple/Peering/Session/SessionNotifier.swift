@@ -75,6 +75,15 @@ final class SessionNotifier {
         }
     }
 
+    /// From the settings row. iOS lists the app under Notifications only once it has asked, so before that the question itself is the only way to turn them on.
+    func changePermission() async {
+        if await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .notDetermined {
+            await askForPermission()
+        } else if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+            await UIApplication.shared.open(url)
+        }
+    }
+
     /// Read from the system wherever wanted and never cached: the user toggles it in iOS Settings without this process seeing it.
     func refreshAuthorization() async -> Bool {
         let settings = await UNUserNotificationCenter.current().notificationSettings()

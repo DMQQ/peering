@@ -101932,60 +101932,60 @@
         }
       }
     },
-    "When a terminal on your Mac stops to wait for your answer, you get a notification if Peering is not on screen. To turn notifications on or off, open the Settings app, then Notifications, then Peering." : {
+    "When a terminal on your Mac stops to wait for your answer, you get a notification if Peering is not on screen." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn ein Terminal auf deinem Mac anhält und auf deine Antwort wartet, erhältst du eine Mitteilung, sofern Peering nicht auf dem Bildschirm ist. Um Mitteilungen ein- oder auszuschalten, öffne die App Einstellungen, dann Mitteilungen, dann Peering."
+            "value" : "Wenn ein Terminal auf deinem Mac anhält und auf deine Antwort wartet, erhältst du eine Mitteilung, falls Peering nicht auf dem Bildschirm ist."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando un terminal de tu Mac se detiene a esperar tu respuesta, recibes una notificación si Peering no está en pantalla. Para activar o desactivar las notificaciones, abre la app Ajustes, luego Notificaciones y luego Peering."
+            "value" : "Cuando un terminal de tu Mac se detiene a esperar tu respuesta, recibes una notificación si Peering no está en pantalla."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quand un terminal sur votre Mac s'arrête pour attendre votre réponse, vous recevez une notification si Peering n'est pas à l'écran. Pour activer ou désactiver les notifications, ouvrez l'app Réglages, puis Notifications, puis Peering."
+            "value" : "Lorsqu'un terminal de votre Mac s'arrête pour attendre votre réponse, vous recevez une notification si Peering n'est pas à l'écran."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando un terminale sul tuo Mac si ferma in attesa della tua risposta, ricevi una notifica se Peering non è sullo schermo. Per attivare o disattivare le notifiche, apri l'app Impostazioni, poi Notifiche, poi Peering."
+            "value" : "Quando un terminale sul Mac si ferma ad aspettare la tua risposta, ricevi una notifica se Peering non è sullo schermo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Macのターミナルがあなたの返答を待って止まると、Peeringが画面に表示されていない場合に通知が届きます。通知のオン/オフを切り替えるには、「設定」アプリを開き、「通知」、「Peering」の順に選びます。"
+            "value" : "Macのターミナルが停止して応答を待っているとき、Peeringが画面に表示されていなければ通知が届きます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mac의 터미널이 내 응답을 기다리며 멈추면, Peering이 화면에 없을 때 알림을 받습니다. 알림을 켜거나 끄려면 설정 앱을 열고 알림, Peering 순으로 이동하세요."
+            "value" : "Mac의 터미널이 멈추고 응답을 기다릴 때 Peering이 화면에 없으면 알림을 받습니다."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando um terminal no seu Mac para e fica esperando sua resposta, você recebe uma notificação se o Peering não estiver na tela. Para ativar ou desativar as notificações, abra o app Ajustes, depois Notificações e depois Peering."
+            "value" : "Quando um terminal no seu Mac para e espera sua resposta, você recebe uma notificação se o Peering não estiver na tela."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда терминал на вашем Mac останавливается и ждёт вашего ответа, вы получаете уведомление, если Peering не на экране. Чтобы включить или выключить уведомления, откройте приложение «Настройки», затем «Уведомления», затем Peering."
+            "value" : "Когда терминал на вашем Mac останавливается и ждёт ответа, вы получаете уведомление, если Peering не на экране."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当你的 Mac 上的终端停下来等待你的回应时，如果 Peering 不在屏幕上，你会收到通知。要打开或关闭通知，请打开“设置”App，然后依次选择“通知”和 Peering。"
+            "value" : "当 Mac 上的终端停下来等待你的回答时，如果 Peering 不在屏幕上，你会收到通知。"
           }
         }
       }
@@ -112203,6 +112203,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用此 Mac 报告的型号：%@"
+          }
+        }
+      }
+    },
+    "Turn On" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivieren"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attiva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにする"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜기"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ativar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Включить"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开"
           }
         }
       }

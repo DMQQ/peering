@@ -14,6 +14,11 @@ extension SessionModel {
         return notifier.remoteTokenFailure
     }
 
+    func changeNotificationPermission() async {
+        await notifier.changePermission()
+        await refreshNotificationAuthorization()
+    }
+
     func refreshNotificationAuthorization() async {
         notificationsAuthorized = await notifier.refreshAuthorization()
     }

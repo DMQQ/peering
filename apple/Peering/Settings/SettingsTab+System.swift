@@ -15,16 +15,21 @@ extension SettingsTab {
         }
     }
 
-    /// Not a control: there is nothing to switch, the banner is raised because a shell stopped. The state printed is the system permission, not our preference; a row saying On beside a refused permission would claim something the app cannot do.
+    /// The state printed is the system permission, not our preference: a row saying On beside a refused permission would claim something the app cannot do. A button and not a switch, since only iOS can change it.
     var notificationsSection: some View {
         Controls.card(
             String(localized: "Notifications"),
-            footer: String(localized: "When a terminal on your Mac stops to wait for your answer, you get a notification if Peering is not on screen. To turn notifications on or off, open the Settings app, then Notifications, then Peering.")
+            footer: String(localized: "When a terminal on your Mac stops to wait for your answer, you get a notification if Peering is not on screen.")
         ) {
             Controls.row(String(localized: "Terminal needs you"), systemImage: "bell.badge", stacksAtLargeText: true) {
-                Text(model.notificationsAuthorized ? "On" : "Off")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                Button { Task { await model.changeNotificationPermission() } } label: {
+                    Text(model.notificationsAuthorized ? String(localized: "On") : String(localized: "Turn On"))
+                        .font(.subheadline.weight(model.notificationsAuthorized ? .regular : .semibold))
+                        .foregroundStyle(model.notificationsAuthorized ? AnyShapeStyle(.secondary) : AnyShapeStyle(ColorPalette.accent))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
 
             Controls.divider

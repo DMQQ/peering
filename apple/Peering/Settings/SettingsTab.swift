@@ -9,6 +9,7 @@ import UIKit
 
 struct SettingsTab: View {
     @Environment(SessionModel.self) var model
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage(PreferenceKeys.requireBiometricUnlock) var requiresBiometricUnlock = false
     @AppStorage(PreferenceKeys.allowRelay) var allowsRelay = true
     @AppStorage(PreferenceKeys.analyticsEnabled) var analyticsEnabled = true
@@ -73,6 +74,10 @@ struct SettingsTab: View {
             }
             // The permission can change in iOS Settings, so the row reports it rather than offering a switch.
             .task { await model.refreshNotificationAuthorization() }
+            // Turned on in iOS Settings, which this screen is still under on the way back.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active { Task { await model.refreshNotificationAuthorization() } }
+            }
             .onChange(of: deviceNameFocused) { _, focused in
                 if !focused { commitDeviceName() }
             }
