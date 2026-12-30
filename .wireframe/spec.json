@@ -1,0 +1,190 @@
+{
+ "title": "App Store search image (3:2)",
+ "frame": {
+  "w": 1200,
+  "h": 800
+ },
+ "questions": [
+  {
+   "id": "g1",
+   "text": "Which direction?",
+   "options": [
+    "A: one big phone",
+    "B: Mac and phone",
+    "C: lead with AI agents"
+   ]
+  },
+  {
+   "id": "g2",
+   "text": "Real photo or clean app screenshot?",
+   "options": [
+    "Clean screenshot in a drawn frame",
+    "Keep real photos"
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "id": "now",
+   "title": "Now",
+   "background": "#101014",
+   "blocks": [
+    {
+     "id": "cur",
+     "type": "image",
+     "label": "current",
+     "x": 0,
+     "y": 0,
+     "w": 1200,
+     "h": 800,
+     "src": ".wireframe/search-now.png",
+     "ref": "search.png"
+    }
+   ],
+   "reference": true
+  },
+  {
+   "id": "a",
+   "title": "Option A: one big phone",
+   "background": "#101014",
+   "blocks": [
+    {
+     "id": "head",
+     "type": "heading",
+     "label": "Your Mac,\non your iPhone",
+     "x": 70,
+     "y": 230,
+     "w": 480,
+     "h": 200,
+     "fontSize": 68,
+     "weight": 700,
+     "color": "#ffffff",
+     "align": "left",
+     "ref": "headline"
+    },
+    {
+     "id": "sub",
+     "type": "text",
+     "label": "See it. Click it. Type on it.",
+     "x": 70,
+     "y": 450,
+     "w": 480,
+     "h": 40,
+     "fontSize": 28,
+     "color": "#b9b9c0",
+     "ref": "subline"
+    },
+    {
+     "id": "phone",
+     "type": "image",
+     "label": "iPhone, upright: a bright, plain Mac desktop, trackpad under it",
+     "x": 680,
+     "y": 50,
+     "w": 370,
+     "h": 750,
+     "fill": "#2c5fd8",
+     "color": "#ffffff",
+     "radius": 28,
+     "fontSize": 20,
+     "ref": "phone"
+    }
+   ]
+  },
+  {
+   "id": "b",
+   "title": "Option B: Mac and phone",
+   "background": "#101014",
+   "blocks": [
+    {
+     "id": "head",
+     "type": "heading",
+     "label": "Use your Mac from anywhere",
+     "x": 70,
+     "y": 70,
+     "w": 1060,
+     "h": 90,
+     "fontSize": 64,
+     "weight": 700,
+     "color": "#ffffff",
+     "align": "left",
+     "ref": "headline"
+    },
+    {
+     "id": "mac",
+     "type": "image",
+     "label": "Mac: one window, big and simple",
+     "x": 70,
+     "y": 230,
+     "w": 760,
+     "h": 480,
+     "fill": "#3a3a44",
+     "color": "#ffffff",
+     "radius": 18,
+     "fontSize": 20,
+     "ref": "mac"
+    },
+    {
+     "id": "phone",
+     "type": "image",
+     "label": "iPhone showing the same window",
+     "x": 800,
+     "y": 330,
+     "w": 320,
+     "h": 440,
+     "fill": "#2c5fd8",
+     "color": "#ffffff",
+     "radius": 28,
+     "fontSize": 20,
+     "ref": "phone"
+    }
+   ]
+  },
+  {
+   "id": "c",
+   "title": "Option C: lead with AI agents",
+   "background": "#101014",
+   "blocks": [
+    {
+     "id": "head",
+     "type": "heading",
+     "label": "Answer Claude Code\nfrom your phone",
+     "x": 70,
+     "y": 240,
+     "w": 520,
+     "h": 190,
+     "fontSize": 60,
+     "weight": 700,
+     "color": "#ffffff",
+     "align": "left",
+     "ref": "headline"
+    },
+    {
+     "id": "sub",
+     "type": "text",
+     "label": "and control your whole Mac",
+     "x": 70,
+     "y": 450,
+     "w": 520,
+     "h": 40,
+     "fontSize": 28,
+     "color": "#b9b9c0",
+     "ref": "subline"
+    },
+    {
+     "id": "phone",
+     "type": "image",
+     "label": "iPhone: agent asks to run a command, large Allow button",
+     "x": 700,
+     "y": 50,
+     "w": 360,
+     "h": 750,
+     "fill": "#1f1f27",
+     "color": "#ffffff",
+     "radius": 28,
+     "fontSize": 20,
+     "ref": "phone"
+    }
+   ]
+  }
+ ]
+}
