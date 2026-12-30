@@ -68,6 +68,10 @@ extension SessionSurface {
         )
         .frame(width: 2, height: 2)
         .opacity(0.02)
+        .task(id: isUnderCover) {
+            guard !isUnderCover, (try? await Task.sleep(for: .seconds(1))) != nil, !model.showKeyboard else { return }
+            KeyboardPreload.runOnce()
+        }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
