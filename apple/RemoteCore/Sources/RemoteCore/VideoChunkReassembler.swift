@@ -31,6 +31,7 @@ public struct VideoChunkReassembler {
         let header = try ChunkHeader(frame.payload)
         if header.frameID == completedFrameID { return nil }
         if frameID != header.frameID {
+            if let frameID, Self.isLate(header.frameID, after: frameID) { return nil }
             clear()
             frameID = header.frameID
             innerKind = header.inner
@@ -67,6 +68,14 @@ public struct VideoChunkReassembler {
         completedFrameID = frameID
         clear()
         return Frame(kind: kind, payload: assembled)
+    }
+
+    /// How far back a piece still counts as late. A sender that starts counting again also goes backwards, and must not be ignored for long.
+    private static let lateWindow: UInt32 = 8
+
+    /// Numbers wrap, so "older" is a short distance backwards and not a smaller number.
+    private static func isLate(_ candidate: UInt32, after current: UInt32) -> Bool {
+        (1...lateWindow).contains(current &- candidate)
     }
 
     private mutating func keepParity(group: Int, body: Data) {
