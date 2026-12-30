@@ -62,7 +62,11 @@ public final class SSHSession: Sendable {
     let isCloseRequested = SSHConnectionFlag()
 
     /// How long a file request may wait for the server before the caller is told it did not answer.
-    static let browseTimeout = Duration.seconds(30)
+    /// A write is given longer for what it carries, sent twice by ``SSHFileSave``: a large upload over a slow link was reported as failed while it was still on its way.
+    static func browseTimeout(for kind: SSHBrowseRequest.Kind) -> Duration {
+        guard case .write(let contents) = kind else { return .seconds(30) }
+        return .seconds(30 + 2 * contents.count / 50_000)
+    }
 
     let endpoint: SSHEndpoint
     let username: String
@@ -236,7 +240,7 @@ public final class SSHSession: Sendable {
                         do { try await shell.resize(columns: columns, rows: rows) } catch { sessionLog.error("resize failed") }
                     case .browse(let request):
                         // Queued for the worker above, so a server that never answers a file request cannot hold up keystrokes and resizes.
-                        request.reply.expire(after: Self.browseTimeout)
+                        request.reply.expire(after: Self.browseTimeout(for: request.kind))
                         browseIssue.yield(request)
                     case .forward(let request):
                         dialer.answer(request)

@@ -87,7 +87,7 @@ extension SSHFileService {
         }
     }
 
-    /// SFTP only: sending file contents through a shell means quoting and here-documents that could write something other than what the user meant. `write | create | truncate` replaces the whole file and keeps its mode, so a saved script stays executable.
+    /// SFTP only: sending file contents through a shell means quoting and here-documents that could write something other than what the user meant.
     func write(_ contents: Data, to path: String) async throws -> SSHFileContents {
         guard provider != .exec else {
             throw SSHSessionError.browse(
@@ -96,18 +96,7 @@ extension SSHFileService {
         }
 
         return try await withSFTP { sftp in
-            let file = try await sftp.openFile(
-                filePath: path,
-                flags: [.write, .create, .truncate]
-            )
-            do {
-                // `SFTPFile.write` splits into 32 KB pieces itself, so the whole buffer can be handed over.
-                try await file.write(ByteBuffer(data: contents), at: 0)
-                try await file.close()
-            } catch {
-                try? await file.close()
-                throw error
-            }
+            try await SSHFileSave(files: SFTPWritableFiles(sftp: sftp)).replace(path, with: contents)
             return SSHFileContents(path: path, data: contents, totalBytes: contents.count)
         }
     }
