@@ -24,6 +24,24 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
         Ok(())
     }
 
+    /// The next frame is a keyframe with its description, for a picture that starts or starts again.
+    pub(super) fn start_over(&mut self) {
+        self.keyframe_pending = true;
+        self.config_pending = true;
+    }
+
+    /// Turns a waiting request into a keyframe when the allowance has room. A keyframe due anyway answers it for nothing.
+    pub(super) fn grant_asked_keyframe(&mut self, now: f64) {
+        if self.keyframe_pending {
+            self.keyframe_asks.answered();
+        } else if self.keyframe_asks.grant(now) {
+            self.keyframe_pending = true;
+        } else {
+            return;
+        }
+        self.config_pending |= std::mem::take(&mut self.description_asked);
+    }
+
     pub(super) fn encode_into(
         &mut self,
         raw: &RawFrame,
@@ -75,7 +93,7 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
     fn recover_from_drop(&mut self, now: f64) {
         if self.last_drop_keyframe_at.is_none_or(|last| now - last >= DROP_KEYFRAME_INTERVAL) {
             self.last_drop_keyframe_at = Some(now);
-            self.keyframe_pending = true;
+            self.keyframe_asks.ask();
         }
     }
 
