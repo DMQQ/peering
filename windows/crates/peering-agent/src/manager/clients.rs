@@ -55,6 +55,13 @@ impl<L: ProcessLauncher> ClientAgents<L> {
         self.managers.get(client_id)?.directory_of(session_id).map(str::to_owned)
     }
 
+    /// Ends the chats of a phone that is no longer paired, and the CLIs behind them.
+    pub fn delete_chats_of(&mut self, client_id: &str) {
+        if let Some(mut manager) = self.managers.remove(client_id) {
+            manager.close_all();
+        }
+    }
+
     /// What every client's CLIs printed since the last poll, each event with the client it belongs to.
     pub fn poll(&mut self) -> Vec<(String, AgentEvent)> {
         let mut events = Vec::new();
@@ -85,7 +92,7 @@ impl<L: ProcessLauncher> RoutineChats for ClientAgents<L> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::claude_adapter::fake::{shared_script, ScriptedLauncher};
+    use crate::claude_adapter::fake::{lock, shared_script, ScriptedLauncher};
     use peering_wire::agent::AgentSessionInfo;
 
     /// An absolute folder on either platform: the host refuses a path that is not absolute where it runs.
@@ -140,6 +147,23 @@ mod tests {
         assert_eq!(agents.directory_of("phone-a", &id).as_deref(), Some(WORK_DIR));
         assert_eq!(agents.directory_of("phone-b", &id), None);
         assert_eq!(agents.directory_of("phone-a", "gone"), None);
+    }
+
+    #[test]
+    fn deleting_a_clients_chats_ends_their_processes_and_leaves_the_others() {
+        let script = shared_script();
+        let launched = script.clone();
+        let mut agents = ClientAgents::new(move || ScriptedLauncher::new(&launched));
+        let id = start(&mut agents, "phone-a");
+        agents.handle("phone-a", AgentRequest::Prompt { session_id: id, text: "work".to_owned() });
+        start(&mut agents, "phone-b");
+        assert!(!lock(&script).killed);
+
+        agents.delete_chats_of("phone-a");
+
+        assert!(lock(&script).killed);
+        assert!(listed(&mut agents, "phone-a").is_empty());
+        assert_eq!(listed(&mut agents, "phone-b").len(), 1);
     }
 
     #[test]

@@ -59,6 +59,7 @@ mod shared;
 mod supervise;
 mod terminal;
 mod thumbnails;
+mod unpair;
 mod update;
 #[cfg(test)]
 mod test_support;

@@ -141,6 +141,13 @@ impl<L: ProcessLauncher> AgentSessionManager<L> {
         }]
     }
 
+    /// Ends every chat and its process.
+    pub(super) fn close_all(&mut self) {
+        for (_, mut session) in std::mem::take(&mut self.sessions) {
+            session.adapter.stop();
+        }
+    }
+
     /// Stops the process and keeps the chat, so the next prompt picks it up again. A chat that has talked but never
     /// named its CLI session could not be picked up again, so it is not paused.
     pub(super) fn pause(&mut self, id: &str) -> Vec<AgentEvent> {

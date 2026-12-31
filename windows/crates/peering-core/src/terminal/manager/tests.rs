@@ -267,3 +267,23 @@ fn a_name_loses_control_characters_and_is_cut_at_forty_characters() {
     assert_eq!(terminal.name.chars().count(), 40);
     assert!(terminal.name.starts_with("abcc"));
 }
+
+#[test]
+fn forgetting_a_phone_ends_its_shells_and_its_token_and_leaves_the_others() {
+    let mut rig = rig();
+    create(&mut rig, ALICE);
+    create(&mut rig, ALICE);
+    let kept = create(&mut rig, BOB);
+    for client in [ALICE, BOB] {
+        rig.manager.handle(client, &TerminalRequest::RegisterPushToken { token: vec![7] });
+    }
+
+    assert!(rig.manager.forget_client(ALICE));
+
+    assert_eq!((0..3).map(|index| rig.shells.shell(index).state().killed).collect::<Vec<_>>(), [true, true, false]);
+    assert_eq!((rig.tokens.token_for(ALICE), rig.tokens.token_for(BOB)), (None, Some("07".to_owned())));
+    let listed = events(rig.manager.handle(ALICE, &TerminalRequest::List {}));
+    assert_eq!(listed, vec![TerminalEvent::Snapshot { terminals: Vec::new() }]);
+    let TerminalEvent::Snapshot { terminals } = &events(rig.manager.handle(BOB, &TerminalRequest::List {}))[0] else { panic!("a snapshot") };
+    assert_eq!(terminals[0].id, kept);
+}

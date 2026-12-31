@@ -42,6 +42,12 @@ impl RoutineScheduler {
         Some(events)
     }
 
+    /// Deletes the routines of a phone that is no longer paired, so none of them starts another chat.
+    pub fn delete_routines_of(&mut self, client_id: &str) {
+        self.entries.retain(|entry| entry.owner_client_id != client_id);
+        self.save();
+    }
+
     /// The phone's copy carries no run history: what the host recorded is kept.
     fn save_routine(&mut self, incoming: &AgentRoutine, client_id: &str, now: i64) -> Result<(), &'static str> {
         if problem_with(incoming).is_some() {
