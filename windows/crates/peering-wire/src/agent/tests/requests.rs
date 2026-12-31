@@ -22,6 +22,9 @@ fn every_request_case_round_trips() {
         r#"{"listResumable":{}}"#.to_string(),
         r#"{"resume":{"agentID":"claude","cliSessionID":"c0ffee"}}"#.to_string(),
         format!(r#"{{"pause":{{"sessionID":"{SESSION_ID}"}}}}"#),
+        format!(r#"{{"queue":{{"sessionID":"{SESSION_ID}","text":"then test"}}}}"#),
+        format!(r#"{{"unqueue":{{"index":0,"sessionID":"{SESSION_ID}","text":"then test"}}}}"#),
+        format!(r#"{{"approvePlan":{{"acceptEditsForTurn":true,"approvalID":"a1","sessionID":"{SESSION_ID}"}}}}"#),
     ];
     for case in cases {
         assert_wire::<AgentRequest>(&case);

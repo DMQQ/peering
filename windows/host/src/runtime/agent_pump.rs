@@ -101,13 +101,17 @@ pub(super) fn supervised_pass(
     }
 }
 
+pub(super) fn unix_now(profile: &HostProfile) -> i64 {
+    i64::try_from(profile.clock.unix_seconds()).unwrap_or(i64::MAX)
+}
+
 async fn run(shared: Shared, profile: Arc<HostProfile>) {
     let mut ticks = interval(POLL_INTERVAL);
     let mut supervised = Supervised::new("agents");
     loop {
         ticks.tick().await;
         let now = profile.clock.now_seconds();
-        let unix_now = i64::try_from(profile.clock.unix_seconds()).unwrap_or(i64::MAX);
+        let unix_now = unix_now(&profile);
         deliver(supervised_pass(&mut supervised, &shared, ProblemSource::Agents, now, |state| state.pump_agents(unix_now)));
     }
 }

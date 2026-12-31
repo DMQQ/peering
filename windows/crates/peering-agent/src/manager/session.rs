@@ -2,6 +2,7 @@
 
 use super::transcript::TranscriptLog;
 use crate::adapter::AgentAdapter;
+use crate::prompt_queue::AgentPromptQueue;
 use peering_wire::agent::{
     AgentEvent, AgentPermissionMode, AgentSessionInfo, AgentSessionState, AgentStreamPayload, AgentUsage,
 };
@@ -28,6 +29,12 @@ pub struct ManagedSession {
     pub finish_alert: Option<bool>,
     /// How the last turn ended, `None` while none has.
     pub last_turn_ok: Option<bool>,
+    /// Messages waiting behind the running turn.
+    pub queue: AgentPromptQueue,
+    /// The mode in force before the chat entered plan mode, which approving the plan returns to.
+    pub mode_before_plan: Option<AgentPermissionMode>,
+    /// The mode to put back when the turn ends, set when a plan was approved with edits allowed for the turn.
+    pub mode_after_turn: Option<AgentPermissionMode>,
 }
 
 impl ManagedSession {
@@ -48,6 +55,9 @@ impl ManagedSession {
             usage: None,
             finish_alert: None,
             last_turn_ok: None,
+            queue: AgentPromptQueue::default(),
+            mode_before_plan: None,
+            mode_after_turn: None,
         }
     }
 
@@ -85,7 +95,7 @@ impl ManagedSession {
     fn update_state(&mut self, payload: &AgentStreamPayload) {
         match payload {
             // Claude's stream never says a turn started, so the prompt that starts it does.
-            AgentStreamPayload::UserPrompt { .. } => self.state = AgentSessionState::Working,
+            AgentStreamPayload::UserPrompt { .. } | AgentStreamPayload::TurnStarted {} => self.state = AgentSessionState::Working,
             AgentStreamPayload::ApprovalRequested { approval_id, .. } => {
                 self.pending_approvals.insert(approval_id.clone());
                 self.state = AgentSessionState::AwaitingApproval;
@@ -119,7 +129,11 @@ impl ManagedSession {
             });
         }
         if self.adapter.permission_mode() != self.permission_mode {
-            self.permission_mode = self.adapter.permission_mode();
+            let mode = self.adapter.permission_mode();
+            if mode == AgentPermissionMode::Plan {
+                self.mode_before_plan = Some(self.permission_mode);
+            }
+            self.permission_mode = mode;
             events.push(AgentEvent::PermissionModeChanged {
                 session_id: self.id.clone(),
                 mode: self.permission_mode,

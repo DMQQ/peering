@@ -32,6 +32,7 @@ fn every_event_case_round_trips() {
         format!(r#"{{"failed":{{"sessionID":"{SESSION_ID}","message":"Process crashed"}}}}"#),
         r#"{"resumable":{"_0":[{"agentID":"claude","cliSessionID":"c0ffee","title":"Refactor"}]}}"#.to_string(),
         r#"{"resumable":{"_0":[]}}"#.to_string(),
+        format!(r#"{{"queueChanged":{{"prompts":["then test"],"sessionID":"{SESSION_ID}"}}}}"#),
     ];
     for case in cases {
         assert_wire::<AgentEvent>(&case);

@@ -26,6 +26,10 @@ impl ClaudeAdapter {
         PERMISSION_MODES.contains(&mode) && self.apply_mode(mode)
     }
 
+    pub fn assume_permission_mode(&mut self, mode: AgentPermissionMode) {
+        self.permission_mode = mode;
+    }
+
     pub fn interrupt(&mut self) -> bool {
         self.control("interrupt", json!({}), None)
     }

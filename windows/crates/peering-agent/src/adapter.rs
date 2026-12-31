@@ -150,6 +150,16 @@ impl AgentAdapter {
         }
     }
 
+    /// Sets the mode on a chat whose process has gone, for the next one to start in. Nothing is asked of a CLI.
+    pub fn assume_permission_mode(&mut self, mode: AgentPermissionMode) {
+        match self {
+            Self::Claude(adapter) => adapter.assume_permission_mode(mode),
+            Self::PerTurn(adapter) => {
+                adapter.set_permission_mode(mode);
+            }
+        }
+    }
+
     pub fn stop(&mut self) {
         match self {
             Self::Claude(adapter) => adapter.stop(),

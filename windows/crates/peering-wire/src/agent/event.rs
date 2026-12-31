@@ -84,6 +84,12 @@ pub enum AgentEvent {
         #[serde(rename = "_0")]
         sessions: Vec<Value>,
     },
+    /// Every message waiting behind the chat's turn, sent on each change.
+    QueueChanged {
+        #[serde(rename = "sessionID")]
+        session_id: String,
+        prompts: Vec<String>,
+    },
     /// Sent only in answer to a routine request: every routine of the requesting client.
     Routines {
         #[serde(rename = "_0")]

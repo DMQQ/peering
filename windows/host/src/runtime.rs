@@ -205,6 +205,12 @@ impl HostRuntime {
         video::deliver(outgoing);
     }
 
+    /// One pass of the agent pump: reads the CLIs and delivers what they said. The agent task calls this every tick.
+    pub fn pump_agents(&self) {
+        let outgoing = self.shared.lock().pump_agents(agent_pump::unix_now(&self.profile));
+        video::deliver(outgoing);
+    }
+
     /// One look at the PC's pointer at `now`, delivered to the phones that asked to be told. The pointer task calls this.
     pub fn pump_pointer(&self, now: f64) {
         let outgoing = self.shared.lock().pump_pointer(now);

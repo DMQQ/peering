@@ -36,15 +36,25 @@ impl<L: ProcessLauncher> AgentSessionManager<L> {
     }
 
     pub(super) fn prompt(&mut self, id: &str, text: &str) -> Vec<AgentEvent> {
+        if let Some(refused) = self.unsendable(id, text) {
+            return refused;
+        }
+        self.send_now(id, text)
+    }
+
+    /// What to answer a message that cannot be taken, `None` for one that can. A blank one is answered with nothing.
+    pub(super) fn unsendable(&self, id: &str, text: &str) -> Option<Vec<AgentEvent>> {
         if !self.sessions.contains_key(id) {
-            return vec![no_chat(id)];
+            return Some(vec![no_chat(id)]);
         }
         if text.len() > MAXIMUM_PROMPT_BYTES {
-            return vec![failed(Some(id), "That prompt is too long to send.")];
+            return Some(vec![failed(Some(id), "That prompt is too long to send.")]);
         }
-        if text.trim().is_empty() {
-            return Vec::new();
-        }
+        text.trim().is_empty().then(Vec::new)
+    }
+
+    /// Records a prompt as said and gives it to the CLI, starting one again if the chat has none.
+    pub(super) fn send_now(&mut self, id: &str, text: &str) -> Vec<AgentEvent> {
         if self.ensure_live(id).is_none() {
             return vec![failed(Some(id), CANNOT_CONTINUE)];
         }
