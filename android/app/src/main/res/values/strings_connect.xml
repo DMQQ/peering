@@ -4,7 +4,6 @@
     <string name="gate_unlock">Unlock Peering</string>
     <string name="gate_detail_trial">Connect to your Mac from anywhere. Cancel any time before the trial ends and you pay nothing.</string>
     <string name="gate_detail_choose">Choose a plan to connect to your Mac.</string>
-    <string name="gate_detail_reminder">%1$d days free. A reminder on day %2$d, if notifications are on.</string>
     <string name="gate_first_session_title">Take it with you</string>
     <string name="gate_first_session_detail">That was your first session. Relay is the part of Peering that reaches your Mac when this device is not on the same network.</string>
     <string name="gate_free_then_monthly">%1$d days free, then monthly</string>
@@ -21,8 +20,6 @@
     <string name="gate_you_are_on">You are on %1$s.</string>
     <string name="gate_start_using">Start using Peering</string>
     <string name="gate_questions">Questions or suggestions? support@getpeering.app</string>
-    <string name="gate_trial_ends_title">Your free trial ends soon</string>
-    <string name="gate_trial_ends_body">Two days are left. Cancel in Google Play if you do not want to be charged.</string>
     <string name="gate_no_restore">No purchases to restore on this account.</string>
     <string name="gate_contacting">Contacting Google Play…</string>
     <string name="mac_your_macs">Your Macs</string>

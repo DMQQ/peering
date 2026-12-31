@@ -28,7 +28,6 @@ import pl.dmq.peering.feature.stage.CachedMacWallpapers
 import pl.dmq.peering.feature.stage.WallpaperFiles
 import pl.dmq.peering.AppGraph
 import pl.dmq.peering.background.BackgroundWiring
-import pl.dmq.peering.background.TrialReminderScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -162,10 +161,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val waiting: HostWaiting = HostWaiting(scope, discovery.nearbyHosts().map { hosts -> hosts.map { it.id } }) {
         if (connectPaired(it)) pendingSessionView.value = true
     }
-    val billing: PlayBilling = PlayBilling(graph.applicationContext, scope, { graph.sessions.identity.publicKey }) { trialDays ->
-        background.permission.onNotificationsTurnedOn()
-        TrialReminderScheduler.schedule(graph.applicationContext, trialDays)
-    }.also { it.connect() }
+    val billing: PlayBilling = PlayBilling(graph.applicationContext, scope) { graph.sessions.identity.publicKey }.also { it.connect() }
     val planOverride = PlanOverride(graph.applicationContext)
     val plan: StateFlow<PlanStanding> = combine(planOverride.hasPlan, billing.plan, PlanStanding::of)
         .stateIn(scope, SharingStarted.Eagerly, PlanStanding.of(planOverride.hasPlan.value, billing.plan.value))

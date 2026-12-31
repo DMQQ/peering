@@ -33,7 +33,6 @@ class PlayBilling(
     context: Context,
     private val scope: CoroutineScope,
     private val publicKey: () -> ByteArray,
-    private val onTrialStarted: (trialDays: Int) -> Unit,
 ) : Billing {
     private val client: BillingClient = BillingClient.newBuilder(context)
         .setListener(::onPurchasesUpdated)
@@ -87,10 +86,7 @@ class PlayBilling(
                 PurchaseResult.FAILED
             }
         }
-        val result = answer.await()
-        val trialDays = chooseOffer(offersOf(product))?.trialDays
-        if (result == PurchaseResult.PURCHASED && trialDays != null) onTrialStarted(trialDays)
-        return result
+        return answer.await()
     }
 
     /** Reads what the account owns and says whether pro is among it. A failed read is [RestoreResult.FAILED], not "nothing". */

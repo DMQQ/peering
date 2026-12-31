@@ -12,13 +12,4 @@ class FreeTrialTest {
         assertEquals(null, FreeTrial.days("P1M"))
         assertEquals(null, FreeTrial.days("nonsense"))
     }
-
-    @Test
-    fun theReminderComesTwoDaysAheadAndNotForShortTrials() {
-        assertEquals(5, FreeTrial.reminderDay(7))
-        assertEquals(1, FreeTrial.reminderDay(3))
-        assertEquals(null, FreeTrial.reminderDay(2))
-        assertEquals(1_000L + 5 * 86_400_000L, FreeTrial.reminderAtMillis(1_000L, 7))
-        assertEquals(null, FreeTrial.reminderAtMillis(1_000L, 2))
-    }
 }

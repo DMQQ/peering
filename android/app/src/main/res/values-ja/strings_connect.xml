@@ -4,7 +4,6 @@
     <string name="gate_unlock">Peering を利用する</string>
     <string name="gate_detail_trial">どこからでも Mac に接続できます。試用期間が終わる前に解約すれば料金はかかりません。</string>
     <string name="gate_detail_choose">Mac に接続するにはプランを選んでください。</string>
-    <string name="gate_detail_reminder">%1$d日間無料。通知がオンなら%2$d日目にお知らせします。</string>
     <string name="gate_first_session_title">持ち歩こう</string>
     <string name="gate_first_session_detail">最初のセッションでした。リレーは、このデバイスが同じネットワークにないときにMacへ届くPeeringの部分です。</string>
     <string name="gate_free_then_monthly">%1$d日間無料、以降は月払い</string>
@@ -21,8 +20,6 @@
     <string name="gate_you_are_on">%1$sをご利用中です。</string>
     <string name="gate_start_using">Peeringを使い始める</string>
     <string name="gate_questions">ご質問やご提案は support@getpeering.app まで</string>
-    <string name="gate_trial_ends_title">無料トライアルがまもなく終了します</string>
-    <string name="gate_trial_ends_body">残り2日です。課金を希望しない場合はGoogle Playで解約してください。</string>
     <string name="gate_no_restore">このアカウントには復元できる購入がありません。</string>
     <string name="gate_contacting">Google Playに接続中…</string>
     <string name="mac_your_macs">あなたのMac</string>

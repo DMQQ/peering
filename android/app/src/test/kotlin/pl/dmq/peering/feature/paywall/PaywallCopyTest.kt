@@ -12,9 +12,8 @@ class PaywallCopyTest {
     }
 
     @Test
-    fun theTrialSubtitlePromisesAReminderOnlyWhenOneWillCome() {
-        assertEquals(PaywallText(R.string.gate_detail_reminder, listOf(7, 5)), paywallDetail(PaywallReason.Trial, 7))
-        assertEquals(PaywallText(R.string.gate_detail_trial), paywallDetail(PaywallReason.Trial, 2))
+    fun theTrialSubtitlePromisesNoReminder() {
+        assertEquals(PaywallText(R.string.gate_detail_trial), paywallDetail(PaywallReason.Trial, 7))
         assertEquals(PaywallText(R.string.gate_detail_choose), paywallDetail(PaywallReason.Trial, null))
     }
 

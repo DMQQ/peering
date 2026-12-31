@@ -4,7 +4,6 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
-import pl.dmq.peering.session.relay.FreeTrial
 
 /** A string and what goes into it, decided without a screen. */
 data class PaywallText(@StringRes val id: Int, val args: List<Any> = emptyList()) {
@@ -22,17 +21,11 @@ fun paywallTitle(reason: PaywallReason, trialDays: Int?): PaywallText = when (re
 
 /** The sentence under the title. The two that name an amount of time are worded by the screen. */
 fun paywallDetail(reason: PaywallReason, trialDays: Int?): PaywallText = when (reason) {
-    PaywallReason.Trial -> trialDetail(trialDays)
+    PaywallReason.Trial -> PaywallText(if (trialDays == null) R.string.gate_detail_choose else R.string.gate_detail_trial)
     PaywallReason.FirstSession -> PaywallText(R.string.gate_first_session_detail)
     PaywallReason.RelayTimeSpent -> PaywallText(R.string.paywall_detail_spent)
     PaywallReason.Upgrade -> PaywallText(R.string.paywall_detail_upgrade)
     is PaywallReason.RunningLow -> PaywallText(R.string.paywall_detail_low)
-}
-
-private fun trialDetail(trialDays: Int?): PaywallText {
-    if (trialDays == null) return PaywallText(R.string.gate_detail_choose)
-    val day = FreeTrial.reminderDay(trialDays) ?: return PaywallText(R.string.gate_detail_trial)
-    return PaywallText(R.string.gate_detail_reminder, listOf(trialDays, day))
 }
 
 fun buyTitle(product: PaywallProduct): PaywallText = when (product.offer) {
