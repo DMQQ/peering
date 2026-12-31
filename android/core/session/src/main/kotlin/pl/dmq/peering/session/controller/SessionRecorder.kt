@@ -36,6 +36,11 @@ internal class SessionRecorder(private val ports: SessionPorts, private val hist
         if (historyId == null) historyId = history.begin(hello.serverID, hello.hostName, path, nowMillis())
     }
 
+    /** A session dialled straight to the computer went onto the relay, and its time counts as relay time from here. */
+    fun carriedOntoRelay() {
+        historyId?.let { history.pathChanged(it, SessionRecord.Path.RELAY) }
+    }
+
     fun end(reason: SessionRecord.EndReason) {
         val id = historyId ?: return
         note("session ended: $reason")

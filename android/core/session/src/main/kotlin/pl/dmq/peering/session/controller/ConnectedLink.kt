@@ -71,7 +71,7 @@ internal class ConnectedLink(
     private val onHostAddresses: (List<String>) -> Unit = {},
     readsWallpaper: Boolean = false,
     private val onWallpaper: (ByteArray) -> Unit = {},
-    quicPath: RelayedQuicPath? = null,
+    quicPath: QuicSessionPath? = null,
 ) {
     private val liveness = LivenessMonitor(clock)
     private val pictureCount = AtomicLong()
@@ -118,14 +118,14 @@ internal class ConnectedLink(
     private val direct = LinkDirectPaths(
         lane = route.datagrams?.let { datagrams -> relay?.let { DirectPathRunner(lanes, datagrams, it, route.videoToken) } },
         quic = quicPath,
+        route = route,
         liveness = liveness,
         silence = silence,
         send = writer::enqueue,
     )
 
     /** The route the picture is on: [SessionRecord.Path.DIRECT] once the Mac's own address has authenticated. */
-    val path: SessionRecord.Path
-        get() = if (direct.laneOpen) SessionRecord.Path.DIRECT else route.path
+    val path: SessionRecord.Path get() = direct.path
 
     val directPathState: DirectPathState? get() = direct.state
 
@@ -146,19 +146,7 @@ internal class ConnectedLink(
     suspend fun askToForget(): Boolean = ForgetRequest.send(hello, writer)
 
     /** Asks the connection to follow the phone onto its new network; false when it cannot and the usual reconnect applies. */
-    fun followNetwork(): Boolean {
-        direct.followNetwork()?.let { return it }
-        // Noted first: the link thread may report the new path validated before followNetwork returns.
-        silence.noteMove(ontoRelay = route.path == SessionRecord.Path.RELAY, awaitsValidation = route.transport.reportsPathValidation)
-        val followed = route.transport.followNetwork()
-        if (!followed) {
-            silence.cancelMove()
-            return false
-        }
-        // The answer to this ping is what the move is judged by, so it must not wait for the next ping tick.
-        writer.enqueue(liveness.nextPing())
-        return true
-    }
+    fun followNetwork(): Boolean = direct.followNetwork()
 
     /** The picture's part runs from the first one to the last: one that stopped at ten seconds does not count for the minute after it. */
     val run: LinkRun get() = LinkRun(
@@ -186,12 +174,13 @@ internal class ConnectedLink(
 
     val lastAnswerAtSeconds: Double? get() = liveness.lastPongAtSeconds
 
-    fun controlStalled(): Boolean = silence.isStalled()
+    fun controlStalled(): Boolean = silence.isStalled
 
     private fun judgeSilence(ended: CompletableDeferred<LinkEnd>) {
-        when (silence.check(backgrounded)) {
-            SilenceWatch.Outcome.Healthy -> Unit
-            SilenceWatch.Outcome.Quiet -> if (!direct.isMovingToRelay) ended.complete(LinkEnd.Lost(LostLink.Silent))
+        when (silence.check(backgrounded, direct.isMovingToRelay)) {
+            // Away from the screen Android holds back the pings themselves, so their silence says little.
+            SilenceWatch.Outcome.Healthy -> if (!backgrounded) direct.leaveSilentPath()
+            SilenceWatch.Outcome.Quiet -> ended.complete(LinkEnd.Lost(LostLink.Silent))
             SilenceWatch.Outcome.MoveUnanswered -> {
                 mark("the computer never answered after the connection moved, replacing it")
                 ended.complete(LinkEnd.Lost(LostLink.Silent))
@@ -229,7 +218,7 @@ internal class ConnectedLink(
      * silence counted from the return then ends the link after the foreground limit.
      */
     fun reportBackground(background: Boolean, probeNow: Boolean = false) {
-        if (backgrounded && !background) liveness.resetSilence()
+        if (backgrounded && !background) silence.appReturned()
         if (probeNow) writer.enqueue(liveness.nextPing())
         backgrounded = background
         val payload = WireJson.encodeToString(ClientStatePayload.serializer(), ClientStatePayload(background))
@@ -272,7 +261,7 @@ internal class ConnectedLink(
         }
         launchLinkTask(ended, note) { every(PING_INTERVAL) { sendPings() } }
         LanKeepAlive.interval(route.quic, route.path)?.let { interval ->
-            launchLinkTask(ended, note) { every(interval) { route.transport.keepAlive() } }
+            launchLinkTask(ended, note) { every(interval) { if (direct.isOnDialledNetwork) route.transport.keepAlive() } }
         }
         launchLinkTask(ended, note) {
             every(LANE_INTERVAL) {

@@ -11,6 +11,9 @@ object CarryOverPolicy {
     /** The most any path is given, so a dead one is left well inside the session's own limit. */
     const val LONGEST_SILENCE_BEFORE_CARRYING_SECONDS = 4.0
 
+    /** From the session becoming ready: the path has measured nothing yet, so only one that delivers no packet at all is left. */
+    const val SETTLING_GRACE_SECONDS = 5.0
+
     /** How long a move may take before the silence it causes is judged as the computer's again. */
     const val MOVE_WINDOW_SECONDS = 6.0
 
@@ -38,6 +41,25 @@ object CarryOverPolicy {
         if (roundTrip == null) return SILENCE_BEFORE_CARRYING_SECONDS
         return min(LONGEST_SILENCE_BEFORE_CARRYING_SECONDS, max(SILENCE_BEFORE_CARRYING_SECONDS, 1 + 4 * roundTrip))
     }
+
+    enum class CarryReason {
+        /** Nothing arrives on the path at all. */
+        GONE,
+
+        /** Packets arrive but pings have gone unanswered for as long as any path is given. */
+        SLOW,
+    }
+
+    /** Why a path that has left pings unanswered for [silentFor] is given up, or null while it is kept. */
+    fun carryReason(silentFor: Double, evidence: PathEvidence): CarryReason? {
+        val allowed = silenceBeforeCarrying(evidence.roundTrip)
+        if (silentFor < allowed) return null
+        if (evidence.transportQuietFor == null || evidence.transportQuietFor >= allowed) return CarryReason.GONE
+        if (evidence.settledFor != null && evidence.settledFor < SETTLING_GRACE_SECONDS) return null
+        return CarryReason.SLOW.takeIf { silentFor >= LONGEST_SILENCE_BEFORE_CARRYING_SECONDS }
+    }
+
+    fun isMoving(startedAt: Double?, now: Double): Boolean = startedAt != null && now - startedAt < MOVE_WINDOW_SECONDS
 
     /** The wait for the first reply after a move: the next ping leaves within a second and its answer takes a round trip, doubled for a path that has measured little. */
     fun answerWindow(floorSeconds: Double, roundTrip: Double?): Double {

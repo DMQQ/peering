@@ -2,8 +2,10 @@ package pl.dmq.peering.session.connection
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.session.connection.CarryOverPolicy.CarryReason
 
 class CarryOverPolicyTest {
     @Test
@@ -80,4 +82,36 @@ class CarryOverPolicyTest {
         assertEquals(2.68, CarryOverPolicy.silenceBeforeCarrying(0.42), 0.001)
         assertEquals(4.0, CarryOverPolicy.silenceBeforeCarrying(3.5), 0.0)
     }
+
+    @Test
+    fun aPathThatDeliversNothingIsGoneAsSoonAsItsSilenceIsUpGraceOrNot() {
+        assertEquals(CarryReason.GONE, reason(1.8, quietFor = 1.8, roundTrip = 0.06, settledFor = 19.0))
+        assertEquals(CarryReason.GONE, reason(1.6, quietFor = 1.6, roundTrip = 0.01, settledFor = 1.6))
+        assertNull(reason(1.4, quietFor = 1.4, roundTrip = 0.01, settledFor = 30.0))
+    }
+
+    @Test
+    fun aSessionJudgedByItsPongsAloneIsCarriedAfterAMissedPingAndHalfTheNext() {
+        assertEquals(CarryReason.GONE, CarryOverPolicy.carryReason(1.6, PathEvidence()))
+        assertNull(CarryOverPolicy.carryReason(1.1, PathEvidence()))
+    }
+
+    /** Carried 1.5 s after it connected, before its first pong, with a packet arriving about every second: a phone log. */
+    @Test
+    fun aPathStillDeliveringPacketsIsNotLeftInItsFirstSeconds() {
+        assertNull(reason(1.5, quietFor = 1.07, roundTrip = 0.084, settledFor = 1.5))
+        assertNull(reason(4.5, quietFor = 0.9, roundTrip = 0.084, settledFor = 4.5))
+        assertEquals(CarryReason.SLOW, reason(5.0, quietFor = 0.9, roundTrip = 0.084, settledFor = 5.0))
+    }
+
+    /** Pongs 1.7 s late on a path whose answers took 220 ms and whose last packet was a quarter second old: a phone log. */
+    @Test
+    fun aSlowPathIsKeptUntilTheLongestWaitAnyPathGets() {
+        assertNull(reason(1.7, quietFor = 0.26, roundTrip = 0.219, settledFor = 10.0))
+        assertNull(reason(3.9, quietFor = 0.26, roundTrip = 0.219, settledFor = 12.0))
+        assertEquals(CarryReason.SLOW, reason(4.0, quietFor = 0.26, roundTrip = 0.219, settledFor = 12.0))
+    }
+
+    private fun reason(silentFor: Double, quietFor: Double, roundTrip: Double, settledFor: Double) =
+        CarryOverPolicy.carryReason(silentFor, PathEvidence(quietFor, roundTrip, settledFor))
 }

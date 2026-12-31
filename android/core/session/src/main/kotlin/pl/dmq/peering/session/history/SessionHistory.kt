@@ -32,6 +32,12 @@ class SessionHistory private constructor(private val limit: Int, initial: List<S
         return record.id
     }
 
+    /** Records that an open session went on over another path than the one it began on. */
+    fun pathChanged(id: Long, path: SessionRecord.Path) {
+        val index = entries.indexOfFirst { it.id == id && it.endedAt == null }
+        if (index >= 0) entries[index] = entries[index].copy(path = path)
+    }
+
     /** Closes an open session. Returns false when no open record has that id, such as one that already fell off. */
     fun end(
         id: Long,

@@ -14,6 +14,7 @@ import kotlin.math.min
 class DirectPathMover(
     private val startsOnRelay: Boolean,
     private val onTailnet: Boolean,
+    private val leftSilent: Boolean = false,
     /** What was learnt about the computer's addresses, shared with the mover that replaces this one: a new route must not wipe a path's rest. */
     internal val standing: PathStanding = PathStanding(),
     private val onUpdate: (PathUpdate) -> Unit,
@@ -103,7 +104,7 @@ class DirectPathMover(
 
     private fun start(sockets: PathSockets, now: Double): DirectPathPolicy? {
         val relay = sockets.relay ?: return null
-        return DirectPathPolicy(canonical(relay), startsOnRelay, onTailnet = onTailnet, standing = standing, now = now).also {
+        return DirectPathPolicy(canonical(relay), startsOnRelay, leftSilent, onTailnet, standing = standing, now = now).also {
             it.announcedAddresses(announced)
             remembered?.let(it::remember)
             policy = it

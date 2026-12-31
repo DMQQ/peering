@@ -281,7 +281,11 @@ internal class LinkRunner(
         acceptsFileOffers = ports.acceptsFileOffers,
         onHostAddresses = { ports.hostAnnounced(hello.serverID, it) },
         readsWallpaper = ports.readsWallpaper,
-        quicPath = RelayedQuicPath.over(hello, route, ports, writer::enqueue, recorder::note),
+        quicPath = QuicSessionPath.over(
+            hello, route, ports, writer::enqueue, recorder::note,
+            mayUseRelay = ports.currentTarget(target).relayAllowed,
+            onCarriedOntoRelay = recorder::carriedOntoRelay,
+        ),
         onWallpaper = { ports.wallpaperReceived(hello.serverID, it) },
     )
 }

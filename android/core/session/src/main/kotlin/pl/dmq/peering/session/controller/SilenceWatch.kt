@@ -1,6 +1,7 @@
 package pl.dmq.peering.session.controller
 
 import java.util.concurrent.atomic.AtomicReference
+import pl.dmq.peering.session.connection.CarryOverPolicy
 import pl.dmq.peering.session.connection.ControlSilence
 import pl.dmq.peering.session.connection.LivenessMonitor
 import pl.dmq.peering.session.connection.MoveWatch
@@ -26,6 +27,9 @@ internal class SilenceWatch(
     @Volatile
     private var previousCheckAtSeconds: Double? = null
 
+    @Volatile
+    private var returnedAtSeconds: Double? = null
+
     private class FollowedMove(val ontoRelay: Boolean, val sinceSeconds: Double)
 
     /** A move that has not started its clock yet: the clock starts at the next check, once the new socket is up. */
@@ -45,6 +49,19 @@ internal class SilenceWatch(
         lastPictureAtSeconds = clock.monotonicSeconds()
     }
 
+    /** The app came back from the background, where it could hear nothing: the silence counts from now. */
+    fun appReturned() {
+        liveness.resetSilence()
+        returnedAtSeconds = clock.monotonicSeconds()
+    }
+
+    /** The session is being carried onto the relay: the screen says so at once, since the silence starts over with the move. */
+    fun moveStarts() {
+        cancelMove()
+        liveness.resetSilence()
+        isStalled = true
+    }
+
     /** The connection moved onto the phone's new network. The window depends on whether it went onto the relay or a direct path. */
     fun noteMove(ontoRelay: Boolean, awaitsValidation: Boolean) {
         val move = FollowedMove(ontoRelay, clock.monotonicSeconds())
@@ -54,11 +71,12 @@ internal class SilenceWatch(
     /**
      * The connection moved between the relay and a direct path. A move back to the relay is a new path to judge, and so is one
      * made before the last was answered: the silence that caused it must not end the session before the move has had its turn.
+     * [began] is when a carry onto the relay was started.
      */
-    fun moved(ontoRelay: Boolean, arms: Boolean) {
+    fun moved(ontoRelay: Boolean, arms: Boolean, began: Double? = null) {
         val reply = liveness.lastPongAtSeconds
         val now = clock.monotonicSeconds()
-        val before = moves.getAndUpdate { it.moved(ontoRelay, arms, reply, now) }
+        val before = moves.getAndUpdate { it.moved(ontoRelay, arms, reply, now, began) }
         if (ontoRelay || before.isAwaitingReply(reply)) liveness.resetSilence()
     }
 
@@ -89,18 +107,34 @@ internal class SilenceWatch(
         )
     }
 
-    /** Whether the control channel has been quiet long enough that taps may be going nowhere, though a moving picture can hide a short gap. */
-    fun isStalled(): Boolean {
-        val now = clock.monotonicSeconds()
+    /** Whether the control channel was quiet at the last check for long enough that taps may be going nowhere, though a moving picture can hide a short gap. */
+    @Volatile
+    var isStalled = false
+        private set
+
+    private fun judgeStall(now: Double): Boolean {
         val reply = liveness.lastPongAtSeconds
-        val restarted = liveness.restartedAtSeconds
-        if (!foreground.isStalled(true, readyAtSeconds, reply, restarted, now)) return false
-        val quietFor = now - listOfNotNull(reply ?: readyAtSeconds, restarted).max()
-        val routeAnswering = routeAnsweredAt()?.let { now - it < ControlSilence.STALL_AFTER_SECONDS } == true
-        return ControlSilence.showsStall(routeAnswering = routeAnswering, quietFor = quietFor)
+        val quietFor = now - (reply ?: readyAtSeconds)
+        if (!ControlSilence.showsStall(routeAnswering = isRouteAnswering(now), quietFor = quietFor)) return false
+        // A move restarts the silence without an answer, so a stall already said stands until one comes.
+        if (isStalled && quietFor > ControlSilence.STALL_AFTER_SECONDS) return true
+        return foreground.isStalled(true, readyAtSeconds, reply, liveness.restartedAtSeconds, now)
     }
 
-    fun check(backgrounded: Boolean): Outcome {
+    private fun isRouteAnswering(now: Double) = routeAnsweredAt()?.let { now - it < ControlSilence.STALL_AFTER_SECONDS } == true
+
+    /** Why the path in use should be left for the relay, or null while it is kept. */
+    fun reasonToLeavePath(): CarryOverPolicy.CarryReason? {
+        val now = clock.monotonicSeconds()
+        val reply = liveness.lastPongAtSeconds
+        // A computer that dropped the session while the app was away ignores its packets, which no move to another path can cure.
+        if (returnedAtSeconds?.let { (reply ?: 0.0) < it } == true || isRouteAnswering(now)) return null
+        val since = listOfNotNull(reply ?: readyAtSeconds, liveness.restartedAtSeconds).max()
+        return CarryOverPolicy.carryReason(now - since, evidence(now))
+    }
+
+    /** [moveUnderway]: the connection is moving back to the relay, which is silent until it lands. */
+    fun check(backgrounded: Boolean, moveUnderway: Boolean = false): Outcome {
         val now = clock.monotonicSeconds()
         // Time the app spent frozen is not the host's silence, for the move wait as much as for the limit.
         if (previousCheckAtSeconds?.let { now - it > ControlSilence.FREEZE_GAP_SECONDS } == true) liveness.resetSilence()
@@ -113,8 +147,10 @@ internal class SilenceWatch(
             previousCheckAt = previousCheckAtSeconds,
             lastPictureAt = routeAnsweredAt(),
             now = now,
+            moveUnderway = moveUnderway,
         )
         previousCheckAtSeconds = now
+        isStalled = judgeStall(now)
         val moveUnanswered = moves.get().wentUnanswered(liveness.restartedAtSeconds, liveness.lastPongAtSeconds, evidence(now), now)
         return when {
             moveUnanswered -> Outcome.MoveUnanswered
