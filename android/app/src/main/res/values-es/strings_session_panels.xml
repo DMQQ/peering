@@ -7,4 +7,5 @@
     <string name="sources_mosaic_desktop_note">Elegir un escritorio cambia la pantalla de ese ordenador a él. Una pantalla aparece una sola vez en la disposición, así que elegir otro de sus escritorios mueve esa pieza en lugar de añadir una.</string>
     <string name="sources_display">Pantalla</string>
     <string name="sources_add_virtual_display">Añadir una pantalla virtual</string>
+    <string name="clipboard_concealed">Oculto por la app de la que se copió</string>
 </resources>

@@ -13,5 +13,10 @@ class KnownPhoneText {
         this.text = text
     }
 
+    fun forget() {
+        stamp = null
+        text = null
+    }
+
     fun textFor(stamp: Long): String? = text.takeIf { this.stamp == stamp }
 }

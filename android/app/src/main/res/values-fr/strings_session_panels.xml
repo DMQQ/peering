@@ -7,4 +7,5 @@
     <string name="sources_mosaic_desktop_note">Choisir un bureau fait basculer l\'écran de cet ordinateur dessus. Un écran n\'apparaît qu\'une fois dans la disposition, donc choisir un autre de ses bureaux déplace cette vignette au lieu d\'en ajouter une.</string>
     <string name="sources_display">Écran</string>
     <string name="sources_add_virtual_display">Ajouter un écran virtuel</string>
+    <string name="clipboard_concealed">Masqué par l’app d’où il a été copié</string>
 </resources>

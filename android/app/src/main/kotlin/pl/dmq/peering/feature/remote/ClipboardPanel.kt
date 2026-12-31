@@ -47,6 +47,7 @@ class ClipboardActions(
     val onRequestHost: () -> Unit,
     val onSend: (String) -> Unit,
     val onPasteOnComputer: (String) -> Unit,
+    val onConceal: (ClipboardContent) -> Unit,
     val onSendImage: (png: ByteArray, paste: Boolean) -> ClipboardPush,
     val onRemoveEntry: (Long) -> Unit,
     val onClearHistory: () -> Unit,
@@ -145,6 +146,7 @@ private fun ComputerClipboardRow(host: ClipboardContent?, checking: Boolean, con
         detail = when {
             checking -> stringResource(R.string.clipboard_checking)
             host == null -> stringResource(R.string.clipboard_not_checked)
+            hasHostContent && host.isConcealed -> stringResource(R.string.clipboard_concealed)
             host is ClipboardContent.Image -> stringResource(R.string.clipboard_image)
             host is ClipboardContent.Text && hasHostContent -> host.text
             else -> stringResource(R.string.clipboard_nothing_to_copy)

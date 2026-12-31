@@ -7,4 +7,5 @@
     <string name="sources_mosaic_desktop_note">Picking a desktop switches that computer\'s screen to it. A screen is in the arrangement once, so picking another of its desktops moves that tile rather than adding one.</string>
     <string name="sources_display">Display</string>
     <string name="sources_add_virtual_display">Add a virtual display</string>
+    <string name="clipboard_concealed">Hidden by the app you copied it from</string>
 </resources>

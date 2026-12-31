@@ -47,6 +47,7 @@ private fun ClipboardPanelContent(context: PanelContext) {
             onRequestHost = context.actions::requestHostClipboard,
             onSend = context.actions::send,
             onPasteOnComputer = context.actions::paste,
+            onConceal = context.model.clipboard::conceal,
             onSendImage = context.actions::sendImage,
             onRemoveEntry = context.model.clipboard::remove,
             onClearHistory = context.model.clipboard::clear,

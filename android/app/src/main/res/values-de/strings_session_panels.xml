@@ -7,4 +7,5 @@
     <string name="sources_mosaic_desktop_note">Die Wahl eines Schreibtischs schaltet den Bildschirm dieses Computers darauf um. Ein Bildschirm steht nur einmal in der Anordnung, also verschiebt die Wahl eines anderen seiner Schreibtische diese Kachel, statt eine hinzuzufügen.</string>
     <string name="sources_display">Display</string>
     <string name="sources_add_virtual_display">Virtuellen Bildschirm hinzufügen</string>
+    <string name="clipboard_concealed">Von der App ausgeblendet, aus der es kopiert wurde</string>
 </resources>

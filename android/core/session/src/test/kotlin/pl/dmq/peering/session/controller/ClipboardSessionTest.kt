@@ -58,6 +58,22 @@ class ClipboardSessionTest {
     }
 
     @Test
+    fun aSecretFromTheComputerIsMarkedAndNotKept() = runTest {
+        val rig = lanRig(ScriptedMac())
+        rig.controller.connect()
+        settle()
+
+        val payload = """{"concealed":true,"kind":"text","text":"hunter2"}"""
+        rig.mac.connections.single().deliver(Frame(MessageKind.ClipboardContent, payload.toByteArray()))
+        settle()
+        advanceTimeBy(PUBLISH_MILLIS)
+        runCurrent()
+
+        assertEquals(ClipboardContent.Text("hunter2", isConcealed = true), rig.controller.state.value.hostClipboard)
+        assertTrue(rig.controller.clipboardHistory.entries.value.isEmpty())
+    }
+
+    @Test
     fun aPictureIsSentAsChunksAndKept() = runTest {
         val png = ByteArray(40_000) { (it % 97).toByte() }
         val capable = lanRig(ScriptedMac())

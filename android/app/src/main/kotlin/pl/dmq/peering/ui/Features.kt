@@ -21,6 +21,7 @@ import pl.dmq.peering.ui.wiring.PreferencesDevicePreferences
 import pl.dmq.peering.ui.wiring.PreferencesMacroStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.launch
 import pl.dmq.peering.feature.stage.CachedMacWallpapers
 import pl.dmq.peering.feature.stage.WallpaperFiles
@@ -81,6 +82,7 @@ import pl.dmq.peering.session.screen.PhoneStreamChoices
 import pl.dmq.peering.ui.wiring.SessionPresence
 import pl.dmq.peering.ui.wiring.SurfacePicture
 import pl.dmq.peering.session.clipboard.ClipboardHistory
+import pl.dmq.peering.session.clipboard.ClipboardHistoryStore
 import pl.dmq.peering.session.hosts.HostMacAddresses
 import pl.dmq.peering.session.hosts.PersistedHostDirectory
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
@@ -153,6 +155,10 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     )
     private val sound = ComputerSound(graph.applicationContext).also { it.follow(scope, devicePrefs.prefs, processForeground()) }
     private val soundWanted = soundWanted(scope, devicePrefs.prefs, processForeground())
+    private val clipboardHistory = ClipboardHistory(
+        ClipboardHistoryStore(graph.sealedSecrets, PreferencesKeyValueStore(preferences, writes)),
+        writes = Dispatchers.IO.limitedParallelism(1).asExecutor(),
+    )
     val holder = SessionHolder(
         SessionPortsFactory(
             graph.sessions,
@@ -163,7 +169,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             lanAddresses,
             tailnetAddresses,
             hotspotAddresses,
-            ClipboardHistory(PreferencesKeyValueStore(preferences, writes)),
+            clipboardHistory,
             relayAllowance::relayReportedRemaining,
             wallpaperReceived = { hostId, jpeg ->
                 scope.launch(Dispatchers.IO) {
@@ -186,6 +192,8 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     private val wifiLatency = WifiLatencyLock(graph.applicationContext.getSystemService(WifiManager::class.java))
 
     init {
+        // At launch and not when the panel first opens, so an older build's copy does not stay in the preferences.
+        scope.launch(Dispatchers.IO) { clipboardHistory.open() }
         scope.launch { relayAllowance.trackSessions(relayInUse(holder.active)) }
         AgentAlerts(graph.applicationContext, holder.open, devicePrefs, processForeground()).start(scope)
         followRelayRemaining(graph.sessions, scope)

@@ -4,28 +4,57 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
-import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.wire.MAX_CLIPBOARD_IMAGE_BYTES
+import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicLong
 
 /**
  * What the phone kept of the clipboards that moved, newest first. Text survives a relaunch when a [store] is given,
  * as on the iPhone; pictures stay in memory, bounded by [imageBudgetBytes] across the list. A repeat moves to the top.
+ * A secret is never kept. [writes] runs the saves, one at a time and in order.
  */
 class ClipboardHistory(
-    private val store: KeyValueStore? = null,
+    private val store: ClipboardHistoryStore? = null,
     private val nowMillis: () -> Long = System::currentTimeMillis,
     private val limit: Int = DEFAULT_LIMIT,
     private val imageBudgetBytes: Int = DEFAULT_IMAGE_BUDGET_BYTES,
+    private val writes: Executor = Executor(Runnable::run),
 ) {
     private val nextId = AtomicLong(1)
-    private val mutable = MutableStateFlow(restore())
+    private val secret = ConcealedClipboard()
+    private var isLoaded = store == null
+    private val mutable = MutableStateFlow(emptyList<ClipboardEntry>())
     val entries: StateFlow<List<ClipboardEntry>> = mutable.asStateFlow()
 
+    /** Puts what was stored earlier behind what is already here. Tried again at each use, since the sealed store can refuse for a while. */
+    @Synchronized
+    fun open() {
+        if (isLoaded) return
+        val stored = store?.load() ?: return
+        isLoaded = true
+        val older = stored.map { ClipboardEntry(nextId.getAndIncrement(), ClipboardContent.Text(it.text), it.at, it.direction) }
+        val recorded = mutable.value
+        mutable.update { current ->
+            val fresh = older.filterNot { old -> secret.holds(old.content) || current.any { it.content == old.content } }
+            (current + fresh).take(limit)
+        }
+        if (recorded.isNotEmpty()) persist()
+    }
+
+    /** Files what the computer sent and answers with it as it is to be shown. */
+    fun received(content: ClipboardContent): ClipboardContent {
+        val shown = secret.received(content)
+        record(shown, ClipboardDirection.FROM_COMPUTER)
+        return shown
+    }
+
+    /** Marks something the phone holds as secret before it is sent. */
+    fun conceal(content: ClipboardContent) = secret.remember(content)
+
+    /** A secret an earlier build kept before it could tell is dropped. */
     fun record(content: ClipboardContent, direction: ClipboardDirection) {
+        open()
+        if (content.isConcealed || secret.holds(content)) return forget { it.content.holdsTheSameAs(content) }
         if (!remembers(content)) return
         val entry = ClipboardEntry(nextId.getAndIncrement(), content, nowMillis(), direction)
         mutable.update { current -> withinBudget((listOf(entry) + current.filterNot { it.content == content }).take(limit)) }
@@ -33,12 +62,18 @@ class ClipboardHistory(
     }
 
     fun remove(id: Long) {
-        mutable.update { current -> current.filterNot { it.id == id } }
-        persist()
+        open()
+        forget { it.id == id }
     }
 
     fun clear() {
-        mutable.value = emptyList()
+        open()
+        forget { true }
+    }
+
+    private fun forget(isForgotten: (ClipboardEntry) -> Boolean) {
+        if (mutable.value.none(isForgotten)) return
+        mutable.update { current -> current.filterNot(isForgotten) }
         persist()
     }
 
@@ -61,24 +96,15 @@ class ClipboardHistory(
     }
 
     private fun persist() {
-        val texts = mutable.value.mapNotNull { entry ->
-            (entry.content as? ClipboardContent.Text)?.let { Stored(it.text, entry.atMillis, entry.direction) }
+        val kept = store ?: return
+        writes.execute {
+            if (synchronized(this) { isLoaded }) kept.save(texts())
         }
-        store?.write(KEY, STORAGE.encodeToString(ListSerializer(Stored.serializer()), texts))
     }
 
-    private fun restore(): List<ClipboardEntry> {
-        val stored = store?.read(KEY) ?: return emptyList()
-        val texts = try {
-            STORAGE.decodeFromString(ListSerializer(Stored.serializer()), stored)
-        } catch (error: IllegalArgumentException) {
-            return emptyList()
-        }
-        return texts.take(limit).map { ClipboardEntry(nextId.getAndIncrement(), ClipboardContent.Text(it.text), it.at, it.direction) }
+    private fun texts(): List<StoredClipboardText> = mutable.value.mapNotNull { entry ->
+        (entry.content as? ClipboardContent.Text)?.let { StoredClipboardText(it.text, entry.atMillis, entry.direction) }
     }
-
-    @Serializable
-    private class Stored(val text: String, val at: Long, val direction: ClipboardDirection)
 
     companion object {
         const val DEFAULT_LIMIT = 25
@@ -86,8 +112,5 @@ class ClipboardHistory(
 
         /** The iPhone keeps no text over this, since the stored list is decoded in full at every launch. */
         const val MAX_TEXT_BYTES = 100_000
-
-        private const val KEY = "clipboard_history"
-        private val STORAGE = Json { ignoreUnknownKeys = true }
     }
 }

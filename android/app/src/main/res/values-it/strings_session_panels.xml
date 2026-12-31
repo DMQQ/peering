@@ -7,4 +7,5 @@
     <string name="sources_mosaic_desktop_note">Scegliere una scrivania porta lo schermo di quel computer su di essa. Uno schermo compare una sola volta nella disposizione, quindi sceglierne un\'altra scrivania sposta quel riquadro invece di aggiungerne uno.</string>
     <string name="sources_display">Display</string>
     <string name="sources_add_virtual_display">Aggiungi un display virtuale</string>
+    <string name="clipboard_concealed">Nascosto dall’app da cui è stato copiato</string>
 </resources>

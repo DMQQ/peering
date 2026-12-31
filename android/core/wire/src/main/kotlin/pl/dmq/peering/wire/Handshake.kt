@@ -120,7 +120,16 @@ data class NoticePayload(
 
 /** What the host's clipboard holds. An older host sends only [text], with no [kind]: absent means text. [image] is padded base64 PNG. */
 @Serializable
-data class ClipboardPayload(val kind: String? = null, val text: String? = null, val image: String? = null) {
+data class ClipboardPayload(
+    val kind: String? = null,
+    val text: String? = null,
+    val image: String? = null,
+    /** Absent unless true. */
+    val concealed: Boolean? = null,
+) {
+    /** The app it was copied from marked it as secret, as password managers do: it may be pasted, never shown or kept. */
+    val isConcealed: Boolean get() = concealed ?: false
+
     /** False for a kind a newer host invented: such a clipboard is ignored, never read as text. */
     val hasKnownKind: Boolean get() = kind == null || kind == "text" || kind == "image"
 

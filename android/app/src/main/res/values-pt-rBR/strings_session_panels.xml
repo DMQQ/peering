@@ -7,4 +7,5 @@
     <string name="sources_mosaic_desktop_note">Escolher uma mesa troca a tela desse computador para ela. Uma tela aparece uma vez no arranjo, então escolher outra de suas mesas move esse bloco em vez de adicionar um.</string>
     <string name="sources_display">Tela</string>
     <string name="sources_add_virtual_display">Adicionar um monitor virtual</string>
+    <string name="clipboard_concealed">Oculto pelo app de onde foi copiado</string>
 </resources>

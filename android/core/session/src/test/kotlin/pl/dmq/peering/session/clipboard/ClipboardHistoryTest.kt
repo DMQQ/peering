@@ -1,18 +1,24 @@
 package pl.dmq.peering.session.clipboard
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.session.agent.MemoryStore
 import pl.dmq.peering.session.clipboard.ClipboardDirection.FROM_COMPUTER
 import pl.dmq.peering.session.clipboard.ClipboardDirection.TO_COMPUTER
-import pl.dmq.peering.session.ports.KeyValueStore
+import pl.dmq.peering.session.ports.StoredRead
+import pl.dmq.peering.session.testing.FakeSecretStore
 import pl.dmq.peering.wire.MAX_CLIPBOARD_IMAGE_BYTES
 
 class ClipboardHistoryTest {
     private var now = 1_000L
-    private val store = MemoryStore()
+    private val secrets = FakeSecretStore()
+    private val settings = MemoryStore()
+    private val store = ClipboardHistoryStore(secrets, settings)
 
-    private fun history(limit: Int = 25, imageBudget: Int = 1_000, kept: KeyValueStore? = null) =
+    private fun history(limit: Int = 25, imageBudget: Int = 1_000, kept: ClipboardHistoryStore? = null) =
         ClipboardHistory(kept, { now }, limit, imageBudget)
 
     private fun ClipboardHistory.texts() = entries.value.map { (it.content as ClipboardContent.Text).text }
@@ -112,7 +118,7 @@ class ClipboardHistoryTest {
         first.record(image(10), FROM_COMPUTER)
         first.record(text("b"), TO_COMPUTER)
 
-        val second = history(kept = store)
+        val second = history(kept = store).apply { open() }
 
         assertEquals(listOf("b", "a"), second.texts())
         assertEquals(TO_COMPUTER, second.entries.value.first().direction)
@@ -124,23 +130,84 @@ class ClipboardHistoryTest {
         first.record(text("a"), FROM_COMPUTER)
         first.clear()
 
-        assertTrue(history(kept = store).entries.value.isEmpty())
+        assertTrue(history(kept = store).apply { open() }.entries.value.isEmpty())
     }
 
     @Test
-    fun anUnreadableStoreStartsEmpty() {
-        store.write("clipboard_history", "{nope")
+    fun aDamagedStoreStartsOverAndLeavesNoCopyOfWhatMayHoldAPassword() {
+        secrets.put(KEY, "{nope".encodeToByteArray())
+        val history = history(kept = store)
+        history.record(text("a"), FROM_COMPUTER)
 
-        assertTrue(history(kept = store).entries.value.isEmpty())
+        assertEquals(listOf("a"), history(kept = store).apply { open() }.texts())
+        assertNull(secrets.stored("$KEY.unreadable"))
     }
 
-    private class MemoryStore : KeyValueStore {
-        private val values = mutableMapOf<String, String>()
+    @Test
+    fun aStoreThatCannotBeReadForNowIsNotSavedOverAndItsTextsReturn() {
+        history(kept = store).record(text("kept"), FROM_COMPUTER)
+        secrets.unreadable = StoredRead.Unreadable(permanent = false)
+        val history = history(kept = ClipboardHistoryStore(secrets, settings))
+        history.record(text("copied meanwhile"), FROM_COMPUTER)
+        assertEquals(listOf("copied meanwhile"), history.texts())
 
-        override fun read(key: String): String? = values[key]
+        secrets.unreadable = null
+        history.open()
+        assertEquals(listOf("copied meanwhile", "kept"), history.texts())
+        assertEquals(listOf("copied meanwhile", "kept"), ClipboardHistoryStore(secrets, settings).load()!!.map { it.text })
+    }
 
-        override fun write(key: String, value: String) {
-            values[key] = value
-        }
+    @Test
+    fun anOlderBuildsHistoryMovesOutOfTheSettings() {
+        settings.write("clipboard_history", OLD)
+        val history = history(kept = store).apply { open() }
+
+        assertEquals(listOf("old"), history.texts())
+        assertEquals(700L, history.entries.value.single().atMillis)
+        assertEquals("", settings.read("clipboard_history"))
+        assertEquals(listOf("old"), history(kept = store).apply { open() }.texts())
+    }
+
+    @Test
+    fun theOldCopyStaysWhenTheSealedStoreTakesNothing() {
+        settings.write("clipboard_history", OLD)
+        secrets.writesSucceed = false
+        history(kept = store).open()
+        assertEquals(OLD, settings.read("clipboard_history"))
+    }
+
+    @Test
+    fun aSecretIsShownAsOneAndNeverKeptEvenWhenItComesBackUnmarked() {
+        val history = history(kept = store)
+        history.record(text("hunter2"), FROM_COMPUTER)
+        history.record(text("hello"), FROM_COMPUTER)
+
+        assertTrue(history.received(text("hunter2").concealed()).isConcealed)
+        history.record(text("hunter2"), TO_COMPUTER)
+        assertTrue(history.received(text("hunter2")).isConcealed)
+        assertFalse(history.received(text("hello")).isConcealed)
+
+        assertEquals(listOf("hello"), history.texts())
+        assertFalse("hunter2" in secrets.stored(KEY)!!)
+    }
+
+    @Test
+    fun aSecretPictureIsNotKept() {
+        val history = history()
+        assertTrue(history.received(image(10).concealed()).isConcealed)
+        history.record(image(10), TO_COMPUTER)
+        assertTrue(history.entries.value.isEmpty())
+    }
+
+    @Test
+    fun anEmptySecretDoesNotHideAnEmptyClipboard() {
+        val history = history()
+        history.received(text("").concealed())
+        assertFalse(history.received(text("")).isConcealed)
+    }
+
+    private companion object {
+        const val KEY = "clipboard-history"
+        const val OLD = """[{"text":"old","at":700,"direction":"FROM_COMPUTER"}]"""
     }
 }

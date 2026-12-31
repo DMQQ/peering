@@ -4,6 +4,7 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import pl.dmq.peering.session.ports.SecretStore
+import pl.dmq.peering.session.storage.DamagedValue
 import pl.dmq.peering.session.storage.StoredSlot
 import pl.dmq.peering.ssh.SshJson
 
@@ -12,7 +13,7 @@ import pl.dmq.peering.ssh.SshJson
  * change reads first and refuses, damaged or not, so a save never replaces what it could not see.
  */
 internal class SealedEntries<V : Any>(secrets: SecretStore, key: String, value: KSerializer<V>) {
-    private val slot = StoredSlot(secrets, key, MapSerializer(String.serializer(), value), SshJson, replacesDamaged = false)
+    private val slot = StoredSlot(secrets, key, MapSerializer(String.serializer(), value), SshJson, DamagedValue.REFUSE)
 
     /** Null while the entries cannot be read, which is not the same as there being none. */
     fun load(): Map<String, V>? = when (val loaded = slot.load()) {

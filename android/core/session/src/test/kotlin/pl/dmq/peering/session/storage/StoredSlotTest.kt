@@ -19,7 +19,7 @@ class StoredSlotTest {
     private val setting = StoredSlot(settings, KEY, Note.serializer())
     private val secrets = FakeSecretStore()
     private val sealed = StoredSlot(secrets, KEY, Note.serializer())
-    private val strict = StoredSlot(secrets, KEY, Note.serializer(), replacesDamaged = false)
+    private val strict = StoredSlot(secrets, KEY, Note.serializer(), whenDamaged = DamagedValue.REFUSE)
 
     private fun seal(text: String) = secrets.put(KEY, text.encodeToByteArray())
 

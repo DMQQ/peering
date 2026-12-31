@@ -9,19 +9,19 @@ import pl.dmq.peering.session.ports.StoredRead
 /**
  * One value kept as JSON in one place. A value that is there but cannot be read is never taken for an empty one: while
  * the failure may pass every write is refused, and a damaged value is copied aside before the first write over it.
- * With [replacesDamaged] false a damaged value refuses writes too.
+ * [whenDamaged] says otherwise for the values that must not be replaced, or not be copied.
  */
 class StoredSlot<T : Any>(
     private val backing: SlotBacking,
     private val serializer: KSerializer<T>,
     private val json: Json = Json,
-    private val replacesDamaged: Boolean = true,
+    private val whenDamaged: DamagedValue = DamagedValue.KEEP_ASIDE,
 ) {
     constructor(store: KeyValueStore, key: String, serializer: KSerializer<T>, json: Json = Json) :
         this(SettingBacking(store, key), serializer, json)
 
-    constructor(secrets: SecretStore, key: String, serializer: KSerializer<T>, json: Json = Json, replacesDamaged: Boolean = true) :
-        this(SealedBacking(secrets, key), serializer, json, replacesDamaged)
+    constructor(secrets: SecretStore, key: String, serializer: KSerializer<T>, json: Json = Json, whenDamaged: DamagedValue = DamagedValue.KEEP_ASIDE) :
+        this(SealedBacking(secrets, key), serializer, json, whenDamaged)
 
     sealed interface Loaded<out T> {
         data object Nothing : Loaded<kotlin.Nothing>
@@ -65,5 +65,9 @@ class StoredSlot<T : Any>(
     }
 
     private fun mayReplace(unreadable: Loaded.Unreadable): Boolean =
-        unreadable.permanent && replacesDamaged && backing.keepAside()
+        unreadable.permanent && when (whenDamaged) {
+            DamagedValue.KEEP_ASIDE -> backing.keepAside()
+            DamagedValue.REFUSE -> false
+            DamagedValue.DISCARD -> true
+        }
 }

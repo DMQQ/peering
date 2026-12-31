@@ -3,7 +3,9 @@ package pl.dmq.peering.wire
 import kotlinx.serialization.decodeFromString
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ClipboardPayloadTest {
@@ -19,6 +21,15 @@ class ClipboardPayloadTest {
         val payload = WireJson.decodeFromString<ClipboardPayload>("""{"text":"hello"}""")
 
         assertEquals("hello", payload.plainText)
+    }
+
+    @Test
+    fun aMarkForSecretContentIsReadAndItsAbsenceIsNotOne() {
+        val secret = WireJson.decodeFromString<ClipboardPayload>("""{"concealed":true,"kind":"text","text":"copied"}""")
+
+        assertTrue(secret.isConcealed)
+        assertFalse(WireJson.decodeFromString<ClipboardPayload>("""{"kind":"text","text":"copied"}""").isConcealed)
+        assertEquals("""{"kind":"text","text":"copied"}""", WireJson.encodeToString(ClipboardPayload.serializer(), secret.copy(concealed = null)))
     }
 
     @Test

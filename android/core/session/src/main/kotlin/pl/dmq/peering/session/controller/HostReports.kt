@@ -1,7 +1,6 @@
 package pl.dmq.peering.session.controller
 
 import pl.dmq.peering.session.clipboard.ClipboardContent
-import pl.dmq.peering.session.clipboard.ClipboardDirection
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.files.FileOfferInbox
 import pl.dmq.peering.wire.FrontmostApp
@@ -76,10 +75,7 @@ internal class HostReports(private val history: ClipboardHistory) {
                 passwordPromptDisplayId = event.displayId
                 passwordPromptText = event.text
             }
-            is SessionEvent.HostClipboard -> {
-                clipboard = event.content
-                history.record(event.content, ClipboardDirection.FROM_COMPUTER)
-            }
+            is SessionEvent.HostClipboard -> clipboard = history.received(event.content)
             is SessionEvent.HostPointerMoved -> pointer = HostPointer(event.point, (pointer?.serial ?: 0) + 1)
             is SessionEvent.HostTextFocus -> {
                 textFocus = HostTextFocus(event.focus.isEditable, (textFocus?.serial ?: 0) + 1)

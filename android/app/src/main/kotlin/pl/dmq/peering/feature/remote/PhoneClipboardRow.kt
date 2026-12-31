@@ -34,22 +34,31 @@ internal fun PhoneClipboardRow(
         onConfirmed()
         content?.let(onSent)
     }
+    fun marked(content: ClipboardContent): ClipboardContent {
+        if (!phone.isConcealed) return content
+        actions.onConceal(content)
+        return content.concealed()
+    }
     fun sendImage(paste: Boolean) {
         val uri = manager.imageUri() ?: return
         scope.launch {
             when (val read = ClipboardImages.readPng(context, uri)) {
-                is ImageRead.Png -> report(actions.onSendImage(read.bytes, paste).feedback(), ClipboardContent.Image(read.bytes))
+                is ImageRead.Png -> {
+                    val content = marked(ClipboardContent.Image(read.bytes))
+                    report(actions.onSendImage(read.bytes, paste).feedback(), content)
+                }
                 is ImageRead.TooLarge -> report(ClipboardFeedback.TooLarge(read.bytes), null)
                 ImageRead.Unreadable -> report(ClipboardFeedback.Silent, null)
             }
         }
     }
     fun sendText(send: (String) -> Unit) {
-        val text = (phone as? PhoneClip.Text)?.known ?: manager.readText(context) ?: return
+        val text = (phone as? PhoneClip.Text)?.known ?: manager.readText(context, remembers = !phone.isConcealed) ?: return
         val oversize = ClipboardTextLimit.oversizeBytes(text)
         if (oversize != null) return report(ClipboardFeedback.TextTooLong(oversize), null)
+        val content = marked(ClipboardContent.Text(text))
         send(text)
-        report(ClipboardFeedback.Confirmed, ClipboardContent.Text(text))
+        report(ClipboardFeedback.Confirmed, content)
     }
     val canSend = actions.ready && (phone is PhoneClip.Text || phone is PhoneClip.Image)
     ClipboardRow(
@@ -82,6 +91,7 @@ private fun phoneDetail(phone: PhoneClip, feedback: ClipboardFeedback): String {
             stringResource(R.string.clipboard_text_too_long, size(feedback.bytes), size(ClipboardTextLimit.MAXIMUM_ENCODED_BYTES))
         feedback is ClipboardFeedback.Unsupported -> stringResource(R.string.clipboard_image_unsupported)
         phone == PhoneClip.Empty -> stringResource(R.string.clipboard_nothing_copied)
+        phone.isConcealed && (phone as? PhoneClip.Text)?.known == null -> stringResource(R.string.clipboard_concealed)
         phone is PhoneClip.Image -> stringResource(R.string.clipboard_image_copied)
         phone is PhoneClip.Text -> phone.known ?: stringResource(R.string.clipboard_foreign_text)
         else -> stringResource(R.string.clipboard_other_copied)

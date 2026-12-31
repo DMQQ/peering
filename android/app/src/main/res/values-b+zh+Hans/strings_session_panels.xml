@@ -7,4 +7,5 @@
     <string name="sources_mosaic_desktop_note">选择桌面会将那台电脑的屏幕切换到该桌面。一块屏幕在排列中只出现一次，因此选择它的另一个桌面会移动那个图块，而不是新增一个。</string>
     <string name="sources_display">显示器</string>
     <string name="sources_add_virtual_display">添加虚拟显示器</string>
+    <string name="clipboard_concealed">已被来源 App 隐藏</string>
 </resources>

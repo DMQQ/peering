@@ -107,7 +107,7 @@ internal class FrameRouter(
         val clipboard = HandshakeFrames.decode(frame, ClipboardPayload.serializer())?.takeIf { it.hasKnownKind } ?: return emptyList()
         val png = clipboard.pngBytes
         val content = if (png != null) ClipboardContent.Image(png) else ClipboardContent.Text(clipboard.plainText.orEmpty())
-        return listOf(SessionEvent.HostClipboard(content))
+        return listOf(SessionEvent.HostClipboard(if (clipboard.isConcealed) content.concealed() else content))
     }
 
     /** A picture from the computer is chunked like the picture stream is, and must not reach that stream's reassembler. */

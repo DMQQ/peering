@@ -20,6 +20,7 @@ import pl.dmq.peering.feature.remote.HubEntry
 import pl.dmq.peering.feature.remote.MacroStore
 import pl.dmq.peering.feature.remote.QualityPort
 import pl.dmq.peering.feature.remote.RemoteModel
+import pl.dmq.peering.session.clipboard.ClipboardContent
 import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.feature.remote.StatusPillMemory
 import pl.dmq.peering.feature.remote.RemoteUiState
@@ -76,6 +77,8 @@ internal class ControllerRemoteModel(
 
     override val clipboard: ClipboardPort = object : ClipboardPort {
         override val history = controller.clipboardHistory.entries
+
+        override fun conceal(content: ClipboardContent) = controller.clipboardHistory.conceal(content)
 
         override fun sendImage(png: ByteArray) = controller.sendClipboardImage(png)
 

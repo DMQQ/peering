@@ -3,6 +3,7 @@ package pl.dmq.peering.feature.remote
 import android.view.Surface
 import androidx.compose.runtime.mutableStateOf
 import kotlinx.coroutines.flow.MutableStateFlow
+import pl.dmq.peering.session.clipboard.ClipboardContent
 import pl.dmq.peering.session.clipboard.ClipboardEntry
 import pl.dmq.peering.session.clipboard.ClipboardPush
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +52,8 @@ class RemoteActionsTest {
             override fun remove(id: String) = true
         }
         override val clipboard = object : ClipboardPort {
+            override fun conceal(content: ClipboardContent) = Unit
+
             override val history = MutableStateFlow(emptyList<ClipboardEntry>())
             override fun sendImage(png: ByteArray) = ClipboardPush.Sent
             override fun remove(id: Long) = Unit
