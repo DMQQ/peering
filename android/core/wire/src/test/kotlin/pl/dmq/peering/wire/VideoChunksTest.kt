@@ -91,6 +91,26 @@ class VideoChunksTest {
         assertEquals(Frame(MessageKind.VideoFrame, payload(1500)), done)
     }
 
+    /** A network that reorders packets delivers the tail of a lost picture inside the next one. */
+    @Test
+    fun aLatePieceOfAnOlderPictureDoesNotThrowAwayTheNewerOne() {
+        for ((older, newer) in listOf(1L to 2L, 0xFFFF_FFFFL to 0L)) {
+            val first = VideoChunkEncoder.encode(MessageKind.VideoFrame, payload(30), older, 8)
+            val second = VideoChunkEncoder.encode(MessageKind.VideoFrame, payload(40), newer, 8)
+            val reassembler = VideoChunkReassembler()
+            val delivered = (first.take(2) + second.take(3) + first.takeLast(1) + second.drop(3)).mapNotNull(reassembler::ingest)
+            assertEquals("$older then $newer", listOf(Frame(MessageKind.VideoFrame, payload(40))), delivered)
+        }
+    }
+
+    @Test
+    fun aSenderThatStartsCountingAgainIsNotTakenForALatePiece() {
+        val reassembler = VideoChunkReassembler()
+        reassembler.ingest(VideoChunkEncoder.encode(MessageKind.VideoFrame, payload(30), 500, 8)[0])
+        val delivered = VideoChunkEncoder.encode(MessageKind.VideoFrame, payload(40), 1, 8).mapNotNull(reassembler::ingest)
+        assertEquals(listOf(Frame(MessageKind.VideoFrame, payload(40))), delivered)
+    }
+
     @Test
     fun aPieceWithAContradictingKindIsIgnored() {
         val reassembler = VideoChunkReassembler()

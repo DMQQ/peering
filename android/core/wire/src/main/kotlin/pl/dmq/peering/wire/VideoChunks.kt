@@ -20,6 +20,9 @@ val ALLOWED_PARITY_GROUPS = 3..32
 private const val MAX_CHUNK_COUNT = 0xFFFF
 private const val MAX_FRAME_ID = 0xFFFF_FFFFL
 
+/** How far back a piece still counts as late. A sender that starts counting again also goes backwards, and must not be ignored for long. */
+private const val LATE_WINDOW = 8L
+
 sealed class ChunkException(message: String) : RuntimeException(message)
 
 class TruncatedHeader(val have: Int) : ChunkException("chunk header truncated: have $have bytes")
@@ -97,6 +100,7 @@ class VideoChunkReassembler(private val maxReassembled: Int = MAX_REASSEMBLED_BY
     fun ingest(frame: Frame): Frame? {
         val chunk = ChunkHeader.parse(frame.payload)
         if (chunk.frameId == completedFrameId) return null
+        assembly?.let { if (isLate(chunk.frameId, after = it.frameId)) return null }
         val current = assembly?.takeIf { it.frameId == chunk.frameId }
             ?: Assembly(chunk.frameId, chunk.kind, chunk.count).also { assembly = it }
         if (current.kind != chunk.kind || current.count != chunk.count) return null
@@ -117,6 +121,9 @@ class VideoChunkReassembler(private val maxReassembled: Int = MAX_REASSEMBLED_BY
         completedFrameId = current.frameId
         return Frame(current.kind, current.join())
     }
+
+    /** Numbers wrap, so "older" is a short distance backwards and not a smaller number. */
+    private fun isLate(candidate: Long, after: Long): Boolean = ((after - candidate) and MAX_FRAME_ID) in 1..LATE_WINDOW
 
     private class Assembly(val frameId: Long, val kind: MessageKind, val count: Int) {
         val parts = HashMap<Int, ByteArray>()
