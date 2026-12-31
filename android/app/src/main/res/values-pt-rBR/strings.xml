@@ -195,7 +195,7 @@
     <string name="settings_unnamed_host">Um computador</string>
     <string name="settings_forget">Esquecer</string>
     <string name="settings_forget_title">Esquecer este computador?</string>
-    <string name="settings_forget_text">Este computador será removido dos computadores confiáveis. Você pode pareá-lo de novo a qualquer momento.</string>
+    <string name="settings_forget_text">Tudo o que está guardado aqui sobre este Mac é apagado. Um Mac com o Peering mais recente também desfaz o pareamento deste dispositivo, encerra seus terminais e agentes e apaga seus chats e rotinas.</string>
     <string name="settings_forget_confirm">Esquecer</string>
     <string name="settings_forget_failed">Não foi possível esquecer este computador. Tente de novo.</string>
     <string name="settings_cancel">Cancelar</string>

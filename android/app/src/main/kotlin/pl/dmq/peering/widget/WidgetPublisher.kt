@@ -110,6 +110,12 @@ class WidgetPublisher internal constructor(
         return next
     }
 
+    /** The routines shown are those of the computer used last. */
+    suspend fun clearRoutines() {
+        store.write(RoutinesSnapshot())
+        refresh { RoutinesWidget().updateAll(appContext) }
+    }
+
     suspend fun redrawMacs() = refresh {
         QuickConnectWidget().updateAll(appContext)
         MacStatusWidget().updateAll(appContext)

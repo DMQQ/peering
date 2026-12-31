@@ -76,7 +76,10 @@ internal class SessionPortsFactory(
             },
             tailnetReached = tailnetAddresses::remember,
             currentTarget = currentTarget,
-            hostAnnounced = hostAddresses::record,
+            hostAnnounced = { hostId, addresses ->
+                // A session saying goodbye to a computer just forgotten may still hear from it.
+                if (hostId in sessions.pins.hostIds()) hostAddresses.record(hostId, addresses)
+            },
             readsWallpaper = true,
             wallpaperReceived = wallpaperReceived,
             clipboardHistory = clipboardHistory,

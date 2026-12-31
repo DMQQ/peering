@@ -59,7 +59,7 @@
     <string name="mac_save">Sichern</string>
     <string name="mac_cancel">Abbrechen</string>
     <string name="mac_forget_title">Diesen Mac entfernen?</string>
-    <string name="mac_forget_text">Dieser Mac wird aus den vertrauenswürdigen Macs entfernt. Du kannst ihn jederzeit erneut koppeln.</string>
+    <string name="mac_forget_text">Alles, was hier über diesen Mac gespeichert ist, wird gelöscht. Ein Mac mit dem neuesten Peering entkoppelt auch dieses Gerät, beendet dessen Terminals und Agenten und löscht dessen Chats und Routinen.</string>
     <string name="mac_agents">Agenten</string>
     <string name="mac_terminals">Terminals</string>
     <string name="mac_files">Dateien</string>

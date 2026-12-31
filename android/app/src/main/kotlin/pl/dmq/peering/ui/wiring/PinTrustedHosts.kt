@@ -11,14 +11,11 @@ import pl.dmq.peering.session.ports.PinStore
 internal class PinTrustedHosts(
     private val pins: PinStore,
     private val directory: HostDirectory,
+    private val forgetComputer: (hostId: String) -> Boolean,
 ) : TrustedHostStore {
     override fun trustedHosts(): Flow<List<TrustedHost>> = directory.known.map { known ->
         pins.hostIds().map { TrustedHost(id = it, name = known[it]?.name) }
     }
 
-    override fun forget(hostId: String): Boolean {
-        val removed = pins.remove(hostId)
-        if (removed) directory.forget(hostId)
-        return removed
-    }
+    override fun forget(hostId: String): Boolean = forgetComputer(hostId)
 }

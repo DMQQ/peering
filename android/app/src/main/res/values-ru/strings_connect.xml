@@ -59,7 +59,7 @@
     <string name="mac_save">Сохранить</string>
     <string name="mac_cancel">Отмена</string>
     <string name="mac_forget_title">Забыть этот Mac?</string>
-    <string name="mac_forget_text">Этот Mac будет удалён из доверенных. Вы можете связать его снова в любой момент.</string>
+    <string name="mac_forget_text">Всё, что сохранено здесь об этом Mac, будет удалено. Mac с последней версией Peering также разорвёт связь с этим устройством, остановит его терминалы и агентов и удалит его чаты и расписания.</string>
     <string name="mac_agents">Агенты</string>
     <string name="mac_terminals">Терминалы</string>
     <string name="mac_files">Файлы</string>

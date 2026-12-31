@@ -59,7 +59,7 @@
     <string name="mac_save">Salvar</string>
     <string name="mac_cancel">Cancelar</string>
     <string name="mac_forget_title">Esquecer este Mac?</string>
-    <string name="mac_forget_text">Este Mac será removido dos Macs confiáveis. Você pode pareá-lo de novo quando quiser.</string>
+    <string name="mac_forget_text">Tudo o que está guardado aqui sobre este Mac é apagado. Um Mac com o Peering mais recente também desfaz o pareamento deste dispositivo, encerra seus terminais e agentes e apaga seus chats e rotinas.</string>
     <string name="mac_agents">Agentes</string>
     <string name="mac_terminals">Terminais</string>
     <string name="mac_files">Arquivos</string>

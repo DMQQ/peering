@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import pl.dmq.peering.feature.stage.CachedMacWallpapers
 import pl.dmq.peering.feature.stage.WallpaperFiles
 import pl.dmq.peering.AppGraph
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import pl.dmq.peering.widget.WidgetPublisher
 import pl.dmq.peering.widget.WidgetSources
 import pl.dmq.peering.widget.lastConnectedMillis
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -61,6 +63,14 @@ import pl.dmq.peering.ui.wiring.PreferencesKeyValueStore
 import pl.dmq.peering.ui.wiring.PreferencesFirstRunStore
 import pl.dmq.peering.ui.wiring.PreferencesSettingsStore
 import pl.dmq.peering.ui.wiring.SessionHolder
+import pl.dmq.peering.ui.wiring.ComputerForgetting
+import pl.dmq.peering.ui.wiring.ComputerRecords
+import pl.dmq.peering.ui.wiring.ControlSockets
+import pl.dmq.peering.session.controller.QuietForget
+import pl.dmq.peering.session.hosts.OwedUnpairs
+import pl.dmq.peering.session.files.FolderMemory
+import pl.dmq.peering.session.hosts.UnpairDelivery
+import pl.dmq.peering.session.agent.guard.AgentGuardStore
 import pl.dmq.peering.billing.PlayBilling
 import pl.dmq.peering.billing.PlanOverride
 import pl.dmq.peering.session.relay.PurchaseRequirement
@@ -132,14 +142,14 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_application_favourites", Context.MODE_PRIVATE), writes)
     val deviceId: String = graph.sessions.identity.clientId
     val hostNames = PersistedHostDirectory(PreferencesKeyValueStore(preferences, writes))
-    val trusted = PinTrustedHosts(graph.sessions.pins, hostNames)
+    val trusted = PinTrustedHosts(graph.sessions.pins, hostNames) { forgetting.forget(it) }
     val hostMacs = HostMacAddresses(PreferencesKeyValueStore(preferences, writes))
     val lanAddresses = RememberedLanAddresses(PreferencesKeyValueStore(preferences, writes))
     val tailnetAddresses = RememberedLanAddresses.tailnet(PreferencesKeyValueStore(preferences, writes))
     val hotspotAddresses = RememberedLanAddresses.hotspot(PreferencesKeyValueStore(preferences, writes))
     val phoneNetwork = ConnectivityPhoneNetwork(graph.applicationContext)
     val aliases = HostAliases(PreferencesKeyValueStore(preferences, writes)) { graph.sessions.pins.hostIds().toSet() }
-    val discovery = DiscoveryHostSource(graph.sessions.discovery, graph.sessions.pins, hostNames, lanAddresses, aliases, scope, hostMacs)
+    val discovery = DiscoveryHostSource(graph.sessions.discovery, graph.sessions.pins, hostNames, lanAddresses, aliases, scope, hostMacs) { forgetting.forget(it) }
     val billing: PlayBilling = PlayBilling(graph.applicationContext, scope, { graph.sessions.identity.publicKey }) { trialDays ->
         background.permission.onNotificationsTurnedOn()
         TrialReminderScheduler.schedule(graph.applicationContext, trialDays)
@@ -155,11 +165,24 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     )
     private val sound = ComputerSound(graph.applicationContext).also { it.follow(scope, devicePrefs.prefs, processForeground()) }
     private val soundWanted = soundWanted(scope, devicePrefs.prefs, processForeground())
+    private val quietForget = QuietForget(
+        graph.sessions.identity,
+        graph.sessions.random,
+        ControlSockets(graph.sessions.tls, graph.sessions.quic),
+    ) { devicePrefs.prefs.value.deviceName }
+    private val unpairs: UnpairDelivery = UnpairDelivery(
+        OwedUnpairs(PreferencesKeyValueStore(preferences, writes)),
+        graph.sessions.clock,
+        scope,
+        nearby = { discovery.nearby },
+        inUse = { holder.hostsInUse },
+        tell = { host, publicKey -> quietForget.tell(host.id, publicKey, host.address) },
+    )
     private val clipboardHistory = ClipboardHistory(
         ClipboardHistoryStore(graph.sealedSecrets, PreferencesKeyValueStore(preferences, writes)),
         writes = Dispatchers.IO.limitedParallelism(1).asExecutor(),
     )
-    val holder = SessionHolder(
+    val holder: SessionHolder = SessionHolder(
         SessionPortsFactory(
             graph.sessions,
             ComputerSoundSink(picture, sound),
@@ -172,7 +195,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             clipboardHistory,
             relayAllowance::relayReportedRemaining,
             wallpaperReceived = { hostId, jpeg ->
-                scope.launch(Dispatchers.IO) {
+                if (hostId in graph.sessions.pins.hostIds()) scope.launch(Dispatchers.IO) {
                     wallpapers.store(hostId, jpeg)
                     widgets.redrawMacs()
                 }
@@ -186,7 +209,18 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         scope,
         hostMacs,
         resume = launchResume,
+        unpairs = unpairs,
     )
+    private val records = ComputerRecords(
+        graph.sessions.pins, hostNames, aliases, hostMacs, listOf(lanAddresses, tailnetAddresses, hotspotAddresses), macPasswords,
+        sessionRecords, wallpapers, dockLayouts, folderRecents, sessionModes,
+        applications = applicationFavourites,
+        folders = FolderMemory(PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_files", Context.MODE_PRIVATE), writes)),
+        guard = AgentGuardStore(PreferencesKeyValueStore(preferences, writes)),
+        lastActivity, launchResume,
+        clearRoutines = { scope.launch { widgets.clearRoutines() } },
+    )
+    private val forgetting: ComputerForgetting = ComputerForgetting(graph.sessions.pins, holder, unpairs, records)
     val hostSettings = ControllerHostSettings(holder, streamChoices, scope)
     val background = BackgroundWiring(graph.applicationContext, scope, preferences, holder.active, holder.open, ::displayName, devicePrefs)
     private val wifiLatency = WifiLatencyLock(graph.applicationContext.getSystemService(WifiManager::class.java))
@@ -194,6 +228,13 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     init {
         // At launch and not when the panel first opens, so an older build's copy does not stay in the preferences.
         scope.launch(Dispatchers.IO) { clipboardHistory.open() }
+        scope.launch {
+            withContext(Dispatchers.Default) { graph.sessions.pins.hostIds() }
+            records.eraseLeftBehind(holder.hostsInUse)
+        }
+        scope.launch {
+            combine(discovery.nearbyHosts(), processForeground()) { _, inForeground -> inForeground }.collect { if (it) unpairs.deliver() }
+        }
         scope.launch { relayAllowance.trackSessions(relayInUse(holder.active)) }
         AgentAlerts(graph.applicationContext, holder.open, devicePrefs, processForeground()).start(scope)
         followRelayRemaining(graph.sessions, scope)

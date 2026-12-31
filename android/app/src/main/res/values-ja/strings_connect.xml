@@ -59,7 +59,7 @@
     <string name="mac_save">保存</string>
     <string name="mac_cancel">キャンセル</string>
     <string name="mac_forget_title">このMacを削除しますか？</string>
-    <string name="mac_forget_text">このMacは信頼済みのMacから削除されます。いつでも再度ペアリングできます。</string>
+    <string name="mac_forget_text">このMacについてここに保存されている情報はすべて削除されます。最新のPeeringを使用しているMacでは、このデバイスのペアリングも解除され、そのターミナルとエージェントが停止し、チャットとルーチンが削除されます。</string>
     <string name="mac_agents">エージェント</string>
     <string name="mac_terminals">ターミナル</string>
     <string name="mac_files">ファイル</string>

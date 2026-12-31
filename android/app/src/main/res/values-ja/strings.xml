@@ -174,7 +174,7 @@
     <string name="settings_unnamed_host">コンピュータ</string>
     <string name="settings_forget">削除</string>
     <string name="settings_forget_title">このコンピュータを削除しますか？</string>
-    <string name="settings_forget_text">このコンピュータは信頼済みのコンピュータから削除されます。いつでももう一度ペアリングできます。</string>
+    <string name="settings_forget_text">このMacについてここに保存されている情報はすべて削除されます。最新のPeeringを使用しているMacでは、このデバイスのペアリングも解除され、そのターミナルとエージェントが停止し、チャットとルーチンが削除されます。</string>
     <string name="settings_forget_confirm">削除</string>
     <string name="settings_forget_failed">このコンピュータを削除できませんでした。もう一度お試しください。</string>
     <string name="settings_cancel">キャンセル</string>

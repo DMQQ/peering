@@ -131,4 +131,20 @@ class SessionHolderTest {
         assertEquals(SessionPhase.Ended, first.controller.state.value.phase)
         holder.end()
     }
+
+    @Test
+    fun releasingAComputerEndsItsSessionAndLeavesTheOtherShown() = runTest {
+        val holder = holder(Opening(ports()))
+        val kept = holder.connect(ConnectTarget.Lan(PeerAddress("192.0.2.1", 51515), "kept"))
+        val gone = holder.connect(ConnectTarget.Lan(PeerAddress("192.0.2.2", 51515), "gone"))
+        runCurrent()
+        assertEquals(setOf("kept", "gone"), holder.hostsInUse)
+
+        assertNull("only a ready session can carry a goodbye", holder.release("gone"))
+        runCurrent()
+
+        assertEquals(SessionPhase.Ended, gone.controller.state.value.phase)
+        assertEquals(kept, holder.active.value)
+        assertEquals(setOf("kept"), holder.hostsInUse)
+    }
 }

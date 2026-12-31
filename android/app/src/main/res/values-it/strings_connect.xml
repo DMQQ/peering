@@ -59,7 +59,7 @@
     <string name="mac_save">Salva</string>
     <string name="mac_cancel">Annulla</string>
     <string name="mac_forget_title">Dimenticare questo Mac?</string>
-    <string name="mac_forget_text">Questo Mac verrà rimosso dai Mac attendibili. Puoi associarlo di nuovo in qualsiasi momento.</string>
+    <string name="mac_forget_text">Tutto ciò che è conservato qui su questo Mac viene eliminato. Un Mac con l\'ultima versione di Peering annulla anche l\'associazione di questo dispositivo, ne interrompe terminali e agenti ed elimina chat e routine.</string>
     <string name="mac_agents">Agenti</string>
     <string name="mac_terminals">Terminali</string>
     <string name="mac_files">File</string>

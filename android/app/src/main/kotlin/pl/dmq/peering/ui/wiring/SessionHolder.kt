@@ -16,6 +16,7 @@ import pl.dmq.peering.session.controller.ConnectTarget
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.hosts.HostDirectory
 import pl.dmq.peering.session.hosts.HostMacAddresses
+import pl.dmq.peering.session.hosts.UnpairDelivery
 
 /**
  * The sessions that are open, one of them shown. Connecting to another computer keeps the rest connected without their
@@ -28,6 +29,7 @@ internal class SessionHolder(
     private val scope: CoroutineScope,
     private val macAddresses: HostMacAddresses? = null,
     private val resume: LaunchResume? = null,
+    private val unpairs: UnpairDelivery? = null,
 ) {
     private val current = MutableStateFlow<ActiveSession?>(null)
     private val opened = MutableStateFlow<List<ActiveSession>>(emptyList())
@@ -50,14 +52,15 @@ internal class SessionHolder(
     }
 
     fun connect(target: ConnectTarget, takingOver: Boolean = false): ActiveSession {
-        opened.value.filterNot { it.isHolding }.forEach(::drop)
+        opened.value.filterNot { it.isHolding }.forEach { drop(it) }
         val same = opened.value.firstOrNull { target.hostId != null && it.target.hostId == target.hostId }
         if (same != null && same.target == target && !takingOver) {
             activate(same)
             return same
         }
-        same?.let(::drop)
+        same?.let { drop(it) }
         current.value?.setShown(false)
+        target.hostId?.let { unpairs?.pause(it) }
         val session = factory.open(target, scope)
         session.setShown(true)
         opened.value += session
@@ -83,10 +86,23 @@ internal class SessionHolder(
     }
 
     /** Ends one computer's session; if it was the one shown, another open one takes its place. */
-    fun close(session: ActiveSession) {
+    fun close(session: ActiveSession) = leave(session, ActiveSession::close)
+
+    /** Every computer a session is open or being opened with. */
+    val hostsInUse: Set<String> get() = opened.value.filter { it.isHolding }.mapNotNull { it.hostId }.toSet()
+
+    /** Takes every session with [hostId] off the list. One that is ready is returned still open, for the caller to say goodbye over and close. */
+    fun release(hostId: String): ActiveSession? {
+        val sessions = opened.value.filter { it.hostId == hostId }
+        val ready = sessions.firstOrNull { it.controller.state.value.phase is SessionPhase.Ready }
+        for (session in sessions) leave(session) { if (it !== ready) it.close() }
+        return ready
+    }
+
+    private fun leave(session: ActiveSession, closing: (ActiveSession) -> Unit) {
         if (session !in opened.value) return
         val wasShown = current.value === session
-        drop(session)
+        drop(session, closing)
         if (!wasShown) return
         val next = opened.value.lastOrNull { it.isHolding }
         if (next == null) resume?.ended() else activate(next)
@@ -95,15 +111,19 @@ internal class SessionHolder(
     fun end() {
         DebugLog.d(TAG) { "session ended by the user" }
         resume?.ended()
-        opened.value.forEach(::drop)
+        opened.value.forEach { drop(it) }
     }
 
-    private fun drop(session: ActiveSession) {
-        session.close()
+    private fun drop(session: ActiveSession, closing: (ActiveSession) -> Unit = ActiveSession::close) {
+        closing(session)
         watches.remove(session)?.forEach(Job::cancel)
         opened.value -= session
         if (current.value === session) current.value = null
     }
+
+    /** A computer dialled by address alone is known once its session is ready. */
+    private val ActiveSession.hostId: String?
+        get() = target.hostId ?: (controller.state.value.phase as? SessionPhase.Ready)?.hostId
 
     private val ActiveSession.isHolding: Boolean
         get() = controller.state.value.phase.let { it !is SessionPhase.Failed && it != SessionPhase.Ended }
@@ -119,6 +139,7 @@ internal class SessionHolder(
                 (session.target.hostId ?: ready.hostId)?.let {
                     directory.remember(it, ready.hostName, ready.path)
                     macAddresses?.remember(it, ready.macAddresses)
+                    unpairs?.paired(it)
                 }
             }
     }

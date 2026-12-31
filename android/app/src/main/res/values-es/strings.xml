@@ -182,7 +182,7 @@
     <string name="settings_unnamed_host">Un ordenador</string>
     <string name="settings_forget">Olvidar</string>
     <string name="settings_forget_title">¿Olvidar este ordenador?</string>
-    <string name="settings_forget_text">Este ordenador se quitará de los ordenadores de confianza. Puedes volver a emparejarlo cuando quieras.</string>
+    <string name="settings_forget_text">Se borra todo lo guardado aquí sobre este Mac. Un Mac con la última versión de Peering también desempareja este dispositivo, detiene sus terminales y agentes, y borra sus chats y rutinas.</string>
     <string name="settings_forget_confirm">Olvidar</string>
     <string name="settings_forget_failed">No se pudo olvidar este ordenador. Inténtalo de nuevo.</string>
     <string name="settings_cancel">Cancelar</string>

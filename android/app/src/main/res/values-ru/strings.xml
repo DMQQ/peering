@@ -203,7 +203,7 @@
     <string name="settings_unnamed_host">Компьютер</string>
     <string name="settings_forget">Забыть</string>
     <string name="settings_forget_title">Забыть этот компьютер?</string>
-    <string name="settings_forget_text">Этот компьютер будет удалён из доверенных. Вы сможете связать его снова в любой момент.</string>
+    <string name="settings_forget_text">Всё, что сохранено здесь об этом Mac, будет удалено. Mac с последней версией Peering также разорвёт связь с этим устройством, остановит его терминалы и агентов и удалит его чаты и расписания.</string>
     <string name="settings_forget_confirm">Забыть</string>
     <string name="settings_forget_failed">Не удалось забыть этот компьютер. Повторите попытку.</string>
     <string name="settings_cancel">Отмена</string>

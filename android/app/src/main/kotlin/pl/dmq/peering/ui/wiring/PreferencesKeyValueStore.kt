@@ -13,4 +13,6 @@ internal class PreferencesKeyValueStore(
     override fun write(key: String, value: String) {
         writes.save(preferences) { putString(key, value) }
     }
+
+    override fun remove(key: String) = writes.save(preferences) { remove(key) }
 }

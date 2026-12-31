@@ -187,7 +187,7 @@
     <string name="settings_unnamed_host">A computer</string>
     <string name="settings_forget">Forget</string>
     <string name="settings_forget_title">Forget this computer?</string>
-    <string name="settings_forget_text">This computer will be removed from trusted computers. You can pair it again at any time.</string>
+    <string name="settings_forget_text">Everything kept here about this Mac is deleted. A Mac with the latest Peering also unpairs this device, stops its terminals and agents, and deletes its chats and routines.</string>
     <string name="settings_forget_confirm">Forget</string>
     <string name="settings_forget_failed">This computer could not be forgotten. Try again.</string>
     <string name="settings_cancel">Cancel</string>

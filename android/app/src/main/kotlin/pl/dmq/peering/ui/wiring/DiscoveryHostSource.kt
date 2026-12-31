@@ -7,7 +7,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pl.dmq.peering.feature.connect.HostSource
@@ -29,7 +28,8 @@ internal class DiscoveryHostSource(
     private val lanAddresses: RememberedLanAddresses,
     private val aliases: HostAliases,
     private val scope: CoroutineScope,
-    private val macAddresses: HostMacAddresses? = null,
+    private val macAddresses: HostMacAddresses,
+    private val forgetComputer: (hostId: String) -> Boolean,
 ) : HostSource {
     private val found = MutableStateFlow<List<DiscoveredHost>>(emptyList())
     private var search: Job? = null
@@ -41,23 +41,19 @@ internal class DiscoveryHostSource(
     /** The address a nearby host was last seen at, or null when it is not on the network now. */
     fun addressOf(hostId: String): PeerAddress? = found.value.firstOrNull { it.id == hostId }?.address
 
+    /** The hosts on the network now. */
+    val nearby: List<DiscoveredHost> get() = found.value
+
     override fun nearbyHosts(): Flow<List<DiscoveredHost>> = found.asStateFlow()
 
     override fun pairedHosts(): Flow<List<PairedHost>> =
-        combine(directory.known, aliases.names, macAddresses?.known ?: flowOf(emptyMap())) { known, named, macs ->
+        combine(directory.known, aliases.names, macAddresses.known) { known, named, macs ->
             pins.hostIds().map { PairedHost(id = it, name = named[it] ?: known[it]?.name, canWake = macs[it].orEmpty().isNotEmpty()) }
         }
 
     override fun rename(hostId: String, name: String) = aliases.set(hostId, name)
 
-    override fun forget(hostId: String): Boolean {
-        val removed = pins.remove(hostId)
-        if (removed) {
-            directory.forget(hostId)
-            macAddresses?.forget(hostId)
-        }
-        return removed
-    }
+    override fun forget(hostId: String): Boolean = forgetComputer(hostId)
 
     override fun restartSearch() {
         search?.cancel()

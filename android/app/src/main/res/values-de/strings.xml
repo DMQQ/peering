@@ -182,7 +182,7 @@
     <string name="settings_unnamed_host">Ein Computer</string>
     <string name="settings_forget">Entfernen</string>
     <string name="settings_forget_title">Diesen Computer entfernen?</string>
-    <string name="settings_forget_text">Dieser Computer wird aus den vertrauten Computern entfernt. Du kannst ihn jederzeit erneut koppeln.</string>
+    <string name="settings_forget_text">Alles, was hier über diesen Mac gespeichert ist, wird gelöscht. Ein Mac mit dem neuesten Peering entkoppelt auch dieses Gerät, beendet dessen Terminals und Agenten und löscht dessen Chats und Routinen.</string>
     <string name="settings_forget_confirm">Entfernen</string>
     <string name="settings_forget_failed">Dieser Computer konnte nicht entfernt werden. Versuche es noch einmal.</string>
     <string name="settings_cancel">Abbrechen</string>

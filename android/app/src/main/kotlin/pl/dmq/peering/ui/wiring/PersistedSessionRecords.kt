@@ -26,6 +26,11 @@ internal class PersistedSessionRecords(
         writes.saveTextLater(preferences, KEY) { SessionHistory.toJson(records) }
     }
 
+    fun forget(hostId: String) {
+        history.forget(hostId)
+        refresh()
+    }
+
     companion object {
         private const val KEY = "session_history"
         private const val TAG = "PeeringSession"

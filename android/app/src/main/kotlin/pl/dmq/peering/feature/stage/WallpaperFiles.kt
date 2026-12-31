@@ -28,6 +28,11 @@ internal class WallpaperFiles(
     @Synchronized
     fun read(hostId: String): ByteArray? = fileFor(hostId).takeIf { it.isFile }?.readBytes()
 
+    @Synchronized
+    fun delete(hostId: String) {
+        fileFor(hostId).delete()
+    }
+
     private fun evictOldest() {
         val kept = directory.listFiles { file -> file.name.endsWith(SUFFIX) }.orEmpty().sortedBy { it.lastModified() }
         kept.take((kept.size - maxFiles).coerceAtLeast(0)).forEach { it.delete() }

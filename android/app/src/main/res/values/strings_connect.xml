@@ -59,7 +59,7 @@
     <string name="mac_save">Save</string>
     <string name="mac_cancel">Cancel</string>
     <string name="mac_forget_title">Forget this Mac?</string>
-    <string name="mac_forget_text">This Mac will be removed from Trusted Macs. You can re-pair it at any time.</string>
+    <string name="mac_forget_text">Everything kept here about this Mac is deleted. A Mac with the latest Peering also unpairs this device, stops its terminals and agents, and deletes its chats and routines.</string>
     <string name="mac_agents">Agents</string>
     <string name="mac_terminals">Terminals</string>
     <string name="mac_files">Files</string>

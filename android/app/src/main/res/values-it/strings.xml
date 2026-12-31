@@ -182,7 +182,7 @@
     <string name="settings_unnamed_host">Un computer</string>
     <string name="settings_forget">Dimentica</string>
     <string name="settings_forget_title">Dimenticare questo computer?</string>
-    <string name="settings_forget_text">Questo computer verrà rimosso dai computer attendibili. Puoi abbinarlo di nuovo in qualsiasi momento.</string>
+    <string name="settings_forget_text">Tutto ciò che è conservato qui su questo Mac viene eliminato. Un Mac con l\'ultima versione di Peering annulla anche l\'associazione di questo dispositivo, ne interrompe terminali e agenti ed elimina chat e routine.</string>
     <string name="settings_forget_confirm">Dimentica</string>
     <string name="settings_forget_failed">Non è stato possibile dimenticare questo computer. Riprova.</string>
     <string name="settings_cancel">Annulla</string>

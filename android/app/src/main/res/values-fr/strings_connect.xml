@@ -59,7 +59,7 @@
     <string name="mac_save">Enregistrer</string>
     <string name="mac_cancel">Annuler</string>
     <string name="mac_forget_title">Oublier ce Mac ?</string>
-    <string name="mac_forget_text">Ce Mac sera retiré des Mac de confiance. Vous pourrez l\'associer à nouveau à tout moment.</string>
+    <string name="mac_forget_text">Tout ce qui est conservé ici sur ce Mac est supprimé. Un Mac doté de la dernière version de Peering dissocie aussi cet appareil, arrête ses terminaux et agents, et supprime ses discussions et routines.</string>
     <string name="mac_agents">Agents</string>
     <string name="mac_terminals">Terminaux</string>
     <string name="mac_files">Fichiers</string>

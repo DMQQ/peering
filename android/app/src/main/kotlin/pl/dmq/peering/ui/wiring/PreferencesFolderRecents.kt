@@ -21,6 +21,14 @@ internal class PreferencesFolderRecents(private val preferences: SharedPreferenc
         preferences.edit().putString(keyFor(hostID), JSONArray(paths).toString()).apply()
     }
 
+    /** Every list kept for [hostID]: the chats' folders, the shells' and the order of the chat tabs. */
+    fun forget(hostID: String) {
+        val own = keyFor(hostID)
+        preferences.edit().apply {
+            preferences.all.keys.filter { it == own || it.startsWith("$own#") }.forEach(::remove)
+        }.apply()
+    }
+
     private fun keyFor(hostID: String): String = KEY_PREFIX + hostID
 
     private companion object {

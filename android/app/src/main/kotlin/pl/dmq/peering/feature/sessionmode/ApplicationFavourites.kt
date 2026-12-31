@@ -18,6 +18,8 @@ class ApplicationFavourites(private val store: KeyValueStore, hostId: String) {
         store.write(key, next.joinToString(SEPARATOR))
     }
 
+    fun clear() = store.remove(key)
+
     private companion object {
         const val SEPARATOR = "\n"
     }

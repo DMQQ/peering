@@ -59,7 +59,7 @@
     <string name="mac_save">Guardar</string>
     <string name="mac_cancel">Cancelar</string>
     <string name="mac_forget_title">¿Olvidar este Mac?</string>
-    <string name="mac_forget_text">Este Mac se quitará de Mac de confianza. Puedes volver a emparejarlo cuando quieras.</string>
+    <string name="mac_forget_text">Se borra todo lo guardado aquí sobre este Mac. Un Mac con la última versión de Peering también desempareja este dispositivo, detiene sus terminales y agentes, y borra sus chats y rutinas.</string>
     <string name="mac_agents">Agentes</string>
     <string name="mac_terminals">Terminales</string>
     <string name="mac_files">Archivos</string>

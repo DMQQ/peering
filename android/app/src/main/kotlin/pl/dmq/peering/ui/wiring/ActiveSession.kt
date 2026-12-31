@@ -50,6 +50,17 @@ internal class ActiveSession(
     val privacy = mutableStateOf(false)
     var privacyMode by privacy
 
+    /** Closes the session after asking the computer to unpair this phone; whether it was told. */
+    suspend fun closeForgetting(): Boolean {
+        foregroundWatch?.cancel()
+        gate?.hide()
+        return try {
+            controller.disconnectForgetting()
+        } finally {
+            close()
+        }
+    }
+
     fun close() {
         controller.disconnect()
         networkWatch?.cancel()

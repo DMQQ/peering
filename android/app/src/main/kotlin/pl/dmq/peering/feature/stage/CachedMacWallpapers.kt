@@ -37,6 +37,13 @@ internal class CachedMacWallpapers(private val files: WallpaperFiles) : MacWallp
         undecodable.remove(hostId)
     }
 
+    @Synchronized
+    fun forget(hostId: String) {
+        files.delete(hostId)
+        decoded.remove(hostId)
+        undecodable.remove(hostId)
+    }
+
     private fun boundsOf(bytes: ByteArray): Pair<Int, Int>? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
