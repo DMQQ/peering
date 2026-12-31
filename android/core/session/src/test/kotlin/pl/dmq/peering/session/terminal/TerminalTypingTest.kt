@@ -46,6 +46,12 @@ class TerminalTypingTest {
     }
 
     @Test
+    fun controlWithAKeyThatIsNotALetterSendsItsControlCode() {
+        val expected = mapOf(" " to "\u0000", "[" to "\u001B", "\\" to "\u001C", "]" to "\u001D", "C" to "\u0003", "1" to "1")
+        assertEquals(expected, expected.mapValues { (typed, _) -> TerminalKeyInput.bytes(0, typed, control = true) })
+    }
+
+    @Test
     fun aPlainCharacterGoesAsItselfAndABareModifierSendsNothing() {
         assertEquals("a", bytes(29, "a"))
         assertNull(bytes(59, ""))

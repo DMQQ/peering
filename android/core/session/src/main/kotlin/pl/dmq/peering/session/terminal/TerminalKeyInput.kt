@@ -28,8 +28,13 @@ object TerminalKeyInput {
         if (meta) return null
         named[keyCode]?.let { return it }
         if (characters.isEmpty()) return null
-        val letter = characters[0].lowercaseChar()
-        if (control && letter in 'a'..'z') return (letter - 'a' + 1).toChar().toString()
+        if (control) controlCode(characters[0])?.let { return it }
         return if (alt) "\u001B$characters" else characters
+    }
+
+    /** Ctrl clears the top bits of a letter or of one of `@ [ \ ] ^ _`, and Space stands in for `@`. Any other key has no control code. */
+    private fun controlCode(typed: Char): String? {
+        val key = typed.uppercaseChar()
+        return if (key == ' ' || key in '@'..'_') (key.code and 0x1F).toChar().toString() else null
     }
 }
