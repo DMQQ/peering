@@ -29,6 +29,10 @@ object SshKeys {
     private const val PEM_HEADER = "-----BEGIN OPENSSH PRIVATE KEY-----"
     private const val PEM_FOOTER = "-----END OPENSSH PRIVATE KEY-----"
     private const val PEM_LINE = 70
+    private const val UNRECOGNISED = "unrecognised format"
+
+    /** "openssh-key-v1" and the zero after it, before the name of the cipher. */
+    private const val OPENSSH_MAGIC_BYTES = 15
 
     /** ed25519, as OpenSSH defaults to, with no passphrase: the private half never leaves the sealed store. */
     fun generate(comment: String = ""): SshKeyPair {
@@ -47,15 +51,13 @@ object SshKeys {
         val pem = text.trim()
         if (!pem.contains("PRIVATE KEY")) throw SshKeyProblem.NotAPrivateKey()
         val finder = passphrase?.takeIf { it.isNotEmpty() }?.let { PasswordUtils.createOneOff(it.toCharArray()) }
-        val provider = try {
-            SSHClient().loadKeys(pem, null, finder)
-        } catch (failure: IOException) {
-            throw problemOf(failure, passphrase)
-        }
         val publicKey = try {
-            provider.public
+            SSHClient().loadKeys(pem, null, finder).public
         } catch (failure: IOException) {
-            throw problemOf(failure, passphrase)
+            throw problemOf(failure, passphrase, pem)
+        } catch (_: RuntimeException) {
+            // Parsing a damaged key throws whatever it trips over: bad base64, an impossible point, a negative length.
+            throw SshKeyProblem.Malformed(UNRECOGNISED)
         }
         return SshKeyPair(pem + "\n", line(publicKey), passphrase?.takeIf { it.isNotEmpty() })
     }
@@ -65,13 +67,22 @@ object SshKeys {
         return "${KeyType.fromKey(key)} ${Base64.getEncoder().encodeToString(blob)}"
     }
 
-    private fun problemOf(failure: IOException, passphrase: String?): SshKeyProblem {
+    /** Whether the key says it was saved with a passphrase. Call it on one the library read far enough to try opening. */
+    private fun isSealed(pem: String): Boolean {
+        if (!pem.contains(PEM_HEADER)) return pem.contains("ENCRYPTED")
+        val body = pem.substringAfter(PEM_HEADER).substringBefore(PEM_FOOTER).filterNot { it.isWhitespace() }
+        val cipher = Buffer.PlainBuffer(Base64.getDecoder().decode(body)).apply { rpos(OPENSSH_MAGIC_BYTES) }.readString()
+        return cipher != "none"
+    }
+
+    private fun problemOf(failure: IOException, passphrase: String?, pem: String): SshKeyProblem {
         val said = generateSequence<Throwable>(failure) { it.cause }.joinToString(" ") { "${it.javaClass.simpleName} ${it.message}" }
         return when {
             said.contains("KeyDecryptionFailed") || said.contains("decrypt", ignoreCase = true) ->
-                if (passphrase.isNullOrEmpty()) SshKeyProblem.PassphraseNeeded() else SshKeyProblem.PassphraseWrong()
+                if (!isSealed(pem)) SshKeyProblem.Malformed("the private half is damaged")
+                else if (passphrase.isNullOrEmpty()) SshKeyProblem.PassphraseNeeded() else SshKeyProblem.PassphraseWrong()
             said.contains("password", ignoreCase = true) && passphrase.isNullOrEmpty() -> SshKeyProblem.PassphraseNeeded()
-            else -> SshKeyProblem.Malformed(failure.message ?: "unrecognised format")
+            else -> SshKeyProblem.Malformed(failure.message ?: UNRECOGNISED)
         }
     }
 }

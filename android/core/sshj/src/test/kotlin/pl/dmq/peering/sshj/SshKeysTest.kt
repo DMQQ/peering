@@ -6,6 +6,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
+import java.util.Base64
 
 class SshKeysTest {
     private fun problemOf(action: () -> Unit): SshKeyProblem {
@@ -76,5 +77,41 @@ class SshKeysTest {
     fun aDamagedKeyIsMalformedRatherThanACrash() {
         val broken = "-----BEGIN OPENSSH PRIVATE KEY-----\nAAAA\n-----END OPENSSH PRIVATE KEY-----"
         assertTrue(problemOf { SshKeys.read(broken, null) } is SshKeyProblem.Malformed)
+    }
+
+    @Test
+    fun aKeyPastedWithALetterThatIsNotBase64IsMalformedRatherThanACrash() {
+        val lines = SshKeys.generate().privateKey.trim().lines()
+        val broken = (listOf(lines[0], "!" + lines[1].drop(1)) + lines.drop(2)).joinToString("\n")
+        assertTrue(problemOf { SshKeys.read(broken, null) } is SshKeyProblem.Malformed)
+    }
+
+    /** There is no passphrase to ask for: the key was never sealed with one. */
+    @Test
+    fun aKeyWhosePrivateHalfIsDamagedIsMalformedAndAsksForNoPassphrase() {
+        val lines = SshKeys.generate().privateKey.trim().lines()
+        val body = Base64.getDecoder().decode(lines.drop(1).dropLast(1).joinToString(""))
+        // Magic, "none", "none", no options, one key, then the public half: the two check numbers follow.
+        val checkNumbers = 15 + 8 + 8 + 4 + 4 + 4 + 51 + 4
+        body[checkNumbers] = (body[checkNumbers].toInt() xor 0xFF).toByte()
+        val damaged = listOf(lines.first(), Base64.getEncoder().encodeToString(body), lines.last()).joinToString("\n")
+        assertTrue(problemOf { SshKeys.read(damaged, null) } is SshKeyProblem.Malformed)
+        assertTrue(problemOf { SshKeys.read(damaged, "guess") } is SshKeyProblem.Malformed)
+    }
+
+    /** The library throws whatever its parsing trips over, not only what it declares. Anything else than a problem fails here. */
+    @Test
+    fun aKeyWithAnyByteDamagedIsReadOrRefusedAndNeverACrash() {
+        val lines = SshKeys.generate().privateKey.trim().lines()
+        val body = Base64.getDecoder().decode(lines.drop(1).dropLast(1).joinToString(""))
+        for (index in body.indices) {
+            val damaged = body.copyOf().also { it[index] = (it[index].toInt() xor 0xFF).toByte() }
+            val text = listOf(lines.first(), Base64.getEncoder().encodeToString(damaged), lines.last()).joinToString("\n")
+            try {
+                SshKeys.read(text, null)
+            } catch (_: SshKeyProblem) {
+                continue
+            }
+        }
     }
 }
