@@ -10,11 +10,15 @@ on:
     branches: [main]
     paths:
       - "android/**"
+      - "windows/crates/peering-quic/**"
+      - "windows/crates/peering-wire/**"
       - "docs/protocol/**"
       - ".github/workflows/android.yml"
   pull_request:
     paths:
       - "android/**"
+      - "windows/crates/peering-quic/**"
+      - "windows/crates/peering-wire/**"
       - "docs/protocol/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
@@ -41,6 +45,6 @@ jobs:
           workspaces: android/quic
       - run: cargo install cargo-ndk --locked --version 4.1.2
       - name: Logic tests on the JVM
-        run: ./gradlew :core:wire:test :core:session:test --no-daemon
+        run: ./gradlew :core:wire:test :core:session:test :core:ssh:test :core:sshj:test :core:quic:test --no-daemon
       - name: Platform tests and the debug build
-        run: ./gradlew :core:platform:testDebugUnitTest :app:assembleDebug --no-daemon
+        run: ./gradlew :core:platform:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug --no-daemon
