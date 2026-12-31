@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "photos": [
+    {"name": "agent", "width": 1920, "height": 2400, "bytes": 143014, "widths": [640,1280,1920]},
+    {"name": "away", "width": 2880, "height": 1656, "bytes": 131346, "widths": [640,1280,1920,2880]},
+    {"name": "desk", "width": 1920, "height": 2400, "bytes": 122620, "widths": [640,1280,1920]},
+    {"name": "files", "width": 1920, "height": 2400, "bytes": 85862, "widths": [640,1280,1920]},
+    {"name": "keyboard", "width": 1920, "height": 2400, "bytes": 187102, "widths": [640,1280,1920]},
+    {"name": "mirror", "width": 1920, "height": 2400, "bytes": 144008, "widths": [640,1280,1920]},
+    {"name": "stand", "width": 1920, "height": 1920, "bytes": 85042, "widths": [640,1280,1920]},
+    {"name": "trackpad", "width": 1920, "height": 2400, "bytes": 132884, "widths": [640,1280,1920]},
+    {"name": "unlock", "width": 1920, "height": 2400, "bytes": 58262, "widths": [640,1280,1920]},
+    {"name": "windows", "width": 1920, "height": 2400, "bytes": 155078, "widths": [640,1280,1920]},
+    {"name": "wood", "width": 1920, "height": 2400, "bytes": 157186, "widths": [640,1280,1920]}
+  ],
+  "clips": [
+    {"name": "demo-agents", "width": 1080, "height": 1920, "seconds": 9.0, "bytes": 1654651},
+    {"name": "demo-drive", "width": 1080, "height": 1920, "seconds": 9.0, "bytes": 1364653},
+    {"name": "demo-type", "width": 1080, "height": 1920, "seconds": 6.5, "bytes": 1154546},
+    {"name": "demo-unlock", "width": 1080, "height": 1920, "seconds": 6.0, "bytes": 1172761},
+    {"name": "demo-windows", "width": 1080, "height": 1920, "seconds": 7.6, "bytes": 2531711},
+    {"name": "hero-control", "width": 2560, "height": 1440, "seconds": 7.0, "bytes": 5417568},
+    {"name": "hero-control-small", "width": 1080, "height": 1200, "seconds": 7.0, "bytes": 1067902},
+    {"name": "hero-keyboard", "width": 2560, "height": 1440, "seconds": 5.2, "bytes": 4381837},
+    {"name": "hero-keyboard-small", "width": 1080, "height": 1200, "seconds": 5.2, "bytes": 989234},
+    {"name": "hero-unlock", "width": 2560, "height": 1440, "seconds": 6.3, "bytes": 4927478},
+    {"name": "hero-unlock-small", "width": 1080, "height": 1200, "seconds": 6.3, "bytes": 1189915},
+    {"name": "hero-windows", "width": 2560, "height": 1440, "seconds": 3.9, "bytes": 3839660},
+    {"name": "hero-windows-small", "width": 1080, "height": 1200, "seconds": 3.9, "bytes": 847701}
+  ]
+}

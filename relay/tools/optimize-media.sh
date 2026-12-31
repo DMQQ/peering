@@ -8,7 +8,7 @@
 # version 1):
 #
 #   photos/<name>-640.avif|webp   -1280  -1920   never upscaled, orientation applied, metadata gone
-#   clips/<name>.mp4                              silent, H.264, faststart, 30 fps, long side <= 1280
+#   clips/<name>.mp4                              silent, H.264, faststart, 30 fps, long side <= 1920
 #   clips/<name>.poster.webp                      first frame, for the poster attribute
 #   manifest.json                                 sizes and dimensions, so the page can reserve space
 #
@@ -27,7 +27,7 @@ set -euo pipefail
 PHOTO_WIDTHS=(640 1280 1920)
 WEBP_QUALITY=80
 AVIF_QUALITY=60
-CLIP_LONG_SIDE=1280
+CLIP_LONG_SIDE=1920
 CLIP_FPS=30
 CLIP_CRF=26
 CLIP_MAX_SECONDS=20
