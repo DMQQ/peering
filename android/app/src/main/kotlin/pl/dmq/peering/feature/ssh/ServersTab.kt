@@ -1,11 +1,14 @@
 package pl.dmq.peering.feature.ssh
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import pl.dmq.peering.ssh.model.SshCredential
 import pl.dmq.peering.ssh.model.SshHost
 import pl.dmq.peering.ssh.session.LiveServer
@@ -34,6 +37,7 @@ internal fun ServersTab(hub: SshHub) {
     var overlay by remember { mutableStateOf<Overlay?>(null) }
     var ending by remember { mutableStateOf<LiveServer?>(null) }
     val open = live.firstOrNull { it.id == selected }
+    LaunchedEffect(Unit) { withContext(Dispatchers.IO) { servers.reload() } }
 
     if (open != null) {
         SshSessionScreen(

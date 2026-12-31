@@ -58,7 +58,10 @@ class SshServers(
     val previews: StateFlow<Map<String, List<String>>> = mutablePreviews.asStateFlow()
     val pendingPanel: StateFlow<SshShellPanel?> = mutablePendingPanel.asStateFlow()
 
-    private val mutableHosts = MutableStateFlow(SshHostStore.ordered(hostStore.load()))
+    private val mutableHosts = MutableStateFlow(SshHostStore.ordered(hostStore.load().orEmpty()))
+
+    /** Changes shown but not stored yet, oldest first: the list could not be read or written when they were made. */
+    private val unsaved = mutableListOf<(List<SshHost>) -> List<SshHost>>()
     private val mutableLive = MutableStateFlow<List<LiveServer>>(emptyList())
     private val mutableSelected = MutableStateFlow<String?>(null)
     private val mutableGate = MutableStateFlow<OpenGate?>(null)
@@ -76,7 +79,11 @@ class SshServers(
     fun save(host: SshHost, passcode: String? = null) {
         var accepted = host
         if (host.lock == SshHostLock.PASSCODE) {
-            val stored = if (passcode != null) passcodes.set(passcode, host.id) else passcodes.hasPasscode(host.id)
+            val stored = if (passcode != null) {
+                passcodes.set(passcode, host.id)
+            } else {
+                passcodes.presence(host.id) != SshPasscodeStore.Presence.ABSENT
+            }
             if (!stored) accepted = host.copy(lock = SshHostLock.OFF)
         } else {
             passcodes.remove(host.id)
@@ -262,8 +269,24 @@ class SshServers(
         persist { list -> list.map { if (it.id == id) it.copy(lastConnectedAt = nowMillis()) else it } }
     }
 
+    /** Reads again what could not be read when the app started, and stores the changes that were waiting for it. */
+    @Synchronized
+    fun reload() {
+        val stored = if (unsaved.isEmpty()) {
+            hostStore.load()
+        } else {
+            hostStore.update { list -> unsaved.fold(list) { edited, change -> change(edited) } }
+        } ?: return
+        unsaved.clear()
+        mutableHosts.value = SshHostStore.ordered(stored)
+        mutablePreviews.value = previewStore.all()
+    }
+
+    /** Applied to the stored list rather than the one on screen, which is empty after a read that failed at start. */
+    @Synchronized
     private fun persist(change: (List<SshHost>) -> List<SshHost>) {
+        unsaved += change
         mutableHosts.update { SshHostStore.ordered(change(it)) }
-        hostStore.save(mutableHosts.value)
+        reload()
     }
 }

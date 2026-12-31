@@ -1,8 +1,6 @@
 package pl.dmq.peering.ssh.store
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.serializer
 import pl.dmq.peering.session.ports.Random
 import pl.dmq.peering.session.ports.SecretStore
 import java.security.MessageDigest
@@ -17,34 +15,33 @@ internal data class PasscodeHash(val salt: String, val hash: String)
  * seal is the protection, and the digest keeps a backup or dump from handing over the number.
  */
 class SshPasscodeStore(secrets: SecretStore, private val random: Random) {
-    private val blob = JsonSecretBlob(
-        secrets,
-        KEY,
-        MapSerializer(String.serializer(), PasscodeHash.serializer()),
-        emptyMap(),
-    )
+    /** What is stored for a server. [UNREADABLE] is neither of the others: the passcode may well be there. */
+    enum class Presence { STORED, ABSENT, UNREADABLE }
 
-    fun hasPasscode(hostId: String): Boolean = hostId in blob.load()
+    private val entries = SealedEntries(secrets, KEY, PasscodeHash.serializer())
+
+    fun presence(hostId: String): Presence {
+        val passcodes = entries.load() ?: return Presence.UNREADABLE
+        return if (hostId in passcodes) Presence.STORED else Presence.ABSENT
+    }
+
+    fun hasPasscode(hostId: String): Boolean = presence(hostId) == Presence.STORED
 
     /** Whether it was written; a locked server with nothing stored behind it cannot be opened, so the caller must not report success on false. */
     fun set(passcode: String, hostId: String): Boolean {
         if (!isValid(passcode)) return false
         val salt = random.bytes(SALT_BYTES)
-        val entry = PasscodeHash(encode(salt), encode(digest(passcode, salt)))
-        return blob.save(blob.load() + (hostId to entry))
+        return entries.set(PasscodeHash(encode(salt), encode(digest(passcode, salt))), hostId)
     }
 
     /** False for a server with none, so "nothing is stored" can never be a way through a lock. */
     fun verify(passcode: String, hostId: String): Boolean {
-        val stored = blob.load()[hostId] ?: return false
+        val stored = entries.load()?.get(hostId) ?: return false
         val salt = Base64.getDecoder().decode(stored.salt)
         return MessageDigest.isEqual(digest(passcode, salt), Base64.getDecoder().decode(stored.hash))
     }
 
-    fun remove(hostId: String): Boolean {
-        val current = blob.load()
-        return if (hostId in current) blob.save(current - hostId) else true
-    }
+    fun remove(hostId: String): Boolean = entries.remove(hostId)
 
     private fun digest(passcode: String, salt: ByteArray): ByteArray =
         MessageDigest.getInstance("SHA-256").run {

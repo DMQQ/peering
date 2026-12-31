@@ -1,11 +1,9 @@
 package pl.dmq.peering.ssh.hostkey
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.MapSerializer
-import kotlinx.serialization.builtins.serializer
 import pl.dmq.peering.session.ports.SecretStore
 import pl.dmq.peering.ssh.model.SshEndpoint
-import pl.dmq.peering.ssh.store.JsonSecretBlob
+import pl.dmq.peering.ssh.store.SealedEntries
 import java.util.Base64
 
 @Serializable
@@ -28,17 +26,22 @@ class KnownHostsStore(secrets: SecretStore) {
         data class Match(val known: KnownHost) : Decision
 
         data class Changed(val known: KnownHost) : Decision
+
+        /** The host may be known or not. Never [Unknown]: a first-sight prompt would offer a changed key for acceptance. */
+        data object Unreadable : Decision
     }
 
-    private val blob = JsonSecretBlob(secrets, KEY, MapSerializer(String.serializer(), KnownHost.serializer()), emptyMap())
+    private val entries = SealedEntries(secrets, KEY, KnownHost.serializer())
 
-    fun all(): Map<String, KnownHost> = blob.load()
+    /** Empty while the store cannot be read; [decision] tells the two apart. */
+    fun all(): Map<String, KnownHost> = entries.load().orEmpty()
 
     fun host(endpoint: SshEndpoint): KnownHost? = all()[endpoint.key]
 
     /** Compared byte for byte: the value is public, so exactness is the point, not constant time. */
     fun decision(endpoint: SshEndpoint, publicKey: ByteArray): Decision {
-        val known = host(endpoint) ?: return Decision.Unknown
+        val hosts = entries.load() ?: return Decision.Unreadable
+        val known = hosts[endpoint.key] ?: return Decision.Unknown
         val same = Base64.getDecoder().decode(known.publicKey).contentEquals(publicKey)
         return if (same) Decision.Match(known) else Decision.Changed(known)
     }
@@ -52,13 +55,11 @@ class KnownHostsStore(secrets: SecretStore) {
             publicKey = Base64.getEncoder().encodeToString(publicKey),
             firstSeen = nowMillis,
         )
-        return blob.save(all() + (endpoint.key to entry))
+        return entries.set(entry, endpoint.key)
     }
 
-    fun forget(endpoint: SshEndpoint): Boolean {
-        val current = all()
-        return if (endpoint.key in current) blob.save(current - endpoint.key) else true
-    }
+    /** False while the store cannot be read, since it may still hold the key. */
+    fun forget(endpoint: SshEndpoint): Boolean = entries.remove(endpoint.key)
 
     private companion object {
         const val KEY = "ssh.knownhosts"

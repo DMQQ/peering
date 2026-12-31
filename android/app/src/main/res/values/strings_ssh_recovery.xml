@@ -18,4 +18,5 @@
     <string name="ssh_error_key_needed">Add a key, or sign in with a password instead.</string>
     <string name="ssh_delete_title">Delete %1$s?</string>
     <string name="ssh_delete_body">Its saved password or key and its passcode are deleted from this phone too. Nothing on the server itself is touched.</string>
+    <string name="ssh_fail_keys_unreadable">The saved server keys could not be read, so this server\'s key could not be checked. Nothing was sent.</string>
 </resources>

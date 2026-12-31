@@ -44,5 +44,5 @@ val SshFailure.kind: SshFailureKind
         is SshFailure.AuthenticationFailed -> SshFailureKind.SIGN_IN_REJECTED
         is SshFailure.TimedOut -> SshFailureKind.TIMED_OUT
         is SshFailure.Transport -> kind
-        is SshFailure.Browse, is SshFailure.Forward, is SshFailure.NotConnected -> SshFailureKind.OTHER
+        is SshFailure.Browse, is SshFailure.Forward, is SshFailure.NotConnected, is SshFailure.HostKeysUnreadable -> SshFailureKind.OTHER
     }

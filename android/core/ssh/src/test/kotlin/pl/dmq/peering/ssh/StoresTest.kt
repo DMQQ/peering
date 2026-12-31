@@ -2,6 +2,7 @@ package pl.dmq.peering.ssh
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.ports.SecretStore
@@ -22,14 +23,14 @@ class StoresTest {
     @Test
     fun hostsRoundTripAndKeepTheirForwards() {
         val host = SshHost("a", "Box", "box.example.com", 2222, "root", lock = SshHostLock.BIOMETRICS)
-        assertTrue(SshHostStore(secrets).save(listOf(host)))
+        assertEquals(listOf(host), SshHostStore(secrets).update { listOf(host) })
         assertEquals(listOf(host), SshHostStore(secrets).load())
     }
 
     @Test
     fun aHostSavedByAnOlderBuildWithFewerFieldsStillDecodes() {
         secrets.put("ssh.hosts", """[{"id":"a","hostname":"h","username":"u"}]""".encodeToByteArray())
-        val host = SshHostStore(secrets).load().single()
+        val host = SshHostStore(secrets).load()!!.single()
         assertEquals(22, host.port)
         assertEquals(SshHostLock.OFF, host.lock)
         assertEquals("h", host.displayName)
@@ -38,14 +39,17 @@ class StoresTest {
     @Test
     fun anUnknownLockValueFallsBackToOffRatherThanLosingTheList() {
         secrets.put("ssh.hosts", """[{"id":"a","hostname":"h","username":"u","lock":"retina"}]""".encodeToByteArray())
-        assertEquals(SshHostLock.OFF, SshHostStore(secrets).load().single().lock)
+        assertEquals(SshHostLock.OFF, SshHostStore(secrets).load()!!.single().lock)
     }
 
     @Test
-    fun anUnreadableBlobLoadsEmptyAndIsNotOverwrittenByTheLoad() {
+    fun aDamagedListIsNotAnEmptyOneAndTheNextChangeKeepsItAside() {
         secrets.put("ssh.hosts", "not json".encodeToByteArray())
-        assertTrue(SshHostStore(secrets).load().isEmpty())
-        assertEquals("not json", secrets.get("ssh.hosts")!!.decodeToString())
+        assertNull(SshHostStore(secrets).load())
+        assertEquals("not json", secrets.stored("ssh.hosts"))
+        val added = SshHost("a", hostname = "h", username = "u")
+        assertEquals(listOf(added), SshHostStore(secrets).update { it + added })
+        assertEquals("not json", secrets.stored("ssh.hosts.unreadable"))
     }
 
     @Test
@@ -129,15 +133,16 @@ class StoresTest {
     @Test
     fun aReadThatFailsForNowIsNotRememberedAsAnEmptyList() {
         val inner = FakeSecretStore()
-        SshHostStore(inner).save(listOf(SshHost("a", hostname = "h", username = "u")))
+        SshHostStore(inner).update { listOf(SshHost("a", hostname = "h", username = "u")) }
         var failing = true
         val flaky = object : SecretStore by inner {
             override fun read(key: String) = if (failing) StoredRead.Unreadable(permanent = false) else inner.read(key)
         }
         val store = SshHostStore(flaky)
-        assertTrue(store.load().isEmpty())
+        assertNull(store.load())
+        assertNull(store.update { it + SshHost("b", hostname = "h", username = "u") })
         failing = false
-        assertEquals(1, store.load().size)
+        assertEquals(listOf("a"), store.load()!!.map { it.id })
     }
 
     @Test
@@ -153,8 +158,8 @@ class StoresTest {
         val store = SshHostStore(counting)
         store.load()
         store.load()
-        store.save(listOf(SshHost("a", hostname = "h", username = "u")))
-        assertEquals(1, store.load().size)
+        store.update { listOf(SshHost("a", hostname = "h", username = "u")) }
+        assertEquals(1, store.load()!!.size)
         assertEquals(1, reads)
     }
 
@@ -162,9 +167,9 @@ class StoresTest {
     fun aWriteThatDoesNotPersistLeavesTheOldValueInForce() {
         val store = SshHostStore(secrets)
         val first = SshHost("a", hostname = "h", username = "u")
-        store.save(listOf(first))
+        store.update { listOf(first) }
         secrets.writesSucceed = false
-        assertFalse(store.save(emptyList()))
+        assertNull(store.update { emptyList() })
         assertEquals(listOf(first), store.load())
     }
 }

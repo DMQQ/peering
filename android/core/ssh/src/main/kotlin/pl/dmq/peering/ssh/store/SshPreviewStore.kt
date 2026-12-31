@@ -4,25 +4,21 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import pl.dmq.peering.session.ports.SecretStore
+import pl.dmq.peering.session.storage.StoredSlot
+import pl.dmq.peering.ssh.SshJson
 
 /** Each server's last lines, for its card. */
 class SshPreviewStore(secrets: SecretStore) {
-    private val blob = JsonSecretBlob(
-        secrets,
-        KEY,
-        MapSerializer(String.serializer(), ListSerializer(String.serializer())),
-        emptyMap(),
-    )
+    private val slot = StoredSlot(secrets, KEY, MapSerializer(String.serializer(), ListSerializer(String.serializer())), SshJson)
 
-    fun all(): Map<String, List<String>> = blob.load()
+    fun all(): Map<String, List<String>> = slot.valueOr(emptyMap())
 
     fun save(lines: List<String>, hostId: String) {
-        blob.save(all() + (hostId to lines))
+        slot.update(emptyMap()) { it + (hostId to lines) }
     }
 
     fun remove(hostId: String) {
-        val current = all()
-        if (hostId in current) blob.save(current - hostId)
+        if (hostId in all()) slot.update(emptyMap()) { it - hostId }
     }
 
     private companion object {

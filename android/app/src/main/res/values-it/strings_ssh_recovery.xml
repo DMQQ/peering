@@ -18,4 +18,5 @@
     <string name="ssh_error_key_needed">Aggiungi una chiave, o accedi invece con una password.</string>
     <string name="ssh_delete_title">Eliminare %1$s?</string>
     <string name="ssh_delete_body">Anche la password o la chiave salvata e il codice vengono eliminati da questo telefono. Sul server non viene toccato nulla.</string>
+    <string name="ssh_fail_keys_unreadable">Impossibile leggere le chiavi dei server salvate, quindi la chiave di questo server non è stata verificata. Non è stato inviato nulla.</string>
 </resources>

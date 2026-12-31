@@ -14,6 +14,7 @@ import pl.dmq.peering.sshj.SshKeyProblem
 internal fun failureText(failure: SshFailure, method: SshAuthMethod): String = when (failure) {
     is SshFailure.HostKeyRejected -> stringResource(R.string.ssh_fail_rejected)
     is SshFailure.HostKeyChanged -> stringResource(R.string.ssh_changed_body)
+    is SshFailure.HostKeysUnreadable -> stringResource(R.string.ssh_fail_keys_unreadable)
     is SshFailure.AuthenticationFailed ->
         stringResource(if (method == SshAuthMethod.KEY) R.string.ssh_fail_auth_key else R.string.ssh_fail_auth_password)
     is SshFailure.TimedOut -> stringResource(R.string.ssh_fail_timeout)

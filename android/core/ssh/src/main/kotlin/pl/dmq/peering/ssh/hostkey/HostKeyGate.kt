@@ -12,7 +12,7 @@ class OfferedHostKey(val endpoint: SshEndpoint, val algorithm: String, val blob:
 }
 
 /**
- * Three outcomes that differ: a known key passes silently, a changed key fails outright, and a new one suspends the
+ * Outcomes that differ: a known key passes silently, a changed key or an unreadable store fails outright, and a new one suspends the
  * handshake on a human. The transport calls [verify] mid-handshake, before anything assumes a trusted peer.
  */
 class HostKeyGate(
@@ -23,12 +23,13 @@ class HostKeyGate(
     /** Runs once the server's key is trusted, before signing in. */
     var onAccepted: () -> Unit = {}
 
-    /** Returns when the key is trusted; throws [SshFailure.HostKeyChanged] or [SshFailure.HostKeyRejected] otherwise. */
+    /** Returns when the key is trusted; throws [SshFailure.HostKeyChanged], [SshFailure.HostKeysUnreadable] or [SshFailure.HostKeyRejected] otherwise. */
     suspend fun verify(offered: OfferedHostKey) {
         val prompt = offered.prompt
         when (val decision = store.decision(offered.endpoint, offered.blob)) {
             is KnownHostsStore.Decision.Match -> Unit
             is KnownHostsStore.Decision.Changed -> throw SshFailure.HostKeyChanged(decision.known, prompt)
+            KnownHostsStore.Decision.Unreadable -> throw SshFailure.HostKeysUnreadable()
             KnownHostsStore.Decision.Unknown -> {
                 if (!ask(prompt)) throw SshFailure.HostKeyRejected(prompt)
                 // An unsaved key would be asked about again on every connection, and a changed one could then slip in unremarked.

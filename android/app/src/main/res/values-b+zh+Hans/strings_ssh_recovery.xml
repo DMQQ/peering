@@ -18,4 +18,5 @@
     <string name="ssh_error_key_needed">请添加密钥，或改用密码登录。</string>
     <string name="ssh_delete_title">删除 %1$s？</string>
     <string name="ssh_delete_body">它存储的密码或密钥以及锁定密码也会从这部手机上删除。服务器本身不受任何影响。</string>
+    <string name="ssh_fail_keys_unreadable">无法读取已保存的服务器密钥，因此无法核对此服务器的密钥。未发送任何内容。</string>
 </resources>

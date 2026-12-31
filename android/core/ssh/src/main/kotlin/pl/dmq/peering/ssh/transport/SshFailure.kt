@@ -13,6 +13,9 @@ sealed class SshFailure(message: String) : Exception(message) {
      */
     class HostKeyChanged(val known: KnownHost, val presented: HostKeyPrompt) : SshFailure("The host key changed.")
 
+    /** The saved server keys could not be read, so the key offered could not be checked. Nothing was sent. */
+    class HostKeysUnreadable : SshFailure("The saved server keys could not be read.")
+
     class AuthenticationFailed(val method: String) : SshFailure("The server refused the sign-in.")
 
     class TimedOut : SshFailure("The server did not answer in time.")

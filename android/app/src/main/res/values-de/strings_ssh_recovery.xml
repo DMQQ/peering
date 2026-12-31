@@ -18,4 +18,5 @@
     <string name="ssh_error_key_needed">Füge einen Schlüssel hinzu, oder melde dich stattdessen mit einem Passwort an.</string>
     <string name="ssh_delete_title">%1$s löschen?</string>
     <string name="ssh_delete_body">Das gesicherte Passwort oder der Schlüssel und der Code werden ebenfalls von diesem Telefon gelöscht. Auf dem Server selbst ändert sich nichts.</string>
+    <string name="ssh_fail_keys_unreadable">Die gespeicherten Serverschlüssel konnten nicht gelesen werden, daher ließ sich der Schlüssel dieses Servers nicht prüfen. Es wurde nichts gesendet.</string>
 </resources>

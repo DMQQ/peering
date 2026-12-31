@@ -2,15 +2,23 @@ package pl.dmq.peering.ssh.store
 
 import kotlinx.serialization.builtins.ListSerializer
 import pl.dmq.peering.session.ports.SecretStore
+import pl.dmq.peering.session.storage.StoredSlot
+import pl.dmq.peering.ssh.SshJson
 import pl.dmq.peering.ssh.model.SshHost
 
 /** The saved servers as one blob. Not secret, but the Keystore-sealed store is the one the app already has. */
 class SshHostStore(secrets: SecretStore) {
-    private val blob = JsonSecretBlob(secrets, KEY, ListSerializer(SshHost.serializer()), emptyList())
+    private val slot = StoredSlot(secrets, KEY, ListSerializer(SshHost.serializer()), SshJson)
 
-    fun load(): List<SshHost> = blob.load()
+    /** Null when the stored list cannot be read, which is not the same as there being no servers. */
+    fun load(): List<SshHost>? = when (val loaded = slot.load()) {
+        StoredSlot.Loaded.Nothing -> emptyList()
+        is StoredSlot.Loaded.Value -> loaded.value
+        is StoredSlot.Loaded.Unreadable -> null
+    }
 
-    fun save(hosts: List<SshHost>): Boolean = blob.save(hosts)
+    /** The list after [change], or null when nothing was written: the stored list cannot be read for now, or the write failed. */
+    fun update(change: (List<SshHost>) -> List<SshHost>): List<SshHost>? = slot.update(emptyList(), change)
 
     companion object {
         private const val KEY = "ssh.hosts"

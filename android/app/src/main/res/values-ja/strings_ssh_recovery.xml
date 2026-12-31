@@ -18,4 +18,5 @@
     <string name="ssh_error_key_needed">鍵を追加するか、代わりにパスワードでサインインしてください。</string>
     <string name="ssh_delete_title">%1$sを削除しますか？</string>
     <string name="ssh_delete_body">保存したパスワードまたは鍵と、パスコードもこのスマートフォンから削除されます。サーバ自体には何も変更されません。</string>
+    <string name="ssh_fail_keys_unreadable">保存済みのサーバのキーを読み込めなかったため、このサーバのキーを確認できませんでした。何も送信されていません。</string>
 </resources>

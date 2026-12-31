@@ -18,4 +18,5 @@
     <string name="ssh_error_key_needed">Adicione uma chave, ou entre com uma senha.</string>
     <string name="ssh_delete_title">Apagar %1$s?</string>
     <string name="ssh_delete_body">A senha ou chave salva e o código também são apagados deste celular. Nada no próprio servidor é alterado.</string>
+    <string name="ssh_fail_keys_unreadable">Não foi possível ler as chaves de servidor salvas, então a chave deste servidor não pôde ser verificada. Nada foi enviado.</string>
 </resources>
