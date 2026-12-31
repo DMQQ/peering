@@ -31,6 +31,8 @@ fn quitting_lifts_a_held_key_and_closes_the_phones_connection_without_telling_it
         let last = phone.run_until(|session, _| session.connection.is_ended()).await;
 
         assert_eq!(releases(&harness), 1);
+        // Not the close a connection gives itself a second later, on finding its session gone: the process has exited by then.
+        assert_eq!(phone.session.connection.close_reason().as_deref(), Some("listener stopped"));
         assert!(!last.iter().any(|frame| frame.kind == MessageKind::Error));
         until_async(|| quitting.is_finished()).await;
     });

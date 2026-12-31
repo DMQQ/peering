@@ -120,7 +120,7 @@ impl Driver {
             }
             Command::CloseAll(sent) => {
                 self.transmit();
-                self.listener.close_all("closed");
+                self.listener.close_all("listener stopped");
                 self.transmit();
                 // Nobody waiting any more is a quit that ran out of time.
                 let _ = sent.send(());
