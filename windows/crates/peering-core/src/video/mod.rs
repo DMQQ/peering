@@ -4,5 +4,6 @@ pub mod coordinator;
 pub mod direct;
 pub mod intent;
 pub mod lane;
+pub mod parity_governor;
 pub mod rate_governor;
 pub mod recovery;

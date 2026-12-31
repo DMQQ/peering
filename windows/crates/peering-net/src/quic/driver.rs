@@ -160,6 +160,9 @@ impl Driver {
             round_trip: sample.round_trip,
             minimum_round_trip: sample.minimum_round_trip,
             peer: self.listener.direct_peer_address(key),
+            path: Some(sample.peer),
+            sent_bytes: sample.sent_bytes,
+            lost_bytes: sample.lost_bytes,
         })
     }
 

@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use peering_core::pairing::ApprovalDecision;
 use peering_core::ports::link::LinkControl;
+use peering_core::video::parity_governor::ParityGovernor;
 use peering_core::video::rate_governor::{RateGovernor, Reading};
 use peering_core::session::deps::{HostDeps, Random};
 use peering_core::session::handshake::{HostConfig, HostSession};
@@ -64,6 +65,7 @@ pub(super) struct Connection {
     /// The transport's measurements and parity control, for a QUIC session.
     pub(super) link: Option<Arc<dyn LinkControl>>,
     pub(super) governor: Option<RateGovernor>,
+    pub(super) parity: ParityGovernor,
     /// Sent once the session is authorised and not before: a stranger has no business knowing this network's layout.
     pub(super) after_authorisation: Vec<Frame>,
 }
@@ -133,6 +135,7 @@ pub async fn serve_linked<S>(
         pre_auth,
         previews: PreviewTransfers::default(),
         governor: link.as_ref().map(|_| RateGovernor::with_floor(GOVERNOR_STARTING_KBPS, governor_floor)),
+        parity: ParityGovernor::default(),
         link,
         after_authorisation,
     };
@@ -211,14 +214,17 @@ impl Connection {
         }
     }
 
-    /// Sets the picture's bitrate from what the link is measured to carry. Before the session is authorised there is no picture
-    /// to set, and a link not yet measured gives no reading.
+    /// Sets the picture's bitrate and repair data from what the link is measured to carry. Before the session is authorised there
+    /// is no picture to set, and a link not yet measured gives no reading.
     fn govern_rate(&mut self) {
         let (Some(link), Some(governor)) = (self.link.as_ref(), self.governor.as_mut()) else { return };
         if !self.registered {
             return;
         }
         let Some(reading) = link.reading() else { return };
+        if let Some(group) = self.parity.group_for(&reading) {
+            link.set_parity_group(group);
+        }
         // The first decision is always applied, so a new session starts at the governor's figure and not at the encoder's own.
         governor.set_floor_for_peer(reading.peer);
         let uncapped = self.shared.lock().sessions.get(&self.session_id).is_some_and(|slot| slot.link_cap_kbps.is_none());

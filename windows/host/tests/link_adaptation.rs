@@ -203,6 +203,23 @@ fn a_parity_group_the_phone_asks_for_is_clamped_and_given_to_the_link() {
 }
 
 #[test]
+fn a_link_that_loses_packets_is_given_more_repair_data_without_the_phone_asking() {
+    run_paused(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        link.set(Some(clear_path(4)));
+        let _phone = linked_phone(&harness, &link).await;
+        let_governor_run(1).await;
+
+        // Eight percent lost since the last reading.
+        link.set(Some(LinkReading { sent_bytes: 1_000_000, lost_bytes: 80_000, ..clear_path(4) }));
+        let_governor_run(2).await;
+
+        assert_eq!(link.parity(), vec![4]);
+    });
+}
+
+#[test]
 fn a_parity_request_on_a_transport_with_no_link_is_ignored_and_the_session_stays_up() {
     run(async {
         let harness = harness();
