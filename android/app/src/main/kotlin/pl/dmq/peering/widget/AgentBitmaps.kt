@@ -111,9 +111,9 @@ internal object AgentBitmaps {
         val radius = size * 0.21f
         val center = size * (1 + OVERHANG) - radius
         val color = when (tone) {
-            AgentChatTone.NEEDS_YOU -> context.getColor(R.color.widget_state_blue)
+            AgentChatTone.NEEDS_YOU, AgentChatTone.FINISHED -> context.getColor(R.color.widget_state_blue)
             AgentChatTone.FAILED -> context.getColor(R.color.widget_failed)
-            AgentChatTone.WORKING, AgentChatTone.FINISHED -> Color.rgb(61, 61, 61)
+            AgentChatTone.WORKING -> Color.rgb(61, 61, 61)
         }
         val symbol = when (tone) {
             AgentChatTone.NEEDS_YOU -> R.drawable.ic_widget_hand
@@ -121,8 +121,7 @@ internal object AgentBitmaps {
             AgentChatTone.FINISHED -> R.drawable.ic_widget_check
             AgentChatTone.WORKING -> R.drawable.ic_widget_ellipsis
         }
-        canvas.drawCircle(center, center, radius, fill(context.getColor(R.color.widget_container)))
-        canvas.drawCircle(center, center, radius - 1.5f * MacBitmaps.density(context), fill(color))
+        canvas.drawCircle(center, center, radius, fill(color))
         glyph(context, canvas, symbol, center, size * 0.24f)
     }
 
