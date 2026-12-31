@@ -119,9 +119,11 @@ impl<L: ProcessLauncher> AgentSessionManager<L> {
             let usage_due = session.adapter.take_usage_due();
             events.extend(session.sync_facts(turn_ended || usage_due));
             // After the whole batch, so a process that ended its turn and then itself is not given the next message.
-            if let Some((changed, next)) = session.release_next().filter(|_| turn_ended) {
-                events.push(changed);
-                released.push((session.id.clone(), next));
+            if turn_ended {
+                if let Some((changed, next)) = session.release_next() {
+                    events.push(changed);
+                    released.push((session.id.clone(), next));
+                }
             }
         }
         for (id, text) in released {

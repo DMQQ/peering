@@ -2,7 +2,7 @@
 
 use super::AgentSessionManager;
 use crate::claude_adapter::fake::{lock, push_lines, shared_script, ScriptedLauncher, SharedScript};
-use peering_wire::agent::{AgentEvent, AgentRequest, AgentStreamPayload};
+use peering_wire::agent::{AgentEvent, AgentRequest, AgentSessionState, AgentStreamPayload};
 use serde_json::Value;
 
 const TEXT_TURN: &str = include_str!("../../tests/fixtures/claude/text_turn.jsonl");
@@ -175,4 +175,16 @@ fn a_phone_that_lists_its_chats_is_told_what_waits_in_them() {
     let listed = chat.manager.handle(AgentRequest::List {});
     assert!(matches!(listed[0], AgentEvent::Snapshot { .. }));
     assert_eq!(listed[1..], [chat.waiting(&["second"])]);
+}
+
+#[test]
+fn a_poll_in_which_no_turn_ended_takes_nothing_from_the_queue() {
+    let mut chat = Chat::new();
+    let session = chat.manager.sessions.get_mut(&chat.id).expect("the chat that was started");
+    session.queue.submit("waiting", AgentSessionState::Working);
+
+    assert_eq!(chat.manager.poll(), []);
+
+    let listed = chat.manager.handle(AgentRequest::List {});
+    assert_eq!(listed[1..], [chat.waiting(&["waiting"])]);
 }
