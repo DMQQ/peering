@@ -85,6 +85,15 @@ impl HoldGuard {
         self.last_heard.remove(&session);
     }
 
+    /// Releases what every session holds, then the sink's own.
+    pub fn release_everything(&mut self, transform: &TransformSnapshot, input: &mut dyn InputSink) {
+        for held in self.held.values_mut() {
+            held.release_keys(transform, input);
+        }
+        *self = Self::default();
+        input.release_all();
+    }
+
     pub fn has_held(&self) -> bool {
         self.held.values().any(|held| !held.is_empty())
     }

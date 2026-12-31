@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 pub mod pairing;
+pub mod quic;
 pub use pairing::PairingClient;
 
 use std::collections::VecDeque;

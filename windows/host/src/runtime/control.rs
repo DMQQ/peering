@@ -1,7 +1,7 @@
 //! How the window and the tray see the host: a snapshot the runtime publishes about once a second, and the commands
 //! they send back. Both are plain data, so they cross from the runtime thread to the UI thread.
 
-use std::sync::mpsc::{Receiver, Sender};
+use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex};
 
 use peering_core::file_send::SendItem;
@@ -100,39 +100,6 @@ pub enum RuntimeCommand {
     ResetPairedDevices,
     /// Offer these files and folders to the phone using this PC, which fetches them once the person accepts.
     SendFiles(Vec<std::path::PathBuf>),
-}
-
-/// The UI's end of the channel. Clone it freely; it can be used from any thread.
-#[derive(Clone)]
-pub struct HostHandle {
-    published: Arc<Mutex<HostSnapshot>>,
-    commands: Sender<RuntimeCommand>,
-    wake: Arc<tokio::sync::Notify>,
-}
-
-impl HostHandle {
-    pub(super) fn new(published: Arc<Mutex<HostSnapshot>>, commands: Sender<RuntimeCommand>, wake: Arc<tokio::sync::Notify>) -> Self {
-        Self { published, commands, wake }
-    }
-
-    pub fn snapshot(&self) -> HostSnapshot {
-        lock_ignoring_poison(&self.published).clone()
-    }
-
-    /// Records that the runtime ended, so the window says why instead of showing its last healthy snapshot.
-    pub fn report_stopped(&self, reason: String) {
-        let mut published = lock_ignoring_poison(&self.published);
-        published.hosting = false;
-        published.connected_clients = 0;
-        published.stopped = Some(reason);
-    }
-
-    /// False once the runtime has stopped and no longer reads commands.
-    pub fn send(&self, command: RuntimeCommand) -> bool {
-        let sent = self.commands.send(command).is_ok();
-        self.wake.notify_one();
-        sent
-    }
 }
 
 /// The runtime's end: commands in, the published snapshot out.

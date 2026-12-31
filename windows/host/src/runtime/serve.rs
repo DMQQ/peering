@@ -63,6 +63,7 @@ impl HostRuntime {
             .await
             .map_err(|source| RuntimeError::Bind { port: config.port, source })?;
         let relay_attacher = quic.relay_attacher();
+        self.start_quitting(quic.closer());
         let _advertisement = advertise::start(identity.device_id(), &self.profile.host_name, config.port)?;
         let pumps = self.spawn_pumps();
         let (source, version) = {

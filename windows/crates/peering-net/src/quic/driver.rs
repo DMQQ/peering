@@ -118,6 +118,13 @@ impl Driver {
                 self.transmit();
                 self.listener.close(key, "closed");
             }
+            Command::CloseAll(sent) => {
+                self.transmit();
+                self.listener.close_all("closed");
+                self.transmit();
+                // Nobody waiting any more is a quit that ran out of time.
+                let _ = sent.send(());
+            }
             Command::AttachRelay(route) => self.attach_relay(route),
             Command::SetParity(key, group) => self.listener.set_parity_group(key, group),
             Command::LiftFrameLimit(key) => self.listener.lift_frame_limit(key),
