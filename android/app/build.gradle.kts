@@ -62,6 +62,7 @@ val buildQuicAndroid = tasks.register<Exec>("buildQuicAndroid") {
     inputs.dir(quicDirectory.resolve("src"))
     inputs.file(quicDirectory.resolve("Cargo.toml"))
     inputs.dir(rootProject.projectDir.resolve("../windows/crates/peering-quic/src"))
+    inputs.dir(rootProject.projectDir.resolve("../windows/crates/peering-wire/src"))
     outputs.dir(quicLibraries)
     // cargo-ndk also copies quiche's own shared library, which the app does not use.
     doLast {

@@ -23,6 +23,7 @@ val buildQuicHost = tasks.register<Exec>("buildQuicHost") {
     inputs.dir(quicDirectory.resolve("src"))
     inputs.file(quicDirectory.resolve("Cargo.toml"))
     inputs.dir(rootProject.projectDir.resolve("../windows/crates/peering-quic/src"))
+    inputs.dir(rootProject.projectDir.resolve("../windows/crates/peering-wire/src"))
     outputs.dir(quicDirectory.resolve("target/release"))
 }
 
