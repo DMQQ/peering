@@ -41,9 +41,9 @@ import pl.dmq.peering.ssh.transport.SshFailureKind
 import pl.dmq.peering.ssh.transport.SshRecovery
 import pl.dmq.peering.ssh.transport.endedRecoveries
 import pl.dmq.peering.ssh.transport.kind
-import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.kit.LinkButton
 import pl.dmq.peering.ui.kit.PeeringAlert
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 
@@ -71,7 +71,7 @@ internal fun SshEndedPanel(
         Description(failure.takeUnless { wasLive }, failure, method, compact)
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             recoveries.firstOrNull()?.let { first ->
-                InkButton({ act(first) }, Modifier.fillMaxWidth().height(48.dp)) {
+                PrimaryButton({ act(first) }, Modifier.fillMaxWidth().height(48.dp)) {
                     Icon(recoveryIcon(first), null, Modifier.padding(end = 8.dp).size(18.dp))
                     Text(stringResource(recoveryLabel(first, wasLive)))
                 }

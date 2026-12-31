@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.session.hosts.HostWaiting
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.InkButton
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.kit.TonalButton
 import pl.dmq.peering.ui.kit.cardBackground
 import pl.dmq.peering.ui.theme.PeeringColors
@@ -54,7 +54,7 @@ internal fun MacWaitNote(status: HostWaiting.Status, relayIsOff: Boolean, onStop
             }
         }
         if (!isLooking) {
-            InkButton(onLookAgain, Modifier.fillMaxWidth()) { Text(stringResource(R.string.mac_look_again)) }
+            PrimaryButton(onLookAgain, Modifier.fillMaxWidth()) { Text(stringResource(R.string.mac_look_again)) }
         }
     }
 }

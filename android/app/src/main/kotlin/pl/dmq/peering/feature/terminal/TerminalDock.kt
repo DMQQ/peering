@@ -35,7 +35,7 @@ import pl.dmq.peering.ui.theme.PillShape
 internal val TerminalDockClearance = 76.dp
 
 /**
- * The floating bar of the Terminals page: a white capsule that starts a shell, and a Files button beside it when the
+ * The floating bar of the Terminals page: a blue capsule that starts a shell, and a Files button beside it when the
  * computer can browse. Pressing either shrinks and fades it, as on the iPhone.
  */
 @Composable
@@ -73,14 +73,14 @@ private fun NewTerminalButton(onClick: () -> Unit, enabled: Boolean, modifier: M
             .height(48.dp)
             .railPress(onClick, enabled = enabled, scale = 0.97f)
             .clip(PillShape)
-            .background(PeeringColors.ink.copy(alpha = if (enabled) 1f else 0.4f))
+            .background(PeeringColors.accent.copy(alpha = if (enabled) 1f else 0.4f))
             .padding(start = 8.dp, end = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(32.dp).clip(PillShape).background(PeeringColors.onInk), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(32.dp).clip(PillShape).background(PeeringColors.ink.copy(alpha = 0.2f)), contentAlignment = Alignment.Center) {
             Icon(TerminalGlyphs.add, contentDescription = null, tint = PeeringColors.ink, modifier = Modifier.size(16.dp))
         }
-        Text(label, style = PeeringText.subheadlineSemibold.copy(fontSize = 15.5.sp), color = PeeringColors.onInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, style = PeeringText.subheadlineSemibold.copy(fontSize = 15.5.sp), color = PeeringColors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

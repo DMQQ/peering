@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.session.files.FilePath
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.kit.PeeringTextField
+import pl.dmq.peering.ui.kit.WhiteButton
 import pl.dmq.peering.ui.theme.PeeringColors
 
 /** The bottom bar of the folder page: search in this folder, show hidden folders, and "Use". */
@@ -49,6 +49,6 @@ internal fun FolderBar(ui: FolderPickerUi, folders: FolderPicker, onUse: () -> U
         ) {
             Icon(AppIcons.observe, contentDescription = stringResource(R.string.agents_show_hidden))
         }
-        InkButton(onClick = onUse, enabled = ui.usablePath != null) { Text(stringResource(R.string.agents_use)) }
+        WhiteButton(onClick = onUse, enabled = ui.usablePath != null) { Text(stringResource(R.string.agents_use)) }
     }
 }

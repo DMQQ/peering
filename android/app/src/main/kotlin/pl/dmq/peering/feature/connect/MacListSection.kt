@@ -40,10 +40,10 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import pl.dmq.peering.R
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.wire.PROTOCOL_VERSION
 import pl.dmq.peering.session.hosts.HostWaiting
 import pl.dmq.peering.session.hosts.MacList
-import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.kit.cardBackground
 import pl.dmq.peering.ui.kit.PeeringSpinner
 import pl.dmq.peering.ui.kit.pressable
@@ -239,7 +239,7 @@ private fun WifiNotice(onOpenWifiSettings: () -> Unit) {
     Column(Modifier.fillMaxWidth().cardBackground().padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.connect_no_network_title), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
         Text(stringResource(R.string.connect_no_network_body), style = PeeringText.caption, color = PeeringColors.muted)
-        InkButton(onClick = onOpenWifiSettings, modifier = Modifier.fillMaxWidth()) {
+        PrimaryButton(onClick = onOpenWifiSettings, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.connect_open_wifi_settings))
         }
     }

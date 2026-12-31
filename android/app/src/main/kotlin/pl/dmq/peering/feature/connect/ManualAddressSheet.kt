@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.PeeringSheet
 import pl.dmq.peering.ui.kit.PeeringTextField
-import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.kit.AppIcons
+import pl.dmq.peering.ui.kit.WhiteButton
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 
@@ -53,7 +53,7 @@ internal fun ManualAddressSheet(onConnect: (host: String, port: String) -> Unit,
                     keyboardActions = KeyboardActions(onGo = { if (valid) onConnect(host, port) }),
                 )
             }
-            InkButton(onClick = { onConnect(host, port) }, modifier = Modifier.fillMaxWidth().height(44.dp), enabled = valid) {
+            WhiteButton(onClick = { onConnect(host, port) }, modifier = Modifier.fillMaxWidth().height(44.dp), enabled = valid) {
                 Text(stringResource(R.string.connect_address_connect), style = PeeringText.subheadlineSemibold)
                 Spacer(Modifier.width(8.dp))
                 Icon(AppIcons.arrowForward, null, Modifier.size(16.dp))

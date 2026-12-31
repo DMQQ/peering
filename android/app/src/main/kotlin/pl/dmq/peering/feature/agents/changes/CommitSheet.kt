@@ -30,10 +30,10 @@ import pl.dmq.peering.R
 import pl.dmq.peering.session.agent.changes.PushBlock
 import pl.dmq.peering.session.agent.changes.PushOffer
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.kit.PeeringAlert
 import pl.dmq.peering.ui.kit.PeeringSheet
 import pl.dmq.peering.ui.kit.PeeringTextField
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.theme.OutlinedPanel
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
@@ -212,9 +212,9 @@ private fun PushCard(ui: CommitUi, onPush: () -> Unit) {
 
 @Composable
 private fun ActionButton(title: String, busy: Boolean, enabled: Boolean, onClick: () -> Unit) {
-    InkButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+    PrimaryButton(onClick = onClick, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
         if (busy) {
-            CircularProgressIndicator(color = PeeringColors.onInk, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+            CircularProgressIndicator(color = PeeringColors.ink, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
         }
         Text(title)

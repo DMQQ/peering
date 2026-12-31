@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.InkButton
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.kit.ResetPairingsButton
 import pl.dmq.peering.ui.kit.TonalButton
 import pl.dmq.peering.ui.kit.cardBackground
@@ -59,7 +59,7 @@ internal fun FailureCard(failure: HomeFailure, detail: String, home: ConnectHome
     NoticeCard(message = card.message.text(failure, detail), onDismiss = home.onAcknowledgeFailure, title = card.title.text()) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             failure.hostId?.takeIf { card.retry }?.let { hostId ->
-                InkButton(
+                PrimaryButton(
                     onClick = {
                         // Read, or the card would stay up beside a computer that can only be waited for.
                         home.onAcknowledgeFailure()

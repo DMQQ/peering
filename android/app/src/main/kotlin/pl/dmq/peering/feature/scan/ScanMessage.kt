@@ -11,8 +11,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.theme.EmptyState
-import pl.dmq.peering.ui.kit.InkButton
 
 /** The button that fixes a missing camera picture. */
 internal class ScanAction(val label: String, val onClick: () -> Unit)
@@ -31,7 +31,7 @@ internal fun ScanMessage(
             icon = icon,
             title = title,
             body = text,
-            action = action?.let { fix -> { InkButton(onClick = fix.onClick) { Text(fix.label) } } },
+            action = action?.let { fix -> { PrimaryButton(onClick = fix.onClick) { Text(fix.label) } } },
         )
     }
 }

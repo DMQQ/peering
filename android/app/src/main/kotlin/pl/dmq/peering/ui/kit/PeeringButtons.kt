@@ -14,23 +14,36 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.ui.theme.PeeringColors
 
-private val inkColors @Composable get() = ButtonDefaults.buttonColors(
+private val primaryColors @Composable get() = ButtonDefaults.buttonColors(
+    containerColor = PeeringColors.accent,
+    contentColor = PeeringColors.ink,
+    disabledContainerColor = PeeringColors.accent.copy(alpha = 0.4f),
+    disabledContentColor = PeeringColors.ink.copy(alpha = 0.55f),
+)
+
+private val whiteColors @Composable get() = ButtonDefaults.buttonColors(
     containerColor = PeeringColors.ink,
     contentColor = PeeringColors.onInk,
     disabledContainerColor = PeeringColors.containerHighest,
     disabledContentColor = PeeringColors.faint,
 )
 
-/** The one filled control on a screen: Material's filled button, white with a black label, full width. */
+/** The one filled control on a screen: Material's filled button, blue with a white label, full width. */
 @Composable
 fun PrimaryButton(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    Button(onClick = onClick, modifier = modifier.fillMaxWidth(), enabled = enabled, colors = inkColors) { Text(title) }
+    PrimaryButton(onClick, modifier.fillMaxWidth(), enabled) { Text(title) }
 }
 
-/** A filled button with arbitrary content, for a state where the label is not just text. */
+/** The same button as wide as its content, where the label is more than text. */
 @Composable
-fun InkButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
-    Button(onClick = onClick, modifier = modifier, enabled = enabled, colors = inkColors, content = content)
+fun PrimaryButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+    Button(onClick = onClick, modifier = modifier, enabled = enabled, colors = primaryColors, content = content)
+}
+
+/** White with a black label, only where the iPhone draws that action white: the app lock, a folder's Use, a typed address, the computer's password. */
+@Composable
+fun WhiteButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+    Button(onClick = onClick, modifier = modifier, enabled = enabled, colors = whiteColors, content = content)
 }
 
 /** The quieter second action: Material's outlined button. */

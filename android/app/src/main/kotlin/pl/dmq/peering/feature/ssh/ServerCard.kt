@@ -35,7 +35,7 @@ import pl.dmq.peering.ssh.model.SshHost
 import pl.dmq.peering.ssh.session.SshPhase
 import pl.dmq.peering.ssh.session.SshShellPanel
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.InkButton
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.kit.TonalButton
 import pl.dmq.peering.ui.kit.pressable
 import pl.dmq.peering.ui.theme.PanelShape
@@ -141,7 +141,7 @@ internal fun TerminalPicture(lines: List<String>, locked: Boolean = false) {
 /** The one button of the empty card, and of the empty state's way in. */
 @Composable
 internal fun AddServerButton(onAdd: () -> Unit) {
-    InkButton(onAdd) {
+    PrimaryButton(onAdd) {
         Icon(TerminalGlyphs.add, null, Modifier.padding(end = 8.dp).size(18.dp))
         Text(stringResource(R.string.ssh_add))
     }

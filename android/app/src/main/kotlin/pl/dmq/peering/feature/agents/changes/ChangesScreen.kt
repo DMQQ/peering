@@ -49,7 +49,7 @@ import pl.dmq.peering.feature.agents.AgentsPort
 import pl.dmq.peering.feature.agents.github.GitHubSheet
 import pl.dmq.peering.session.agent.changes.ReviewPromptWords
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.InkButton
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.theme.OutlinedPanel
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
@@ -142,7 +142,7 @@ private fun BottomBar(
 ) {
     Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
         if (commentCount > 0) {
-            InkButton(onClick = onSend, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+            PrimaryButton(onClick = onSend, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                 Icon(AgentIcons.sendPlane, contentDescription = null, modifier = Modifier.size(18.dp))
                 Text(
                     pluralStringResource(R.plurals.changes_send_comments, commentCount, commentCount),

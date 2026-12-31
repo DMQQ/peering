@@ -24,7 +24,7 @@ import pl.dmq.peering.feature.paywall.RelayAllowance
 import pl.dmq.peering.feature.paywall.RemainingLabel
 import pl.dmq.peering.feature.paywall.remainingText
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.InkButton
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.kit.cardBackground
 import pl.dmq.peering.ui.kit.pressable
 import pl.dmq.peering.ui.theme.PeeringColors
@@ -53,7 +53,7 @@ internal fun RelayCard(allowance: RelayAllowance, meter: RelayMeter, onUpgrade: 
             Text(stringResource(R.string.sessions_relay_period), style = PeeringText.caption, color = PeeringColors.muted, textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
             Text(stringResource(R.string.sessions_relay_note), style = PeeringText.caption2, color = PeeringColors.tertiary)
             if (meter.low) {
-                InkButton(onClick = onUpgrade, modifier = Modifier.fillMaxWidth().padding(top = 2.dp)) {
+                PrimaryButton(onClick = onUpgrade, modifier = Modifier.fillMaxWidth().padding(top = 2.dp)) {
                     Text(stringResource(R.string.sessions_upgrade))
                     Icon(AppIcons.arrowForward, contentDescription = null, modifier = Modifier.padding(start = 7.dp).size(16.dp))
                 }

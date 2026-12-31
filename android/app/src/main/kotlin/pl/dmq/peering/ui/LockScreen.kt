@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -16,7 +17,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
-import pl.dmq.peering.ui.kit.PrimaryButton
+import pl.dmq.peering.ui.kit.WhiteButton
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.peeringBackdrop
 
@@ -30,6 +31,6 @@ internal fun LockScreen(onUnlock: () -> Unit) {
     ) {
         Image(painterResource(R.drawable.pears), contentDescription = null, modifier = Modifier.size(96.dp))
         Text(stringResource(R.string.connect_unlock_title), style = MaterialTheme.typography.headlineMedium, color = PeeringColors.ink)
-        PrimaryButton(stringResource(R.string.connect_unlock), onClick = onUnlock, modifier = Modifier.widthIn(max = 320.dp))
+        WhiteButton(onUnlock, Modifier.widthIn(max = 320.dp).fillMaxWidth()) { Text(stringResource(R.string.connect_unlock)) }
     }
 }

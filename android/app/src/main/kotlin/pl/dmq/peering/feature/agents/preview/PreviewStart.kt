@@ -1,5 +1,6 @@
 package pl.dmq.peering.feature.agents.preview
 
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.kit.tonalCard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.theme.EmptyState
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
@@ -114,7 +114,7 @@ fun PreviewFailureView(failure: PreviewFailure?, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         EmptyState(icon = AppIcons.warning, title = title, body = detail)
-        InkButton(onClick = onRetry) { Text(stringResource(R.string.preview_try_again)) }
+        PrimaryButton(onClick = onRetry) { Text(stringResource(R.string.preview_try_again)) }
     }
 }
 

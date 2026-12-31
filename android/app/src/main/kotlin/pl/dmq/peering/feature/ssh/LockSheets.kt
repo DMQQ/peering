@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.InkButton
+import pl.dmq.peering.ui.kit.PrimaryButton
 import pl.dmq.peering.ui.wiring.DeviceUnlock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,7 +82,7 @@ private fun DeviceEntry(onDevice: () -> Unit) {
     val context = LocalContext.current
     val available = remember(context) { DeviceUnlock.isAvailable(context) }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        InkButton(onDevice, enabled = available) {
+        PrimaryButton(onDevice, enabled = available) {
             Text(stringResource(R.string.ssh_unlock_with, stringResource(R.string.ssh_lock_device)))
         }
         Text(

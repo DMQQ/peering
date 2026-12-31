@@ -39,11 +39,11 @@ import pl.dmq.peering.session.unlock.MacPasswordPurpose
 import pl.dmq.peering.session.unlock.MacUnlockPrimary
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.ControlToggle
-import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.kit.LinkButton
 import pl.dmq.peering.ui.kit.PeeringSheet
 import pl.dmq.peering.ui.kit.PeeringSpinner
 import pl.dmq.peering.ui.kit.PeeringTextField
+import pl.dmq.peering.ui.kit.WhiteButton
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.peeringShapes
@@ -134,7 +134,7 @@ private fun PrimaryAction(ui: MacUnlockUi, model: MacUnlockModel) {
         ui.isEnteringPassword -> if (unlocking) R.string.unlock_action_unlock else R.string.unlock_action_authorize
         else -> R.string.unlock_enter_password
     }
-    InkButton(model::primaryAction, Modifier.fillMaxWidth().height(52.dp), enabled = ui.canSubmit || ui.isWorking) {
+    WhiteButton(model::primaryAction, Modifier.fillMaxWidth().height(52.dp), enabled = ui.canSubmit || ui.isWorking) {
         Box(contentAlignment = Alignment.Center) {
             Row(Modifier.alpha(if (ui.isWorking) 0f else 1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(if (ui.primary == MacUnlockPrimary.UseSavedPassword) AppIcons.fingerprint else AppIcons.unlocked, contentDescription = null, modifier = Modifier.size(20.dp))

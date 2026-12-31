@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 
-/** The first-run and paywall button: a white capsule 54 points tall with a bold 17 point black label (WelcomeView.swift, WelcomePrimaryButton). */
+/** The first-run and paywall button: a blue capsule 54 points tall with a bold 17 point white label (WelcomeView.swift, WelcomePrimaryButton). */
 @Composable
 fun WelcomePrimaryButton(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Box(
@@ -26,9 +26,9 @@ fun WelcomePrimaryButton(title: String, onClick: () -> Unit, modifier: Modifier 
             .pressable(onClick, enabled = enabled)
             .alpha(if (enabled) 1f else 0.4f)
             .clip(CircleShape)
-            .background(PeeringColors.ink),
+            .background(PeeringColors.accent),
         contentAlignment = Alignment.Center,
     ) {
-        Text(title, style = PeeringText.headline.copy(fontWeight = FontWeight.Bold), color = PeeringColors.onInk)
+        Text(title, style = PeeringText.headline.copy(fontWeight = FontWeight.Bold), color = PeeringColors.ink)
     }
 }

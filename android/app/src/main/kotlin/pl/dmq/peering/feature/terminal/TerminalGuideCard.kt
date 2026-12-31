@@ -68,11 +68,11 @@ fun TerminalGuideCard(onDismiss: () -> Unit, modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .heightIn(min = 44.dp)
                 .clip(PillShape)
-                .background(PeeringColors.ink)
+                .background(PeeringColors.accent)
                 .clickable(role = Role.Button, onClick = onDismiss),
             contentAlignment = Alignment.Center,
         ) {
-            Text(stringResource(R.string.agents_guide_got_it), style = PeeringText.subheadlineSemibold, color = PeeringColors.onInk)
+            Text(stringResource(R.string.agents_guide_got_it), style = PeeringText.subheadlineSemibold, color = PeeringColors.ink)
         }
     }
 }
