@@ -22,6 +22,7 @@ import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.RelayClientMessage
 import pl.dmq.peering.wire.RelayServerMessage
+import pl.dmq.peering.wire.SetStreamQuality
 
 /** A QUIC session dialled straight to the scripted Mac and carried onto the relay on the connection it has. */
 class CarryOverSessionTest {
@@ -312,5 +313,24 @@ class CarryOverSessionTest {
 
         assertEquals(1, rig.routeRequests)
         assertTrue("the move had to be answered", rig.mac.connections.first().closed)
+    }
+
+    @Test
+    fun automaticQualityChosenAfterTheCarryStartsAsARelayedSessionDoes() = runTest {
+        val rig = directRig()
+        rig.unlimitedRelay = true
+        connected(rig)
+        rig.grantRoute(token = 9)
+        rig.mac.answersPings = false
+        pass(2.8)
+        reachRelay(rig)
+        rig.mac.answersPings = true
+        pass(10.0)
+
+        rig.controller.setQuality(QualityChoice.Automatic)
+        pass(0.5)
+
+        val rates = rig.mac.connections.single().phoneFrames.commands().filterIsInstance<SetStreamQuality>().map { it.bitrateKbps }
+        assertEquals("8 Mbps, where the local network starts at 20", 8_000, rates.last())
     }
 }

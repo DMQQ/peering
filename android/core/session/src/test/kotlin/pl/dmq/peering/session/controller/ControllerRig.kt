@@ -87,6 +87,9 @@ class ControllerRig(
     /** Direct addresses that answer with a refusal, as a stale advertised port does. */
     val refusing = mutableSetOf<PeerAddress>()
 
+    /** Whether the plan lets a relayed picture go past Medium. */
+    var unlimitedRelay = false
+
     /** When false, a picture connection cannot be opened, as when the host refuses it. */
     var videoReachable = true
 
@@ -136,7 +139,7 @@ class ControllerRig(
         quality = object : QualitySource {
             override fun choice(): QualityChoice = QualityChoice.Automatic
 
-            override fun unlimitedRelay(): Boolean = false
+            override fun unlimitedRelay(): Boolean = unlimitedRelay
 
             override fun powerSaving(): Boolean = powerSaving
         },

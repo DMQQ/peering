@@ -112,7 +112,7 @@ internal class ConnectedLink(
             LanVideoLane(videoConnector, route.videoPeer, lanPeerKey, PictureSink(streamRecord, selection::onVideoConfig, seen), tally, mark)
         },
     )
-    private val steering = QualitySteering(route.path, commands)
+    private val steering = QualitySteering(commands)
     @Volatile
     private var backgrounded = false
     private val direct = LinkDirectPaths(
@@ -277,7 +277,7 @@ internal class ConnectedLink(
         }
     }
 
-    fun applyQuality(choice: QualityChoice, ceiling: QualityTier, powerSaving: Boolean) = steering.apply(choice, ceiling, powerSaving)
+    fun applyQuality(choice: QualityChoice, ceiling: QualityTier, powerSaving: Boolean) = steering.apply(path, choice, ceiling, powerSaving)
 
     private fun steerAutomatic() {
         if (lanes.delivery.transport == VideoTransportKind.CONTROL) return

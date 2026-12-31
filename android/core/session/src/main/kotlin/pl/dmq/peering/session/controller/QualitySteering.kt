@@ -7,12 +7,12 @@ import pl.dmq.peering.wire.QualityTier
 import pl.dmq.peering.wire.SetStreamQuality
 
 /** Holds the rate the user chose, or runs the policy that moves it, capped at the session's ceiling. */
-internal class QualitySteering(private val path: SessionRecord.Path, private val commands: SessionCommands) {
+internal class QualitySteering(private val commands: SessionCommands) {
     private var automatic: AutoQualityPolicy? = null
     private var fpsCapped = false
 
     /** While [powerSaving] the frame rate is capped as well, and once it ends the cap is lifted, since the computer keeps the last one it was given. */
-    fun apply(choice: QualityChoice, ceiling: QualityTier, powerSaving: Boolean) {
+    fun apply(path: SessionRecord.Path, choice: QualityChoice, ceiling: QualityTier, powerSaving: Boolean) {
         val fps = PowerSaving.framesPerSecond(powerSaving, wasCapped = fpsCapped)
         fpsCapped = powerSaving
         when (choice) {
