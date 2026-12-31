@@ -114,6 +114,15 @@ pub struct Reassembler {
     completed: Option<u32>,
 }
 
+/// How far back a piece still counts as late. A sender that starts counting again also goes backwards, and must not be ignored
+/// for long.
+const LATE_WINDOW: u32 = 8;
+
+/// Numbers wrap, so "older" is a short distance backwards and not a smaller number.
+fn is_late(candidate: u32, current: u32) -> bool {
+    (1..=LATE_WINDOW).contains(&current.wrapping_sub(candidate))
+}
+
 /// What a chunk's first bytes say about where it belongs.
 struct ChunkHeader {
     inner: MessageKind,
@@ -167,6 +176,9 @@ impl Reassembler {
             return Ok(None);
         }
         if self.frame_id != Some(header.frame_id) {
+            if self.frame_id.is_some_and(|current| is_late(header.frame_id, current)) {
+                return Ok(None);
+            }
             self.clear();
             self.frame_id = Some(header.frame_id);
             self.inner_kind = Some(header.inner);
@@ -522,5 +534,31 @@ mod tests {
         reassembler.ingest(&old[11]).unwrap();
         assert_eq!(reassembler.frame_id, Some(8));
         assert_eq!(reassembler.parts.len(), 1);
+    }
+
+    fn delivered(reassembler: &mut Reassembler, pieces: &[&Frame]) -> Vec<Vec<u8>> {
+        pieces.iter().filter_map(|piece| reassembler.ingest(piece).unwrap()).map(|whole| whole.payload).collect()
+    }
+
+    /// A network that reorders packets delivers the tail of a lost picture inside the next one.
+    #[test]
+    fn a_late_piece_of_an_older_picture_does_not_throw_away_the_newer_one() {
+        let lost: Vec<u8> = (100..130).collect();
+        let picture: Vec<u8> = (0..40).collect();
+        for (older, newer) in [(1, 2), (1, 9), (u32::MAX, 0)] {
+            let first = encode(MessageKind::VideoFrame, &lost, older, 8);
+            let second = encode(MessageKind::VideoFrame, &picture, newer, 8);
+            let arrivals: Vec<&Frame> = first[..2].iter().chain(&second[..3]).chain(&first[3..]).chain(&second[3..]).collect();
+            assert_eq!(delivered(&mut Reassembler::default(), &arrivals), std::slice::from_ref(&picture), "{older} then {newer}");
+        }
+    }
+
+    #[test]
+    fn a_sender_that_starts_counting_again_is_not_taken_for_a_late_piece() {
+        let picture: Vec<u8> = (0..40).collect();
+        let abandoned = encode(MessageKind::VideoFrame, &picture, 500, 8);
+        let restarted = encode(MessageKind::VideoFrame, &picture, 1, 8);
+        let arrivals: Vec<&Frame> = abandoned[..1].iter().chain(&restarted).collect();
+        assert_eq!(delivered(&mut Reassembler::default(), &arrivals), std::slice::from_ref(&picture));
     }
 }
