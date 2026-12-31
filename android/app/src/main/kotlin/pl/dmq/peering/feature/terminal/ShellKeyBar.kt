@@ -16,10 +16,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import pl.dmq.peering.ui.theme.CompactKeyShape
 import pl.dmq.peering.ui.theme.KeyboardBarShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -71,10 +78,20 @@ private fun Keys(typing: ShellTyping, onDone: () -> Unit, onDictate: () -> Unit)
             DoneKey(onDone)
             Key(stringResource(R.string.dictation_start), onDictate, icon = SessionIcons.microphone)
             Box(Modifier.width(1.dp).height(24.dp).background(Color.White.copy(alpha = 0.2f)))
-            val keys = listOf(TerminalKeySpecs.escape, TerminalKeySpecs.tab, TerminalKeySpecs.interrupt) + TerminalKeySpecs.arrows
+            val keys = listOf(TerminalKeySpecs.escape, TerminalKeySpecs.tab, TerminalKeySpecs.interrupt)
             keys.forEach { key -> Key(stringResource(key.label), { typing.press(key.bytes) }, face = key.title) }
+            ArrowsKey(typing)
         }
         Box(Modifier.padding(end = 10.dp)) { Key(stringResource(R.string.terminal_key_return), typing::enter, icon = SessionIcons.enter) }
+    }
+}
+
+@Composable
+private fun ArrowsKey(typing: ShellTyping) {
+    var isOpen by remember { mutableStateOf(false) }
+    Box {
+        Key(stringResource(R.string.terminal_key_arrows), { isOpen = !isOpen }, icon = Icons.Outlined.OpenWith, isOn = isOpen)
+        ArrowPad(isOpen, onClose = { isOpen = false }) { typing.press(it.bytes) }
     }
 }
 
@@ -93,11 +110,15 @@ private fun DoneKey(onDone: () -> Unit) {
 }
 
 @Composable
-private fun Key(name: String, onClick: () -> Unit, icon: ImageVector? = null, face: String? = null) {
+private fun Key(name: String, onClick: () -> Unit, icon: ImageVector? = null, face: String? = null, isOn: Boolean? = null) {
     Box(
         Modifier.heightIn(min = 40.dp).widthIn(min = 40.dp).clip(CompactKeyShape)
-            .background(PeeringColors.ink.copy(alpha = 0.1f)).tappable(onClick)
-            .semantics { contentDescription = name }.padding(horizontal = 12.dp),
+            .background(PeeringColors.ink.copy(alpha = if (isOn == true) 0.24f else 0.1f)).tappable(onClick)
+            .semantics {
+                contentDescription = name
+                isOn?.let { selected = it }
+            }
+            .padding(horizontal = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         if (icon != null) Icon(icon, null, tint = PeeringColors.ink, modifier = Modifier.size(20.dp))

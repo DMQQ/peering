@@ -138,6 +138,7 @@
     <string name="terminal_dock_new">Novo shell</string>
     <string name="terminal_key_done">Concluído</string>
     <string name="terminal_key_return">Return</string>
+    <string name="terminal_key_arrows">Setas</string>
     <string name="terminal_close_panel">Fechar painel</string>
     <string name="terminal_ended_title">Este terminal foi encerrado.</string>
     <string name="terminal_ended_body">Abra um novo pelos terminais do Mac.</string>

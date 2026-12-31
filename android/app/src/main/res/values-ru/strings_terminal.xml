@@ -143,6 +143,7 @@
     <string name="terminal_dock_new">Новый shell</string>
     <string name="terminal_key_done">Готово</string>
     <string name="terminal_key_return">Ввод</string>
+    <string name="terminal_key_arrows">Стрелки</string>
     <string name="terminal_close_panel">Закрыть панель</string>
     <string name="terminal_ended_title">Этот терминал завершил работу.</string>
     <string name="terminal_ended_body">Откройте новый из терминалов Mac.</string>

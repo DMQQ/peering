@@ -128,6 +128,7 @@
     <string name="terminal_dock_new">新規シェル</string>
     <string name="terminal_key_done">完了</string>
     <string name="terminal_key_return">リターン</string>
+    <string name="terminal_key_arrows">矢印</string>
     <string name="terminal_close_panel">パネルを閉じる</string>
     <string name="terminal_ended_title">このターミナルは終了しました。</string>
     <string name="terminal_ended_body">Macのターミナルから新しく開いてください。</string>

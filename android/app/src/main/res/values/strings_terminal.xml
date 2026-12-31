@@ -133,6 +133,7 @@
     <string name="terminal_dock_new">New shell</string>
     <string name="terminal_key_done">Done</string>
     <string name="terminal_key_return">Return</string>
+    <string name="terminal_key_arrows">Arrows</string>
     <string name="terminal_close_panel">Close panel</string>
     <string name="terminal_ended_title">This terminal has ended.</string>
     <string name="terminal_ended_body">Open a new one from Mac terminals.</string>

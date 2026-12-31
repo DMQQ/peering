@@ -128,6 +128,7 @@
     <string name="terminal_dock_new">새 셸</string>
     <string name="terminal_key_done">완료</string>
     <string name="terminal_key_return">리턴</string>
+    <string name="terminal_key_arrows">화살표</string>
     <string name="terminal_close_panel">패널 닫기</string>
     <string name="terminal_ended_title">이 터미널은 종료되었습니다.</string>
     <string name="terminal_ended_body">Mac 터미널에서 새로 여세요.</string>

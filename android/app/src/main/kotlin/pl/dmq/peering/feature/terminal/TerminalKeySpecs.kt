@@ -14,7 +14,7 @@ object TerminalKeySpecs {
     val tab = TerminalKeySpec("tab", R.string.terminal_key_tab, "\t")
     val interrupt = TerminalKeySpec("⌃C", R.string.terminal_key_interrupt, "\u0003")
 
-    /** Left, up, down, right: the order of the joined group. */
+    /** Left, up, down, right: the keys of [ArrowPad]. */
     val arrows = listOf(
         TerminalKeySpec("←", R.string.terminal_key_left, "\u001B[D"),
         TerminalKeySpec("↑", R.string.terminal_key_up, "\u001B[A"),
