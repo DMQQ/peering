@@ -125,6 +125,22 @@ impl TerminalSessionManager {
         saved
     }
 
+    /// The token a phone registered, however long ago it was last seen.
+    pub fn registered_push_token(&self, client_id: &str) -> Option<String> {
+        self.deps.tokens.token_for(client_id)
+    }
+
+    /// Ends the shells of a phone that is no longer paired and forgets its push token. False when the token could not be
+    /// removed from the disk.
+    #[must_use]
+    pub fn forget_client(&mut self, client_id: &str) -> bool {
+        self.close_all_of(client_id);
+        self.connected.remove(client_id);
+        self.attached.remove(client_id);
+        self.browsers.retain(|_, owner| owner != client_id);
+        self.deps.tokens.register(client_id, &[])
+    }
+
     fn register_push_token(&mut self, client_id: &str, token: &[u8]) -> Outcome {
         if self.deps.tokens.register(client_id, token) {
             // The stamp is best effort: without it the token reads as unseen until the phone next connects.

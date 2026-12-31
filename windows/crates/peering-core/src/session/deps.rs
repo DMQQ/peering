@@ -1,5 +1,6 @@
-//! The collaborators a host session needs from its caller: randomness and the pin store.
+//! The collaborators a host session needs from its caller: randomness, the pin store and who else is connected.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use crate::ports::clock::Clock;
@@ -22,11 +23,21 @@ pub struct PairedDevice {
 
 /// The paired clients, keyed by device id. `record` and `revoke` report whether the change was stored.
 pub trait PinStore: Send + Sync {
+    /// False when a stored list is there but could not be read. Then a missing pin says nothing about the phone: treated as
+    /// unpaired, it would be walked through a pairing that cannot be saved, over pins that may be intact.
+    fn is_readable(&self) -> bool;
     fn pin_for(&self, client_id: &str) -> Option<Vec<u8>>;
     fn record(&self, device: &PairedDevice) -> bool;
     fn mark_seen(&self, client_id: &str, unix_seconds: u64);
     fn devices(&self) -> Vec<PairedDevice>;
     fn revoke(&self, client_id: &str) -> bool;
+}
+
+/// Whether a phone may join while others are connected.
+pub trait Admission {
+    /// The devices to end once this phone is authorised, or `None` when it is turned away. `takes_over` is set only for a
+    /// phone that asked to and proved a pinned key.
+    fn admit(&self, client_id: &str, takes_over: bool) -> Option<BTreeSet<String>>;
 }
 
 /// Whether `public_key` belongs to a device this host paired with. A public key is not a secret, so a plain comparison is fine.
@@ -38,6 +49,7 @@ pub struct HostDeps {
     pub random: Box<dyn Random>,
     pub pins: Arc<dyn PinStore>,
     pub clock: Arc<dyn Clock>,
+    pub admission: Box<dyn Admission>,
 }
 
 #[cfg(test)]

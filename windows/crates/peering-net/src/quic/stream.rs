@@ -11,7 +11,7 @@ use peering_core::ports::link::{LinkControl, LinkReading};
 use peering_quic::listener::{ConnectionKey, RelayRoute};
 use peering_wire::framing::{Frame, FrameDecoder};
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, oneshot};
 
 /// What a stream asks the driver to do.
 pub(super) enum Command {
@@ -19,6 +19,8 @@ pub(super) enum Command {
     Attach(ConnectionKey),
     Send(ConnectionKey, Frame),
     Close(ConnectionKey),
+    /// Close every connection, and say when the packets that tell the phones have left.
+    CloseAll(oneshot::Sender<()>),
     /// Wait behind this relay allocation as well.
     AttachRelay(RelayRoute),
     SetParity(ConnectionKey, usize),

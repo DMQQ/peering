@@ -4,12 +4,18 @@
 mod clients;
 mod commands;
 mod fit;
+mod plan;
+mod queue;
 mod routines;
 mod session;
 mod transcript;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod tests_plan;
+#[cfg(test)]
+mod tests_queue;
 #[cfg(test)]
 mod tests_routines;
 #[cfg(test)]
@@ -60,9 +66,7 @@ impl<L: ProcessLauncher> AgentSessionManager<L> {
     /// The events a request produces, in the order they should be sent.
     pub fn handle(&mut self, request: AgentRequest) -> Vec<AgentEvent> {
         match request {
-            AgentRequest::List {} => vec![AgentEvent::Snapshot {
-                sessions: self.sessions.values().map(ManagedSession::info).collect(),
-            }],
+            AgentRequest::List {} => self.list(),
             AgentRequest::History { session_id, since } => self.history(&session_id, since),
             AgentRequest::Start { agent_id, directory } => self.start(&agent_id, directory.as_deref()),
             AgentRequest::Prompt { session_id, text } => self.prompt(&session_id, &text),
@@ -76,6 +80,11 @@ impl<L: ProcessLauncher> AgentSessionManager<L> {
             AgentRequest::SetPermissionMode { session_id, mode } => self.set_permission_mode(&session_id, mode),
             AgentRequest::Close { session_id } => self.close(&session_id),
             AgentRequest::Pause { session_id } => self.pause(&session_id),
+            AgentRequest::Queue { session_id, text } => self.queue(&session_id, &text),
+            AgentRequest::Unqueue { session_id, index, text } => self.unqueue(&session_id, index, &text),
+            AgentRequest::ApprovePlan { session_id, approval_id, accept_edits_for_turn } => {
+                self.approve_plan(&session_id, &approval_id, accept_edits_for_turn)
+            }
             AgentRequest::Changes { session_id }
             | AgentRequest::Commit { session_id, .. }
             | AgentRequest::Push { session_id } => vec![failed(Some(&session_id), NOT_SUPPORTED)],
@@ -98,16 +107,27 @@ impl<L: ProcessLauncher> AgentSessionManager<L> {
     /// Reads what every running CLI has printed since the last poll.
     pub fn poll(&mut self) -> Vec<AgentEvent> {
         let mut events = Vec::new();
+        let mut released = Vec::new();
         for session in self.sessions.values_mut() {
             let payloads = session.adapter.poll(&mut self.launcher);
-            let turn_ended = session.adapter.take_usage_due()
-                || payloads
-                    .iter()
-                    .any(|payload| matches!(payload, AgentStreamPayload::TurnFinished { .. }));
+            let turn_ended = payloads
+                .iter()
+                .any(|payload| matches!(payload, AgentStreamPayload::TurnFinished { .. }));
             for payload in payloads {
-                events.push(session.record(payload));
+                events.extend(session.apply(payload));
             }
-            events.extend(session.sync_facts(turn_ended));
+            let usage_due = session.adapter.take_usage_due();
+            events.extend(session.sync_facts(turn_ended || usage_due));
+            // After the whole batch, so a process that ended its turn and then itself is not given the next message.
+            if turn_ended {
+                if let Some((changed, next)) = session.release_next() {
+                    events.push(changed);
+                    released.push((session.id.clone(), next));
+                }
+            }
+        }
+        for (id, text) in released {
+            events.extend(self.send_now(&id, &text));
         }
         events
     }

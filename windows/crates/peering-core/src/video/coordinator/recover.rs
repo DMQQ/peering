@@ -51,7 +51,7 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
         self.frame_ever_seen = false;
         self.no_frames = false;
         self.recovery = Recovery::default();
-        self.request_resync();
+        self.start_over();
         if self.source.is_some() {
             self.recovery.failed(Remedy::Pipeline, now);
         }

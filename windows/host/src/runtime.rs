@@ -6,6 +6,7 @@
 //! authorised frames, `video` pumps capture and encode, `relay` keeps the relay registration, `agent` and `files` serve
 //! the chat and file requests, `pins` stores paired devices, `services` holds the platform adapters.
 
+mod admission;
 mod advertise;
 mod ask_queue;
 mod agent;
@@ -28,6 +29,7 @@ mod file_writer;
 mod files;
 mod focus_pump;
 mod frontmost_pump;
+mod host_handle;
 mod host_state;
 mod hooks;
 mod idle_rest;
@@ -46,6 +48,7 @@ mod preview_proxy;
 mod privacy;
 mod problem_source;
 mod profile;
+mod quit;
 mod random;
 mod ready;
 mod refusal;
@@ -59,6 +62,7 @@ mod shared;
 mod supervise;
 mod terminal;
 mod thumbnails;
+mod unpair;
 mod update;
 #[cfg(test)]
 mod test_support;
@@ -81,7 +85,8 @@ pub use clock::SystemClock;
 pub use config::{RelayConfig, RuntimeConfig};
 pub use error::RuntimeError;
 pub use profile::{HostProfile, PeerInfo, VideoEndpoint};
-pub use control::{ApprovalView, DeviceView, HostHandle, HostSnapshot, OfferView, RelayStatus, RuntimeCommand};
+pub use host_handle::HostHandle;
+pub use control::{ApprovalView, DeviceView, HostSnapshot, OfferView, RelayStatus, RuntimeCommand};
 pub use update::{GithubReleases, NoReleases, ReleaseSource};
 pub use routines::RoutineServices;
 pub use services::{platform_services, HostExtras, HostServices, RebuildVideo, TerminalServices};
@@ -99,6 +104,8 @@ pub struct HostRuntime {
     shared: Shared,
     profile: Arc<HostProfile>,
     commands: Sender<RuntimeCommand>,
+    quits: quit::QuitSender,
+    quit_requests: Arc<Mutex<Option<quit::QuitRequests>>>,
 }
 
 impl HostRuntime {
@@ -111,6 +118,7 @@ impl HostRuntime {
         let state = HostState::new(&profile, services)?;
         let (approvals, _unused_receiver) = broadcast::channel::<ApprovalDecision>(APPROVAL_CHANNEL_DEPTH);
         let (commands, command_inbox) = mpsc::channel();
+        let (quits, quit_requests) = tokio::sync::mpsc::unbounded_channel();
         let control = ControlChannel {
             published: Arc::new(Mutex::new(HostSnapshot::default())),
             commands: command_inbox,
@@ -130,6 +138,8 @@ impl HostRuntime {
             #[allow(clippy::arc_with_non_send_sync)]
             profile: Arc::new(profile),
             commands,
+            quits,
+            quit_requests: Arc::new(Mutex::new(Some(quit_requests))),
         })
     }
 
@@ -154,6 +164,14 @@ impl HostRuntime {
         hooks::spawn_manager(self.shared.clone(), files);
     }
 
+    /// Starts the task that ends every session when the person quits. `run` does this; tests call it directly.
+    pub fn start_quitting(&self, connections: peering_net::quic::QuicCloser) {
+        let requests = lock::lock_ignoring_poison(&self.quit_requests).take();
+        if let Some(requests) = requests {
+            tokio::task::spawn_local(quit::serve_quits(self.shared.clone(), requests, connections));
+        }
+    }
+
     /// The push notification at the head of the queue for the relay, if one is waiting.
     pub fn waiting_notification(&self) -> Option<RelayClientMessage> {
         self.shared.lock().notifications.next()
@@ -162,7 +180,7 @@ impl HostRuntime {
     /// The UI's end of the host: the snapshot it reads and the commands it sends. Clone it freely.
     pub fn handle(&self) -> HostHandle {
         let published = lock::lock_ignoring_poison(&self.shared.control).published.clone();
-        HostHandle::new(published, self.commands.clone(), self.shared.wake.clone())
+        HostHandle::new(published, self.commands.clone(), self.shared.wake.clone(), self.quits.clone())
     }
 
     /// The snapshot as of now, for tests and for the first draw of the window.
@@ -202,6 +220,12 @@ impl HostRuntime {
     /// One pass of the terminal pump: reads the shells and delivers what they printed. The pump task calls this every tick.
     pub fn pump_terminals(&self) {
         let outgoing = self.shared.lock().pump_terminals();
+        video::deliver(outgoing);
+    }
+
+    /// One pass of the agent pump: reads the CLIs and delivers what they said. The agent task calls this every tick.
+    pub fn pump_agents(&self) {
+        let outgoing = self.shared.lock().pump_agents(agent_pump::unix_now(&self.profile));
         video::deliver(outgoing);
     }
 

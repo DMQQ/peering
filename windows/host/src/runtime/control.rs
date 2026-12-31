@@ -1,14 +1,13 @@
 //! How the window and the tray see the host: a snapshot the runtime publishes about once a second, and the commands
 //! they send back. Both are plain data, so they cross from the runtime thread to the UI thread.
 
-use std::sync::mpsc::{Receiver, Sender};
+use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex};
 
 use peering_core::file_send::SendItem;
 use peering_core::paired_list::ResetOutcome;
 use peering_core::pairing::ApprovalDecision;
 use peering_core::ports::input::InputSink;
-use peering_core::session::slots::sessions_of_client;
 use peering_core::video::intent::VideoIntent;
 use peering_wire::handshake::ErrorPayload;
 use peering_wire::pairing_payload;
@@ -103,39 +102,6 @@ pub enum RuntimeCommand {
     SendFiles(Vec<std::path::PathBuf>),
 }
 
-/// The UI's end of the channel. Clone it freely; it can be used from any thread.
-#[derive(Clone)]
-pub struct HostHandle {
-    published: Arc<Mutex<HostSnapshot>>,
-    commands: Sender<RuntimeCommand>,
-    wake: Arc<tokio::sync::Notify>,
-}
-
-impl HostHandle {
-    pub(super) fn new(published: Arc<Mutex<HostSnapshot>>, commands: Sender<RuntimeCommand>, wake: Arc<tokio::sync::Notify>) -> Self {
-        Self { published, commands, wake }
-    }
-
-    pub fn snapshot(&self) -> HostSnapshot {
-        lock_ignoring_poison(&self.published).clone()
-    }
-
-    /// Records that the runtime ended, so the window says why instead of showing its last healthy snapshot.
-    pub fn report_stopped(&self, reason: String) {
-        let mut published = lock_ignoring_poison(&self.published);
-        published.hosting = false;
-        published.connected_clients = 0;
-        published.stopped = Some(reason);
-    }
-
-    /// False once the runtime has stopped and no longer reads commands.
-    pub fn send(&self, command: RuntimeCommand) -> bool {
-        let sent = self.commands.send(command).is_ok();
-        self.wake.notify_one();
-        sent
-    }
-}
-
 /// The runtime's end: commands in, the published snapshot out.
 pub(super) struct ControlChannel {
     pub(super) published: Arc<Mutex<HostSnapshot>>,
@@ -181,24 +147,6 @@ impl HostState {
         }
     }
 
-    /// Ends every session of a client that was removed: a pin revoked under a live session would otherwise leave the
-    /// phone its picture and its input. Each connection notices its slot is gone and closes.
-    fn end_client_sessions(&mut self, client_id: &str) {
-        let siblings = self.sessions.iter().map(|(id, slot)| (*id, slot.client_id.as_str()));
-        for id in sessions_of_client(siblings, client_id) {
-            self.sessions.remove(&id);
-            self.pictures.forget_session(id);
-        }
-        self.video.request(VideoIntent::Detach(client_id.to_owned()));
-        self.video.request(VideoIntent::StopWhenIdle);
-        self.refresh_bitrate_ceiling();
-        self.input.release_all();
-        if !self.terminals.disconnect(client_id) {
-            super::diagnostics::last_seen_unsaved();
-        }
-        self.refresh_keep_awake();
-    }
-
     /// Starts a new paired list after the old one could not be read. The problem stays, with the reason, when it did not work.
     fn reset_paired_list(&mut self) {
         match self.paired_list.reset_unreadable() {
@@ -242,10 +190,7 @@ impl HostState {
                 }
                 RuntimeCommand::Approve(id) => decisions.extend(self.pairing.approve(id)),
                 RuntimeCommand::Decline(id) => decisions.extend(self.pairing.decline(id)),
-                RuntimeCommand::Forget(client_id) => {
-                    self.pairing.revoke(&client_id);
-                    self.end_client_sessions(&client_id);
-                }
+                RuntimeCommand::Forget(client_id) => self.unpair(&client_id),
                 RuntimeCommand::SetFrameRate(fps) => {
                     self.video.request(VideoIntent::SetFrameRate(fps));
                     self.set_settings(|settings| settings.frame_rate = fps);
@@ -304,16 +249,6 @@ mod tests {
         assert!(control.publish_due(10.0).is_some());
         assert!(control.publish_due(10.5).is_none());
         assert!(control.publish_due(11.0).is_some());
-    }
-
-    #[test]
-    fn a_ceiling_set_by_a_session_that_left_is_lifted_when_it_is_removed() {
-        let runtime = runtime();
-        let mut state = runtime.shared.lock();
-        state.sessions.insert(1, slot("gone"));
-        state.video.request(VideoIntent::SetBitrateCeiling(Some(1_500)));
-        state.end_client_sessions("gone");
-        assert_eq!(state.video.bitrate_ceiling_kbps(), None);
     }
 
     #[test]

@@ -107,8 +107,9 @@ fn a_queue_on_the_link_drops_the_encoder_below_what_was_delivered() {
 
         let after = harness.runtime.bitrate_ceiling_kbps().expect("still capped");
         assert!(after < before, "{after} not below {before}");
-        // 500 kB/s is 4 Mbit/s; the backoff keeps 70 % of what was delivered.
-        assert_eq!(after, 2_800);
+        // 500 kB/s is 4 Mbit/s and the backoff keeps 70 % of what was delivered, 2 800. The queue is still there at the second of
+        // the two decisions, which keeps 85 % of that.
+        assert_eq!(after, 2_380);
     });
 }
 
@@ -199,6 +200,23 @@ fn a_parity_group_the_phone_asks_for_is_clamped_and_given_to_the_link() {
         phone.sync().await;
 
         assert_eq!(link.parity(), vec![6, 32, 3]);
+    });
+}
+
+#[test]
+fn a_link_that_loses_packets_is_given_more_repair_data_without_the_phone_asking() {
+    run_paused(async {
+        let harness = harness();
+        let link = Arc::new(FakeLink::default());
+        link.set(Some(clear_path(4)));
+        let _phone = linked_phone(&harness, &link).await;
+        let_governor_run(1).await;
+
+        // Eight percent lost since the last reading.
+        link.set(Some(LinkReading { sent_bytes: 1_000_000, lost_bytes: 80_000, ..clear_path(4) }));
+        let_governor_run(2).await;
+
+        assert_eq!(link.parity(), vec![4]);
     });
 }
 

@@ -21,12 +21,12 @@ fn display(id: u32, is_primary: bool) -> DisplayInfo {
     }
 }
 
-fn coordinator() -> VideoCoordinator<FakeCapture, FakeEncoder> {
+pub(super) fn coordinator() -> VideoCoordinator<FakeCapture, FakeEncoder> {
     let capture = FakeCapture::new(vec![display(1, true), display(2, false)]);
     VideoCoordinator::new(capture, FakeEncoder::default())
 }
 
-fn display_source(id: u32) -> CaptureSource {
+pub(super) fn display_source(id: u32) -> CaptureSource {
     CaptureSource::Display { id }
 }
 
@@ -34,13 +34,13 @@ fn raw(sequence: u64) -> RawFrame {
     RawFrame { width: 1920, height: 1080, sequence }
 }
 
-fn push(coordinator: &mut VideoCoordinator<FakeCapture, FakeEncoder>, sequences: &[u64]) {
+pub(super) fn push(coordinator: &mut VideoCoordinator<FakeCapture, FakeEncoder>, sequences: &[u64]) {
     for sequence in sequences {
         coordinator.capture.push_frame(raw(*sequence));
     }
 }
 
-fn frames(outputs: &[VideoOutput]) -> Vec<&EncodedVideoFrame> {
+pub(super) fn frames(outputs: &[VideoOutput]) -> Vec<&EncodedVideoFrame> {
     outputs
         .iter()
         .filter_map(|output| match output {
@@ -50,7 +50,7 @@ fn frames(outputs: &[VideoOutput]) -> Vec<&EncodedVideoFrame> {
         .collect()
 }
 
-fn configs(outputs: &[VideoOutput]) -> Vec<&VideoStreamConfig> {
+pub(super) fn configs(outputs: &[VideoOutput]) -> Vec<&VideoStreamConfig> {
     outputs
         .iter()
         .filter_map(|output| match output {
@@ -298,6 +298,10 @@ fn a_burst_encodes_one_frame_so_no_delta_points_at_a_dropped_picture() {
 #[test]
 fn an_encoded_delta_that_is_dropped_makes_the_next_frame_a_keyframe_at_most_once_a_second() {
     let mut coordinator = coordinator();
+    coordinator.set_source(display_source(1), 0.0).unwrap();
+    coordinator.attach("phone");
+    push(&mut coordinator, &[1]);
+    coordinator.pump(0.1).unwrap();
     let mut outputs = Vec::new();
     let mut slot = LatestFrameSlot::new();
     let delta = |sequence: i64| EncodedOutput {
@@ -310,15 +314,18 @@ fn an_encoded_delta_that_is_dropped_makes_the_next_frame_a_keyframe_at_most_once
             data: vec![0, 0, 0, 1, 0x41],
         },
     };
-    coordinator.route(delta(1), 0.0, &mut outputs, &mut slot).unwrap();
-    assert!(!coordinator.keyframe_pending);
-    coordinator.route(delta(2), 0.0, &mut outputs, &mut slot).unwrap();
-    assert!(coordinator.keyframe_pending);
-    coordinator.keyframe_pending = false;
-    coordinator.route(delta(3), 0.5, &mut outputs, &mut slot).unwrap();
-    assert!(!coordinator.keyframe_pending);
-    coordinator.route(delta(4), 1.5, &mut outputs, &mut slot).unwrap();
-    assert!(coordinator.keyframe_pending);
+    let next_is_a_keyframe = |coordinator: &mut VideoCoordinator<FakeCapture, FakeEncoder>, now: f64| {
+        push(coordinator, &[2]);
+        frames(&coordinator.pump(now).unwrap())[0].is_keyframe
+    };
+    coordinator.route(delta(1), 1.0, &mut outputs, &mut slot).unwrap();
+    assert!(!next_is_a_keyframe(&mut coordinator, 1.1));
+    coordinator.route(delta(2), 1.2, &mut outputs, &mut slot).unwrap();
+    assert!(next_is_a_keyframe(&mut coordinator, 1.3));
+    coordinator.route(delta(3), 1.7, &mut outputs, &mut slot).unwrap();
+    assert!(!next_is_a_keyframe(&mut coordinator, 1.8));
+    coordinator.route(delta(4), 2.7, &mut outputs, &mut slot).unwrap();
+    assert!(next_is_a_keyframe(&mut coordinator, 2.8));
 }
 
 #[test]

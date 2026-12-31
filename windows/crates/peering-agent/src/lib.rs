@@ -13,5 +13,6 @@ pub mod manager;
 pub mod opencode_stream;
 pub mod per_turn;
 pub mod process_tree;
+pub mod prompt_queue;
 pub mod push;
 pub mod routines;

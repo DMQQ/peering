@@ -104,11 +104,15 @@ impl Connection {
 /// What a phone is told for a request: the clipboard's text or picture, or empty text when there is none. Empty
 /// text and not silence, so the phone is never left waiting.
 fn read_payload(clipboard: &dyn Clipboard) -> ClipboardPayload {
-    match clipboard.read() {
-        Ok(ClipboardContent::Text(text)) if text.len() <= MAX_REASSEMBLED_BYTES / 2 => ClipboardPayload::text(text),
-        Ok(ClipboardContent::Image(png)) if png.len() <= MAX_IMAGE_BYTES => ClipboardPayload::image(png),
-        _ => ClipboardPayload::text(""),
-    }
+    let Ok(copy) = clipboard.read() else {
+        return ClipboardPayload::text("");
+    };
+    let payload = match copy.content {
+        ClipboardContent::Text(text) if text.len() <= MAX_REASSEMBLED_BYTES / 2 => ClipboardPayload::text(text),
+        ClipboardContent::Image(png) if png.len() <= MAX_IMAGE_BYTES => ClipboardPayload::image(png),
+        _ => return ClipboardPayload::text(""),
+    };
+    if copy.concealed { payload.marked_concealed() } else { payload }
 }
 
 fn send_payload(outbound: &FrameSender, payload: &ClipboardPayload, frame_id: u32) {

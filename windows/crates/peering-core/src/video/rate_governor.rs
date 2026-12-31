@@ -14,7 +14,7 @@ pub const FLOOR_KBPS: u32 = 400;
 /// A path both devices share carries a desktop at this rate or better, so a cut there bottomed out at 400 kbps and left the
 /// picture smeared for a minute.
 pub const SHARED_NETWORK_FLOOR_KBPS: u32 = 3_000;
-/// While the network keeps queueing the climb is withheld, but a rate far below the ceiling is probed upward this often: a
+/// While the round trip stays swollen the climb is withheld, but a rate far below the ceiling is probed upward this often: a
 /// swollen reading that outlives the stream's own queue otherwise pins the picture at the floor.
 const PROBE_EVERY_DECISIONS: u32 = 8;
 /// Waiting datagrams worth more than this much sending time count as a queue.
@@ -28,15 +28,60 @@ const ESTIMATE_SHARE: f64 = 0.6;
 /// Decisions at the start during which a backlog is ignored: the first keyframe always queues, and read as congestion it sent
 /// the bitrate to the floor.
 const WARM_UP_DECISIONS: u32 = 3;
-/// A round trip above the path's minimum by more than this means a buffer somewhere on the path is filling.
+/// A round trip above the path's minimum by more than this means a buffer somewhere on the path is filling: this PC's own queue
+/// stays empty while a phone network's grows.
 const NETWORK_QUEUE_TOLERANCE: Duration = Duration::from_millis(50);
+/// A smaller queue than the tolerance still counts when it grew on this many decisions running: the trend, not the size, is the
+/// early sign.
+const RISING_DECISIONS_TO_BACK_OFF: u32 = 2;
+/// Two decisions running, not one: a keyframe's own burst swells a single round trip, and cutting on it halved the rate to the
+/// floor after every keyframe, where the next keyframe no longer fit.
+const SWOLLEN_DECISIONS_TO_CUT: u32 = 2;
+const RISING_QUEUE_FLOOR: Duration = Duration::from_millis(30);
+const RISING_STEP: Duration = Duration::from_millis(10);
+/// The deepest cut a queue buys, and the gentlest. Within the range the cut follows how far the round trip swelled, so a queue
+/// of 350 ms drains instead of lingering.
+const DEEPEST_CUT: f64 = 0.5;
+const GENTLEST_CUT: f64 = 0.85;
+/// Decisions after a cut with no climb, so the queue it left can drain before the next probe.
+const HOLD_DECISIONS: u32 = 4;
+/// Where congestion hit, as a share of the rate it hit at; the climb is slow from here to the knee's expiry.
+const KNEE_SHARE: f64 = 0.9;
+const KNEE_LIFETIME_DECISIONS: u32 = 40;
+/// Growth per decision above the knee.
+const CAUTIOUS_CLIMB: f64 = 1.03;
+/// A round trip swollen this many decisions running with nothing queued here, whatever the cuts, is not a queue the picture
+/// made: a phone's Wi-Fi idling on a trickle of picture answers late, which cut it to the floor and held it there. Only a
+/// backlog cuts after that.
+const LATE_ANSWER_DECISIONS: u32 = 8;
+/// Decisions a rise in the delivered rate counts as proof of room. That rate is a windowed peak: one that stands still may name
+/// a capacity the link has lost, one that rises was carried just now.
+const PROVEN_DECISIONS: u32 = 8;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct RateGovernor {
-    decisions: u32,
-    pushed_back_decisions: u32,
     floor_kbps: u32,
     target_kbps: u32,
+    decisions: u32,
+    proven_kbps: u32,
+    proven_remaining: u32,
+    previous_delivery_rate: u64,
+    late_decisions: u32,
+    previous_queue_delay: Duration,
+    rising_decisions: u32,
+    swollen_decisions: u32,
+    pushed_back_decisions: u32,
+    hold_remaining: u32,
+    knee_kbps: Option<u32>,
+    decisions_since_cut: u32,
+}
+
+/// What one reading says about the path.
+enum Pressure {
+    Clear,
+    /// Not yet a queue, but no reason to climb into one either.
+    Swollen,
+    Queued,
 }
 
 /// One decision's input: the link's reading and the most the user asked for.
@@ -52,7 +97,7 @@ impl RateGovernor {
     }
 
     pub fn with_floor(starting_kbps: u32, floor_kbps: u32) -> Self {
-        Self { decisions: 0, pushed_back_decisions: 0, floor_kbps, target_kbps: starting_kbps.max(floor_kbps) }
+        Self { floor_kbps, target_kbps: starting_kbps.max(floor_kbps), ..Self::default() }
     }
 
     /// The floor for a session from `peer`: a peer on a network this PC shares gets the high one. A relayed session has no
@@ -84,37 +129,133 @@ impl RateGovernor {
     pub fn decide(&mut self, reading: &Reading) -> Option<u32> {
         let link = &reading.link;
         let ceiling = reading.ceiling_kbps.max(self.floor_kbps);
-        let path_bytes_per_second = link.bandwidth_bytes_per_second.max(link.delivery_rate_bytes_per_second);
-        let tolerated = path_bytes_per_second as f64 * QUEUE_TOLERANCE.as_secs_f64();
         self.decisions += 1;
-        let backlogged = link.backlog_bytes > 16_384.max(tolerated as usize);
-        let network_delay = link.round_trip.saturating_sub(link.minimum_round_trip);
-        let networked = !link.minimum_round_trip.is_zero() && network_delay > NETWORK_QUEUE_TOLERANCE.max(link.minimum_round_trip / 2);
         let warming_up = self.decisions <= WARM_UP_DECISIONS;
-        let queued = !warming_up && (backlogged || networked);
-
-        let mut next = if queued {
-            // Below what was actually delivered, and never above where it already was.
-            let delivered = (link.delivery_rate_bytes_per_second as f64 * 8.0 / 1000.0 * BACKOFF_SHARE) as u32;
-            self.target_kbps.min(self.floor_kbps.max(if delivered > 0 { delivered } else { self.target_kbps / 2 }))
-        } else {
-            // The capacity estimate lets a clear path be used within a second instead of climbing for fifteen.
-            let estimate = (link.bandwidth_bytes_per_second as f64 * 8.0 / 1000.0 * ESTIMATE_SHARE) as u32;
-            // While a queue would be ignored, only a measurement raises the rate: a blind climb on a path never seen can flood it.
-            let climbed = if warming_up { self.target_kbps } else { (f64::from(self.target_kbps) * CLIMB) as u32 + 100 };
-            ceiling.min(climbed.max(estimate))
-        };
+        self.note_proven_capacity(link);
+        let pressure = self.pressure(link, warming_up);
         let previous = self.target_kbps;
-        self.pushed_back_decisions = if queued { self.pushed_back_decisions + 1 } else { 0 };
+        let mut next = match pressure {
+            Pressure::Queued => self.cut(link),
+            Pressure::Swollen if !warming_up => previous,
+            _ if self.hold_remaining > 0 => {
+                self.hold_remaining -= 1;
+                previous
+            }
+            _ => self.climbed(link, warming_up),
+        };
+        let pushed_back = !warming_up && !matches!(pressure, Pressure::Clear);
+        self.pushed_back_decisions = if pushed_back { self.pushed_back_decisions + 1 } else { 0 };
         // A queue that outlives the cuts is not the stream's own: with the rate already far below the ceiling, probe upward
         // rather than sit at the floor.
-        if queued && self.pushed_back_decisions % PROBE_EVERY_DECISIONS == 0 && previous * 2 < ceiling {
-            next = next.max((f64::from(previous) * CLIMB) as u32 + 100);
+        if pushed_back && self.pushed_back_decisions % PROBE_EVERY_DECISIONS == 0 && previous * 2 < ceiling {
+            next = next.max(scaled(previous, CLIMB) + 100);
         }
         self.target_kbps = ceiling.min(self.floor_kbps.max(next));
         // Small steps are not worth reconfiguring the encoder for.
         (self.target_kbps.abs_diff(previous) * 20 >= previous).then_some(self.target_kbps)
     }
+
+    fn pressure(&mut self, link: &LinkReading, warming_up: bool) -> Pressure {
+        let path_bytes_per_second = link.bandwidth_bytes_per_second.max(link.delivery_rate_bytes_per_second);
+        let tolerated = path_bytes_per_second as f64 * QUEUE_TOLERANCE.as_secs_f64();
+        let backlogged = link.backlog_bytes > 16_384.max(tolerated as usize);
+        let swelling = network_queue_delay(link) > NETWORK_QUEUE_TOLERANCE.max(link.minimum_round_trip / 2);
+        self.late_decisions = if swelling && !backlogged { self.late_decisions + 1 } else { 0 };
+        let late_answers = self.late_decisions >= LATE_ANSWER_DECISIONS;
+        if late_answers {
+            // The cuts that came first were not about capacity either, so the knee they set would slow the climb back for nothing.
+            self.knee_kbps = None;
+        }
+        let swollen = swelling && !late_answers;
+        self.swollen_decisions = if swollen { self.swollen_decisions + 1 } else { 0 };
+        let rising = self.note_queue_trend(link) && !late_answers;
+        let queued = backlogged || rising || self.swollen_decisions >= SWOLLEN_DECISIONS_TO_CUT;
+        if queued && !warming_up {
+            Pressure::Queued
+        } else if swollen {
+            Pressure::Swollen
+        } else {
+            Pressure::Clear
+        }
+    }
+
+    /// True once the queue has grown on enough decisions running to be called a trend.
+    fn note_queue_trend(&mut self, link: &LinkReading) -> bool {
+        let delay = network_queue_delay(link);
+        let growing = delay > RISING_QUEUE_FLOOR && delay.saturating_sub(self.previous_queue_delay) > RISING_STEP;
+        self.previous_queue_delay = delay;
+        self.rising_decisions = if growing { self.rising_decisions + 1 } else { 0 };
+        self.rising_decisions >= RISING_DECISIONS_TO_BACK_OFF
+    }
+
+    /// A relayed session's first keyframes swelled the round trip while the link delivered 4, 5, then 7 Mbit/s: four cuts running
+    /// left the picture at 400 kbps, with a knee to match that held it there for half a minute.
+    fn note_proven_capacity(&mut self, link: &LinkReading) {
+        let previous = std::mem::replace(&mut self.previous_delivery_rate, link.delivery_rate_bytes_per_second);
+        if previous == 0 || link.delivery_rate_bytes_per_second <= previous {
+            self.proven_remaining = self.proven_remaining.saturating_sub(1);
+            if self.proven_remaining == 0 {
+                self.proven_kbps = 0;
+            }
+            return;
+        }
+        self.proven_kbps = share_in_kbps(link.delivery_rate_bytes_per_second, ESTIMATE_SHARE);
+        self.proven_remaining = PROVEN_DECISIONS;
+        self.knee_kbps = self.knee_kbps.map(|knee| knee.max(self.proven_kbps));
+    }
+
+    /// Below what the link delivered and by how far the round trip swelled. The delivery rate is a windowed peak, so on a link
+    /// that just got worse it still names the old capacity: the share of the round trip alone brings a deep queue down.
+    fn cut(&mut self, link: &LinkReading) -> u32 {
+        self.knee_kbps = Some(scaled(self.target_kbps, KNEE_SHARE).max(self.proven_kbps));
+        self.decisions_since_cut = 0;
+        self.hold_remaining = HOLD_DECISIONS;
+        self.rising_decisions = 0;
+        self.swollen_decisions = 0;
+        let share = if network_queue_delay(link).is_zero() {
+            GENTLEST_CUT
+        } else {
+            (link.minimum_round_trip.as_secs_f64() / link.round_trip.as_secs_f64()).clamp(DEEPEST_CUT, GENTLEST_CUT)
+        };
+        let delivered = share_in_kbps(link.delivery_rate_bytes_per_second, BACKOFF_SHARE);
+        let measured_cap = if delivered > 0 { delivered } else { self.target_kbps / 2 };
+        scaled(self.target_kbps, share).min(measured_cap).max(self.target_kbps.min(self.proven_kbps))
+    }
+
+    fn climbed(&mut self, link: &LinkReading, warming_up: bool) -> u32 {
+        self.decisions_since_cut += 1;
+        if self.decisions_since_cut > KNEE_LIFETIME_DECISIONS {
+            self.knee_kbps = None;
+        }
+        // The capacity estimate lets a clear path be used within a second instead of climbing for fifteen.
+        let estimate = share_in_kbps(link.bandwidth_bytes_per_second, ESTIMATE_SHARE);
+        // While a queue would be ignored, only a measurement raises the rate: a blind climb on a path never seen can flood it.
+        let step = if warming_up { self.target_kbps } else { scaled(self.target_kbps, CLIMB) + 100 };
+        match self.knee_kbps {
+            None => step.max(estimate),
+            Some(knee) => {
+                let step = if self.target_kbps < knee { step.min(knee) } else { scaled(self.target_kbps, CAUTIOUS_CLIMB) + 50 };
+                // The estimate is a windowed peak too, and jumping to it is how the last overload happened.
+                step.max(estimate.min(knee))
+            }
+        }
+    }
+}
+
+/// How long packets wait in buffers on the path; nothing while its best round trip is unknown.
+fn network_queue_delay(link: &LinkReading) -> Duration {
+    if link.minimum_round_trip.is_zero() {
+        return Duration::ZERO;
+    }
+    link.round_trip.saturating_sub(link.minimum_round_trip)
+}
+
+fn scaled(kbps: u32, factor: f64) -> u32 {
+    (f64::from(kbps) * factor) as u32
+}
+
+fn share_in_kbps(bytes_per_second: u64, share: f64) -> u32 {
+    (bytes_per_second as f64 * 8.0 / 1000.0 * share) as u32
 }
 
 /// Private ranges, link-local and unique-local addresses: a network the phone and this PC are both on. Tailscale's range is
@@ -130,186 +271,6 @@ fn is_shared_network(address: IpAddr) -> bool {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn reading(ceiling: u32, backlog: usize, delivered: u64, bandwidth: u64) -> Reading {
-        Reading {
-            ceiling_kbps: ceiling,
-            link: LinkReading {
-                backlog_bytes: backlog,
-                delivery_rate_bytes_per_second: delivered,
-                bandwidth_bytes_per_second: bandwidth,
-                ..LinkReading::default()
-            },
-        }
-    }
-
-    fn with_rtt(mut base: Reading, round_trip_ms: u64, minimum_ms: u64) -> Reading {
-        base.link.round_trip = Duration::from_millis(round_trip_ms);
-        base.link.minimum_round_trip = Duration::from_millis(minimum_ms);
-        base
-    }
-
-    fn warmed_up(starting: u32, ceiling: u32) -> RateGovernor {
-        let mut governor = RateGovernor::new(starting);
-        for _ in 0..3 {
-            governor.decide(&reading(ceiling, 0, 0, 0));
-        }
-        governor
-    }
-
-    #[test]
-    fn the_first_keyframes_backlog_is_not_read_as_congestion() {
-        let mut governor = RateGovernor::new(3_000);
-        governor.decide(&reading(30_000, 400_000, 250_000, 250_000));
-        assert_eq!(governor.target_kbps(), 3_000);
-    }
-
-    #[test]
-    fn a_path_not_yet_measured_is_not_climbed_blindly_during_the_warm_up() {
-        let mut governor = RateGovernor::new(3_000);
-        for _ in 0..3 {
-            governor.decide(&reading(30_000, 0, 0, 0));
-        }
-        assert_eq!(governor.target_kbps(), 3_000);
-    }
-
-    #[test]
-    fn a_clear_path_is_used_up_to_the_capacity_estimate_at_once() {
-        let mut governor = RateGovernor::new(2_000);
-        // 2.5 MB/s estimated is 20 Mbit/s; 60 % of it is 12 Mbit/s.
-        governor.decide(&reading(30_000, 0, 0, 2_500_000));
-        assert_eq!(governor.target_kbps(), 12_000);
-    }
-
-    #[test]
-    fn a_queue_drops_the_bitrate_at_once_to_below_what_the_link_delivered() {
-        let mut governor = warmed_up(30_000, 30_000);
-        // 1.25 MB/s delivered is 10 Mbit/s; a 400 KB backlog is far past 40 ms of it.
-        let changed = governor.decide(&reading(30_000, 400_000, 1_250_000, 1_250_000));
-        assert_eq!(changed, Some(7_000));
-        assert_eq!(governor.target_kbps(), 7_000);
-    }
-
-    #[test]
-    fn with_no_queue_the_bitrate_climbs_gradually_and_stops_at_the_ceiling() {
-        let mut governor = warmed_up(5_000, 8_000);
-        governor.decide(&reading(8_000, 0, 0, 0));
-        assert_eq!(governor.target_kbps(), 5_500);
-        for _ in 0..20 {
-            governor.decide(&reading(8_000, 0, 0, 0));
-        }
-        assert_eq!(governor.target_kbps(), 8_000);
-    }
-
-    #[test]
-    fn a_backlog_within_the_tolerated_sending_time_is_not_a_queue() {
-        let mut governor = warmed_up(20_000, 30_000);
-        // 40 ms of 10 MB/s is 400 KB.
-        governor.decide(&reading(30_000, 300_000, 10_000_000, 10_000_000));
-        assert!(governor.target_kbps() > 20_000);
-    }
-
-    #[test]
-    fn the_bitrate_never_goes_below_the_floor_even_when_nothing_was_measured() {
-        let mut governor = warmed_up(1_200, 1_200);
-        for _ in 0..10 {
-            governor.decide(&reading(1_200, 1_000_000, 0, 0));
-        }
-        assert_eq!(governor.target_kbps(), FLOOR_KBPS);
-    }
-
-    #[test]
-    fn a_lower_ceiling_takes_effect_on_the_next_decision() {
-        let mut governor = RateGovernor::new(30_000);
-        assert_eq!(governor.decide(&reading(6_000, 0, 0, 0)), Some(6_000));
-    }
-
-    #[test]
-    fn a_change_too_small_to_matter_is_not_reported() {
-        let mut governor = warmed_up(7_900, 7_900);
-        assert_eq!(governor.decide(&reading(8_000, 0, 0, 0)), None);
-        assert_eq!(governor.target_kbps(), 8_000);
-    }
-
-    #[test]
-    fn a_round_trip_swelling_far_past_the_minimum_backs_off_though_the_own_queue_is_empty() {
-        let mut governor = warmed_up(8_000, 30_000);
-        let changed = governor.decide(&with_rtt(reading(30_000, 0, 1_000_000, 4_000_000), 400, 135));
-        assert_eq!(changed, Some(5_600));
-    }
-
-    #[test]
-    fn an_ordinary_wobble_in_the_round_trip_keeps_climbing() {
-        let mut governor = warmed_up(8_000, 30_000);
-        governor.decide(&with_rtt(reading(30_000, 0, 1_000_000, 0), 180, 135));
-        assert!(governor.target_kbps() > 8_000);
-    }
-
-    #[test]
-    fn a_shared_networks_floor_keeps_a_cut_from_starving_the_picture() {
-        let mut governor = RateGovernor::with_floor(3_000, SHARED_NETWORK_FLOOR_KBPS);
-        for _ in 0..3 {
-            governor.decide(&reading(30_000, 0, 0, 0));
-        }
-        for _ in 0..6 {
-            governor.decide(&reading(30_000, 400_000, 50_000, 50_000));
-        }
-        assert_eq!(governor.target_kbps(), SHARED_NETWORK_FLOOR_KBPS);
-    }
-
-    #[test]
-    fn a_round_trip_that_stays_swollen_cannot_pin_the_picture_at_the_floor_for_good() {
-        let mut governor = warmed_up(FLOOR_KBPS, 20_000);
-        let swollen = with_rtt(reading(20_000, 0, 0, 0), 140, 11);
-        for _ in 0..PROBE_EVERY_DECISIONS * 3 {
-            governor.decide(&swollen);
-        }
-        assert!(governor.target_kbps() > FLOOR_KBPS);
-    }
-
-    #[test]
-    fn decisions_are_counted_for_the_log_of_a_held_rate() {
-        let mut governor = RateGovernor::new(3_000);
-        for _ in 0..5 {
-            governor.decide(&reading(30_000, 0, 0, 0));
-        }
-        assert_eq!(governor.decision_count(), 5);
-    }
-
-    #[test]
-    fn a_lan_peer_seen_as_a_v4_mapped_address_still_gets_the_lan_floor() {
-        assert_eq!(RateGovernor::floor_for_peer("::ffff:192.168.1.9".parse().ok()), SHARED_NETWORK_FLOOR_KBPS);
-        assert_eq!(RateGovernor::floor_for_peer("::ffff:203.0.113.5".parse().ok()), FLOOR_KBPS);
-    }
-
-    #[test]
-    fn the_floor_follows_the_session_from_the_relay_onto_the_lan_and_off_it_again() {
-        let mut governor = RateGovernor::with_floor(2_000, FLOOR_KBPS);
-        governor.set_floor_for_peer("192.168.1.9".parse().ok());
-        assert_eq!(governor.target_kbps(), SHARED_NETWORK_FLOOR_KBPS, "moving onto the LAN lifts a target below its floor");
-        governor.set_floor_for_peer("203.0.113.5".parse().ok());
-        let queued = Reading {
-            ceiling_kbps: 10_000,
-            link: LinkReading { backlog_bytes: 3_000_000, delivery_rate_bytes_per_second: 10_000, ..LinkReading::default() },
-        };
-        for _ in 0..10 {
-            governor.decide(&queued);
-        }
-        assert!(governor.target_kbps() < SHARED_NETWORK_FLOOR_KBPS, "off the LAN a cut is no longer held at 3 Mbit/s");
-        assert!(governor.target_kbps() >= FLOOR_KBPS);
-    }
-
-    #[test]
-    fn only_a_peer_on_a_private_network_gets_the_shared_network_floor() {
-        let floor = |text: &str| RateGovernor::floor_for_peer(text.parse().ok());
-        for shared in ["192.168.1.20", "10.0.0.4", "172.16.9.1", "169.254.3.4", "fd00::1", "fe80::1"] {
-            assert_eq!(floor(shared), SHARED_NETWORK_FLOOR_KBPS, "{shared}");
-        }
-        for other in ["203.0.113.7", "100.101.102.103", "2001:db8::1", "fd7a:115c:a1e0::1"] {
-            assert_eq!(floor(other), FLOOR_KBPS, "{other}");
-        }
-        assert_eq!(RateGovernor::floor_for_peer(None), FLOOR_KBPS, "a relayed session has no address");
-    }
-}
+mod start_tests;
+#[cfg(test)]
+mod tests;

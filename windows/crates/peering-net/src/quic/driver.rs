@@ -118,6 +118,13 @@ impl Driver {
                 self.transmit();
                 self.listener.close(key, "closed");
             }
+            Command::CloseAll(sent) => {
+                self.transmit();
+                self.listener.close_all("listener stopped");
+                self.transmit();
+                // Nobody waiting any more is a quit that ran out of time.
+                let _ = sent.send(());
+            }
             Command::AttachRelay(route) => self.attach_relay(route),
             Command::SetParity(key, group) => self.listener.set_parity_group(key, group),
             Command::LiftFrameLimit(key) => self.listener.lift_frame_limit(key),
@@ -153,6 +160,9 @@ impl Driver {
             round_trip: sample.round_trip,
             minimum_round_trip: sample.minimum_round_trip,
             peer: self.listener.direct_peer_address(key),
+            path: Some(sample.peer),
+            sent_bytes: sample.sent_bytes,
+            lost_bytes: sample.lost_bytes,
         })
     }
 

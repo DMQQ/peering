@@ -80,6 +80,27 @@ pub enum AgentRequest {
         #[serde(rename = "sessionID")]
         session_id: String,
     },
+    /// A message for the chat: sent at once when it is idle, otherwise held by the host and sent when the turn ends.
+    Queue {
+        #[serde(rename = "sessionID")]
+        session_id: String,
+        text: String,
+    },
+    /// Takes a waiting message back. `text` is what the phone saw at `index`, since the queue may have shifted since.
+    Unqueue {
+        #[serde(rename = "sessionID")]
+        session_id: String,
+        index: i64,
+        text: String,
+    },
+    /// Allows a plan; with `accept_edits_for_turn` edits then go through unasked until the turn ends.
+    ApprovePlan {
+        #[serde(rename = "sessionID")]
+        session_id: String,
+        #[serde(rename = "approvalID")]
+        approval_id: String,
+        accept_edits_for_turn: bool,
+    },
     /// Every routine this client made, answered with `AgentEvent::Routines`.
     ListRoutines {},
     /// Adds the routine, or replaces the one with its id.

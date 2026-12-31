@@ -1,11 +1,11 @@
 //! Deterministic collaborators for the session tests. Nothing here is compiled into the library.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use super::actions::SessionAction;
-use super::deps::{PairedDevice, PinStore, Random};
+use super::deps::{Admission, PairedDevice, PinStore, Random};
 use super::handshake::{HostBuild, HostConfig, HostSession};
 use crate::fakes::clock::FakeClock;
 use crate::ports::clock::Clock;
@@ -46,6 +46,7 @@ impl Random for FixedRandom {
 pub struct MemoryPins {
     devices: Mutex<HashMap<String, PairedDevice>>,
     fail_writes: AtomicBool,
+    unreadable: AtomicBool,
 }
 
 impl MemoryPins {
@@ -58,9 +59,17 @@ impl MemoryPins {
     pub fn set_fail_writes(&self, fail: bool) {
         self.fail_writes.store(fail, Ordering::SeqCst);
     }
+
+    pub fn set_unreadable(&self, unreadable: bool) {
+        self.unreadable.store(unreadable, Ordering::SeqCst);
+    }
 }
 
 impl PinStore for MemoryPins {
+    fn is_readable(&self) -> bool {
+        !self.unreadable.load(Ordering::SeqCst)
+    }
+
     fn pin_for(&self, client_id: &str) -> Option<Vec<u8>> {
         lock(&self.devices).get(client_id).map(|device| device.public_key.clone())
     }
@@ -94,6 +103,19 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// The same answer for every phone: a host that `refuses` lets in only one that takes over.
+#[derive(Default)]
+pub struct FixedAdmission {
+    pub refuses: bool,
+    pub evicting: BTreeSet<String>,
+}
+
+impl Admission for FixedAdmission {
+    fn admit(&self, _client_id: &str, takes_over: bool) -> Option<BTreeSet<String>> {
+        (takes_over || !self.refuses).then(|| self.evicting.clone())
+    }
+}
+
 pub fn host_config(peer_public_key: Option<Vec<u8>>) -> HostConfig {
     HostConfig {
         build: HostBuild { app_version: Some("1.4.2".to_owned()), app_build: Some("87".to_owned()), system_version: Some("10.0.22631".to_owned()) },
@@ -111,10 +133,14 @@ pub fn fake_clock() -> Arc<FakeClock> {
 }
 
 pub fn session_with(pins: Arc<MemoryPins>, peer_public_key: Option<Vec<u8>>) -> HostSession {
+    session_admitted_by(FixedAdmission::default(), pins, peer_public_key)
+}
+
+pub fn session_admitted_by(admission: FixedAdmission, pins: Arc<MemoryPins>, peer_public_key: Option<Vec<u8>>) -> HostSession {
     let clock: Arc<dyn Clock> = fake_clock();
     HostSession::new(
         host_config(peer_public_key),
-        super::deps::HostDeps { random: Box::new(FixedRandom), pins, clock },
+        super::deps::HostDeps { random: Box::new(FixedRandom), pins, clock, admission: Box::new(admission) },
     )
 }
 

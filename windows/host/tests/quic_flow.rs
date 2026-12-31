@@ -4,22 +4,16 @@ use std::net::SocketAddr;
 
 use peering_core::fakes::secret_store::InMemorySecretStore;
 use peering_net::identity::HostIdentity;
-use peering_net::quic::testing::{phone_identity, FakeRelay, Phone};
+use peering_net::quic::testing::{FakeRelay, Phone};
 use peering_net::quic::QuicHostListener;
 use peering_quic::listener::{Limits, RelayRoute};
 use peering_core::ports::capture::RawFrame;
 use peering_core::ports::clock::Clock;
 use peering_wire::framing::{Frame, MessageKind};
 use peering_wire::video::EncodedVideoFrame;
+use support::quic::*;
 use support::*;
 use tokio::task::spawn_local;
-
-const LOOPBACK: &str = "127.0.0.1:0";
-
-/// Two private addresses the PC pretends to have, announced to a phone that is authorised.
-fn lan_addresses() -> peering_host::runtime::LanAddresses {
-    std::sync::Arc::new(|| vec!["192.168.1.20".parse().expect("an address"), "10.0.0.4".parse().expect("an address")])
-}
 
 /// Starts the host's QUIC serving over `harness` on a loopback port and dials it with a phone that has finished its handshake.
 async fn dialled_phone(harness: &Harness) -> Phone {
@@ -32,10 +26,6 @@ async fn dialled_phone(harness: &Harness) -> Phone {
     let mut phone = Phone::dial(host).await;
     phone.run_until(|session, _| session.connection.is_established()).await;
     phone
-}
-
-fn hello_frames() -> [Frame; 2] {
-    [role_frame(CONTROL_ROLE), hello()]
 }
 
 #[test]
@@ -57,6 +47,40 @@ fn a_phone_over_quic_is_greeted_and_offered_a_pairing_commitment() {
         let greeting = server_hello(frames.iter().find(|frame| frame.kind == MessageKind::ServerHello).expect("a hello"));
         assert!(!greeting.already_paired);
         assert_eq!(greeting.host_platform.as_deref(), Some("windows"));
+    });
+}
+
+#[test]
+fn a_second_phone_over_quic_hears_why_it_is_turned_away_before_the_connection_closes() {
+    run(async {
+        let harness = harness();
+        let _first = paired_phone(&harness.runtime).await;
+        let mut second = dialled_phone(&harness).await;
+        second.session.send(&role_frame(CONTROL_ROLE));
+        second.session.send(&hello_from("99999999-2222-3333-4444-555555555555"));
+        second.flush();
+        let frames = second.run_until(|session, _| session.connection.is_ended()).await;
+        let refusal = frames.iter().find(|frame| frame.kind == MessageKind::Error).expect("the reason");
+        assert_eq!(decode_json::<peering_wire::handshake::ErrorPayload>(refusal).code, "anotherDevice");
+    });
+}
+
+#[test]
+fn a_direct_probe_beside_a_live_connection_is_echoed() {
+    run(async {
+        let harness = harness();
+        let mut phone = dialled_phone(&harness).await;
+        let probe = tokio::net::UdpSocket::bind(LOOPBACK).await.expect("a socket");
+        probe.send_to(&[0x00, 0x50, 0x51, 0x01, 8, 7, 6, 5, 4, 3, 2, 1], phone.host()).await.expect("sent");
+        let mut answer = [0u8; 64];
+        let (length, from) = tokio::time::timeout(std::time::Duration::from_secs(5), probe.recv_from(&mut answer)).await.expect("in time").expect("an answer");
+        assert_eq!(from, phone.host());
+        assert_eq!(answer[..length], [0x00, 0x50, 0x51, 0x02, 8, 7, 6, 5, 4, 3, 2, 1]);
+        for frame in hello_frames() {
+            phone.session.send(&frame);
+        }
+        phone.flush();
+        phone.run_until(|_, received| received.iter().any(|frame| frame.kind == MessageKind::ServerHello)).await;
     });
 }
 
@@ -150,24 +174,6 @@ fn a_phone_through_a_relay_allocation_is_served_and_offered_as_relayed() {
 
         assert!(offer_is_relayed(&harness, phone).await);
     });
-}
-
-/// A host that already paired with the phone owning `phone`, serving QUIC on a loopback port, and that phone dialled in.
-async fn paired_quic_phone() -> (Harness, Phone) {
-    let phone = phone_identity();
-    let list = format!(
-        r#"[{{"id":"{CLIENT_ID}","name":"{CLIENT_NAME}","public_key":"{}","last_seen_unix":1}}]"#,
-        hex::encode(phone.public_key_bytes())
-    );
-    let harness = harness_with_stored_secret("pairedDevices", list.as_bytes());
-    let identity = HostIdentity::load(&InMemorySecretStore::default(), "Studio PC").expect("an identity is made");
-    let listener = QuicHostListener::bind(&identity, LOOPBACK.parse().expect("an address"), Limits::default()).await.expect("the port binds");
-    let host = listener.local_addr();
-    let runtime = harness.runtime.clone();
-    spawn_local(async move { runtime.serve_quic(listener, lan_addresses()).await });
-    let mut dialled = Phone::dial_with(host, &phone).await;
-    dialled.run_until(|session, _| session.connection.is_established()).await;
-    (harness, dialled)
 }
 
 #[test]

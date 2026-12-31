@@ -2,6 +2,7 @@ mod support;
 
 use peering_core::ports::secret_store::SecretStore;
 use peering_host::runtime::RuntimeCommand;
+use peering_wire::framing::MessageKind;
 use support::*;
 
 const LIST: &str = "pairedDevices";
@@ -12,8 +13,12 @@ fn an_unreadable_paired_list_is_offered_for_reset_and_pairing_works_after_it() {
     run(async {
         let harness = harness_with_stored_secret(LIST, b"{ not a list");
         assert!(harness.runtime.snapshot().paired_list_unreadable);
-        let (_phone, refused, _offer) = pair_with_peer(&harness.runtime, direct_peer(), |client, secret| client.proof(secret)).await;
-        assert!(!refused.accepted, "pairing is paused while the list cannot be read");
+        let mut phone = Phone::connect(&harness.runtime, direct_peer());
+        phone.send(role_frame(CONTROL_ROLE)).await;
+        phone.send(hello()).await;
+        assert_eq!(phone.next().await.kind, MessageKind::Error, "refused before any hello or pairing step");
+        assert!(phone.try_next().await.is_none(), "the refused phone is let go");
+        assert!(harness.runtime.pairing_offer().is_none());
 
         harness.runtime.start_pump();
         assert!(harness.runtime.handle().send(RuntimeCommand::ResetPairedDevices));

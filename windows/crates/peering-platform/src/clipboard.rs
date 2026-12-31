@@ -1,6 +1,7 @@
 //! The Windows clipboard for the host's clipboard port: Unicode text, and pictures as `CF_DIBV5` converted to and from PNG.
 //! The text conversions are pure and tested on any OS; the clipboard calls live in `clipboard/sys.rs`.
 
+pub mod concealment;
 #[cfg(windows)]
 mod sys;
 #[cfg(test)]

@@ -92,6 +92,13 @@ impl TerminalSessionManager {
         Outcome::Events(vec![TerminalEvent::Closed { session_id: session_id.to_owned() }])
     }
 
+    pub(super) fn close_all_of(&mut self, client_id: &str) {
+        let owned: Vec<String> = self.sessions.values().filter(|session| session.owner == client_id).map(|session| session.id.clone()).collect();
+        for id in owned {
+            self.close(client_id, &id);
+        }
+    }
+
     pub(super) fn live_session(&mut self, client_id: &str, session_id: &str) -> Option<&mut Session> {
         self.sessions.get_mut(session_id).filter(|session| session.owner == client_id && session.running)
     }

@@ -33,6 +33,11 @@ impl WaitingNotifications {
         }
     }
 
+    /// Drops what waits for one phone.
+    pub fn drop_for(&mut self, token: &str) {
+        self.queue.retain(|message| !matches!(message, RelayClientMessage::NotifyDevice { device_token, .. } if device_token == token));
+    }
+
     #[cfg(test)]
     fn len(&self) -> usize {
         self.queue.len()

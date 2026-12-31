@@ -11,6 +11,7 @@ use peering_wire::framing::{Frame, MAX_FRAME_LENGTH, UNPROVEN_PEER_FRAME_LIMIT};
 
 use crate::config::{ConfigError, Identity};
 use crate::connection::{random_connection_id, Connection, Packet, CONNECTION_ID_LENGTH};
+use crate::direct_probe;
 use crate::session::Session;
 
 mod arrival;
@@ -49,8 +50,8 @@ pub struct Listener {
     events: VecDeque<Event>,
     ports: HashMap<PortId, RelayPort>,
     next_port: PortId,
-    /// Bare-token binds waiting to be sent.
-    binds: VecDeque<Transmit>,
+    /// Datagrams that belong to no connection and wait to be sent: bare-token binds and answers to direct probes.
+    unconnected: VecDeque<Transmit>,
 }
 
 impl Listener {
@@ -65,7 +66,7 @@ impl Listener {
             events: VecDeque::new(),
             ports: HashMap::new(),
             next_port: 1,
-            binds: VecDeque::new(),
+            unconnected: VecDeque::new(),
         })
     }
 
@@ -85,6 +86,10 @@ impl Listener {
     /// `via` is the relay port the datagram arrived on, `None` for the listener's own socket. A relay's datagram arrives with
     /// its token already stripped.
     pub fn receive(&mut self, packet: &mut [u8], from: SocketAddr, via: Option<PortId>, now: Instant) {
+        if let Some(answer) = direct_probe::reply(packet) {
+            self.answer_probe(answer.to_vec(), from, via, now);
+            return;
+        }
         let Ok(header) = quiche::Header::from_slice(packet, CONNECTION_ID_LENGTH) else { return };
         let destination = header.dcid.to_vec();
         let existing = self.by_id.get(&destination).copied();
@@ -107,6 +112,13 @@ impl Listener {
                 self.note_arrival(key, from, via, existing.is_some(), now);
                 self.serve(key);
             }
+        }
+    }
+
+    /// A probe asks about a direct address, so one that came through a relay port says nothing worth answering.
+    fn answer_probe(&mut self, bytes: Vec<u8>, to: SocketAddr, via: Option<PortId>, now: Instant) {
+        if via.is_none() {
+            self.unconnected.push_back(Transmit { key: None, via, to, bytes, at: now });
         }
     }
 
@@ -219,10 +231,10 @@ impl Listener {
         }
     }
 
-    /// The next datagram to send: a bind first, then any connection's packet.
+    /// The next datagram to send: what belongs to no connection first, then any connection's packet.
     pub fn poll_transmit(&mut self) -> Option<Transmit> {
-        if let Some(bind) = self.binds.pop_front() {
-            return Some(bind);
+        if let Some(unconnected) = self.unconnected.pop_front() {
+            return Some(unconnected);
         }
         let keys: Vec<ConnectionKey> = self.entries.keys().copied().collect();
         for key in keys {

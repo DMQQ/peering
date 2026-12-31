@@ -25,6 +25,9 @@ pub struct ClipboardPayload {
     /// PNG only.
     #[serde(default, skip_serializing_if = "Option::is_none", with = "base64_bytes_option")]
     pub image: Option<Vec<u8>>,
+    /// The program it was copied from marked it as secret: it may be pasted, never shown or kept. Absent unless true.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub concealed: Option<bool>,
 }
 
 fn text_kind() -> ClipboardKind {
@@ -33,11 +36,15 @@ fn text_kind() -> ClipboardKind {
 
 impl ClipboardPayload {
     pub fn text(text: impl Into<String>) -> Self {
-        Self { kind: ClipboardKind::Text, text: Some(text.into()), image: None }
+        Self { kind: ClipboardKind::Text, text: Some(text.into()), image: None, concealed: None }
     }
 
     pub fn image(png: Vec<u8>) -> Self {
-        Self { kind: ClipboardKind::Image, text: None, image: Some(png) }
+        Self { kind: ClipboardKind::Image, text: None, image: Some(png), concealed: None }
+    }
+
+    pub fn marked_concealed(self) -> Self {
+        Self { concealed: Some(true), ..self }
     }
 }
 
@@ -55,6 +62,14 @@ mod tests {
     fn an_image_is_base64_under_the_image_key() {
         let json = serde_json::to_string(&ClipboardPayload::image(vec![1, 2, 3])).unwrap();
         assert_eq!(json, r#"{"kind":"image","image":"AQID"}"#);
+    }
+
+    #[test]
+    fn a_copy_marked_as_secret_says_so_as_the_mac_does() {
+        let marked = ClipboardPayload::text("copied").marked_concealed();
+        let json = r#"{"concealed":true,"kind":"text","text":"copied"}"#;
+        assert_eq!(serde_json::from_str::<ClipboardPayload>(json).unwrap(), marked);
+        assert_eq!(serde_json::to_value(&marked).unwrap(), serde_json::from_str::<serde_json::Value>(json).unwrap());
     }
 
     #[test]

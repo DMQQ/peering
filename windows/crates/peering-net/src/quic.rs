@@ -6,7 +6,7 @@ use std::net::{IpAddr, SocketAddr};
 
 use peering_quic::config::Identity;
 use peering_quic::listener::{Limits, Listener, RelayRoute};
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, oneshot};
 use tokio::task::JoinHandle;
 
 use crate::identity::HostIdentity;
@@ -43,6 +43,22 @@ impl QuicRelayAttacher {
     }
 }
 
+/// Closes every connection of a listener that another task owns. Cheap to clone.
+#[derive(Clone)]
+pub struct QuicCloser(mpsc::UnboundedSender<stream::Command>);
+
+impl QuicCloser {
+    /// Tells every phone its connection is over and returns once those packets have left, so a phone dials again at once
+    /// instead of waiting out the silence. Returns at once when the listener has already stopped.
+    pub async fn close_all(&self) {
+        let (sent, gone) = oneshot::channel();
+        if self.0.send(stream::Command::CloseAll(sent)).is_ok() {
+            // An error is the listener stopping first, which leaves nothing to wait for.
+            let _ = gone.await;
+        }
+    }
+}
+
 pub struct QuicHostListener {
     accepted: mpsc::UnboundedReceiver<Accepted>,
     commands: mpsc::UnboundedSender<stream::Command>,
@@ -76,6 +92,10 @@ impl QuicHostListener {
 
     pub fn relay_attacher(&self) -> QuicRelayAttacher {
         QuicRelayAttacher(self.commands.clone())
+    }
+
+    pub fn closer(&self) -> QuicCloser {
+        QuicCloser(self.commands.clone())
     }
 
     /// The next connection to finish its handshake; `None` once the listener has stopped.

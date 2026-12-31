@@ -4,6 +4,7 @@
 pub mod stream_class;
 pub mod config;
 pub mod connection;
+pub mod direct_probe;
 pub mod session;
 pub mod listener;
 pub mod relay_stream;

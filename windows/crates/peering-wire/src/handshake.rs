@@ -100,6 +100,9 @@ pub struct ServerHello {
     /// The host reads `quitApplication`. Absent reads as no: an older host cannot decode the command.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub quits_applications: Option<bool>,
+    /// The host unpairs a phone that sends the `Unpair` kind. Absent reads as no: an older host does not know the kind.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unpairs_on_request: Option<bool>,
     /// The host app's version, so a report from the field names the build on the other end.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub host_app_version: Option<String>,
@@ -194,6 +197,10 @@ pub struct ErrorPayload {
 impl ErrorPayload {
     /// The user pressed Stop on the host. The client must not reconnect.
     pub const HOST_STOPPED_CODE: &'static str = "hostStopped";
+    /// Another phone is using the host. The client may offer to take over.
+    pub const ANOTHER_DEVICE_CODE: &'static str = "anotherDevice";
+    /// Every failure a client has no special answer for.
+    pub const SESSION_CODE: &'static str = "session";
 
     /// The frame that tells a client hosting stopped, so it ends instead of reconnecting in a loop.
     pub fn host_stopped_frame() -> Frame {

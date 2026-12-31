@@ -206,6 +206,8 @@ async fn the_link_reports_the_paths_measurements_once_there_has_been_traffic() {
     .expect("the driver publishes a reading");
 
     assert!(reading.minimum_round_trip <= reading.round_trip);
+    assert!(reading.sent_bytes > 60_000, "the totals the repair data is set from");
+    assert!(reading.path.is_some());
 }
 
 #[tokio::test(flavor = "current_thread")]

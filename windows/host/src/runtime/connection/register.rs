@@ -89,6 +89,7 @@ impl Connection {
                 link_cap_kbps: None,
                 audio_wanted: true,
                 background: false,
+                last_heard: now,
                 audio: Default::default(),
             },
         );
@@ -97,6 +98,7 @@ impl Connection {
             super::super::diagnostics::last_seen_unsaved();
         }
         state.video.request(VideoIntent::Attach(client_id.to_owned()));
+        state.end_displaced_sessions(self.session_id, client_id, self.session.rivals_to_evict(), now);
         let capture_failure = state.video.apply(VideoIntent::EnsureCapturing, now).err().map(|error| error.to_string());
         let mut frames = state.catalogue_frames_for(self.session_id);
         frames.extend(state.notices.standing().map(notice_frame));

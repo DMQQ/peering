@@ -12,6 +12,7 @@ use thiserror::Error;
 use crate::ports::capture::{Capture, CaptureError, RawFrame};
 use crate::ports::encoder::{EncodeError, Encoder};
 use crate::settings::{snap_frame_rate, DEFAULT_FRAME_RATE};
+use super::keyframe_throttle::KeyframeThrottle;
 use super::recovery::Recovery;
 
 mod encoding;
@@ -62,7 +63,11 @@ pub struct VideoCoordinator<C: Capture, E: Encoder> {
     size: (u32, u32),
     last_config: Option<VideoStreamConfig>,
     config_pending: bool,
+    /// The next frame encoded is a keyframe, whatever the allowance says.
     keyframe_pending: bool,
+    keyframe_asks: KeyframeThrottle,
+    /// The keyframe asked for is to come with the stream description.
+    description_asked: bool,
     last_drop_keyframe_at: Option<f64>,
     /// The newest frame of the running source, kept so a keyframe can be made from a screen that is not changing.
     last_raw: Option<RawFrame>,
@@ -92,6 +97,8 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
             last_config: None,
             config_pending: false,
             keyframe_pending: false,
+            keyframe_asks: KeyframeThrottle::default(),
+            description_asked: false,
             last_drop_keyframe_at: None,
             last_raw: None,
             requested_kbps: None,
@@ -113,11 +120,12 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
         self.request_resync();
     }
 
-    /// The next encoded frame is a keyframe preceded by the stream description. A connection that opens after the
-    /// first frames went out (the client's video socket) needs this to have anything to decode.
+    /// Asks for a keyframe preceded by the stream description, which comes with the next frame unless too many were asked for
+    /// lately. A connection that opens after the first frames went out (the client's video socket) needs this to have
+    /// anything to decode.
     pub fn request_resync(&mut self) {
-        self.keyframe_pending = true;
-        self.config_pending = true;
+        self.keyframe_asks.ask();
+        self.description_asked = true;
     }
 
     pub fn detach(&mut self, client_id: &str) {
@@ -167,8 +175,7 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
     /// Pausing drops what is captured and keeps the connections. Resuming starts again with a description and a keyframe.
     pub fn set_video_enabled(&mut self, enabled: bool) {
         if enabled && !self.video_enabled {
-            self.keyframe_pending = true;
-            self.config_pending = true;
+            self.start_over();
         }
         self.video_enabled = enabled;
     }
@@ -177,7 +184,7 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
     /// with a description and a keyframe.
     pub fn set_watched(&mut self, watched: bool) {
         if watched && !self.watched {
-            self.request_resync();
+            self.start_over();
         }
         self.watched = watched;
     }
@@ -187,7 +194,10 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
         let mut outputs = Vec::new();
         let mut slot = LatestFrameSlot::new();
         self.apply_pending_reconfigure()?;
-        let encode_this_pass = self.pacer.due(now);
+        let encode_this_pass = self.pacer.due(now) && self.sending();
+        if encode_this_pass {
+            self.grant_asked_keyframe(now);
+        }
         let mut encoded = false;
         // Only the newest frame of a burst is encoded. Encoding all of them and dropping the outputs would leave the next delta
         // pointing at a picture the phone never received, which shows as artifacts until the next keyframe.
@@ -206,7 +216,7 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
         if newest.is_some() {
             self.last_raw = newest;
         }
-        if let (Some(raw), true) = (newest.or(repeated), encode_this_pass && self.sending()) {
+        if let (Some(raw), true) = (newest.or(repeated), encode_this_pass) {
             self.encode_into(&raw, now, &mut outputs, &mut slot)?;
             encoded = true;
         }
@@ -261,6 +271,8 @@ impl<C: Capture, E: Encoder> VideoCoordinator<C, E> {
     }
 }
 
+#[cfg(test)]
+mod keyframe_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

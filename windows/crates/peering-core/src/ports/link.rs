@@ -16,6 +16,10 @@ pub struct LinkReading {
     /// Where the peer is on the path in use now, when that is a path between the two devices themselves. `None` for a path
     /// through the relay, which says nothing about the network the phone is on. It changes when the session moves.
     pub peer: Option<std::net::IpAddr>,
+    /// The far end of the path in use now, the relay's own included: the two totals below are that path's.
+    pub path: Option<std::net::SocketAddr>,
+    pub sent_bytes: u64,
+    pub lost_bytes: u64,
 }
 
 pub trait LinkControl: Send + Sync {

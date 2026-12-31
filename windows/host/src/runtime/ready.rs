@@ -12,6 +12,7 @@ use serde::de::DeserializeOwned;
 
 use super::agent_browse;
 use super::agent_git::{self, GitJob};
+use super::agent_pump;
 use super::hooks;
 use super::refusal::{notice_for, source_unavailable, Refusal};
 use super::connection::{Connection, Flow};
@@ -56,6 +57,10 @@ impl Connection {
             ReadyOutcome::Unhandled(MessageKind::ClientState) => self.client_state(frame),
             ReadyOutcome::Unhandled(MessageKind::VideoChunk) => self.clipboard_chunk(frame),
             ReadyOutcome::Unhandled(MessageKind::PreviewRequest) => self.preview_request(frame),
+            ReadyOutcome::Unhandled(MessageKind::Unpair) => {
+                self.shared.lock().unpair(self.session.client_id());
+                Flow::Closed
+            }
             // Read and set aside: the host sends no live activity pushes, and a stray token is not an error.
             ReadyOutcome::Unhandled(_) => Flow::Open,
         }
@@ -150,7 +155,7 @@ impl Connection {
             agent_git::answer(session_id, job, directory, &writes, self.outbound.clone());
             return Flow::Open;
         }
-        let unix_now = i64::try_from(self.profile.clock.unix_seconds()).unwrap_or(i64::MAX);
+        let unix_now = agent_pump::unix_now(&self.profile);
         let events = self.shared.lock().handle_agent_request(&client_id, request, unix_now);
         for event in events {
             self.send_event(&event);
