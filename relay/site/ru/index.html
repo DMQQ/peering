@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Peering: удалённый рабочий стол для Mac с iPhone</title>
-<meta name="description" content="Управляйте Mac с iPhone из любой точки. Свяжите устройства один раз, без учётной записи, со сквозным шифрованием. Pro с пробным периодом 14 дней бесплатно или «Навсегда». Android скоро, Windows в бета-версии.">
+<meta name="description" content="Управляйте Mac с iPhone из любой точки. Свяжите устройства один раз, без учётной записи, со сквозным шифрованием. Pro с пробным периодом 30 дней бесплатно или «Навсегда». Android скоро, Windows в бета-версии.">
 <link rel="canonical" href="https://getpeering.app/ru">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/">
 <link rel="alternate" hreflang="de" href="https://getpeering.app/de">
@@ -130,87 +130,91 @@
           <a class="btn btn-primary" href="/ru/download">Скачать для Mac</a>
           <a class="btn btn-quiet" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Скачать приложение для iPhone</a>
         </div>
-        <ul class="hero-points">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/><path d="M3.6 10h16.8M8.4 3v3.6M15.6 3v3.6"/></svg>14 дней бесплатно</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6M4 4l16 16"/></svg>Без учётной записи</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.8" y="10.4" width="14.4" height="10" rx="2.6"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg>Сквозное шифрование</li>
-        </ul>
       </div>
 
       <div class="hero-stage">
-        <figure class="hero-photo">
-        <picture><source type="image/avif" srcset="/media/v1/photos/hero-640.avif 640w, /media/v1/photos/hero-1280.avif 1280w, /media/v1/photos/hero-1512.avif 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><source type="image/webp" srcset="/media/v1/photos/hero-640.webp 640w, /media/v1/photos/hero-1280.webp 1280w, /media/v1/photos/hero-1512.webp 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><img src="/media/v1/photos/hero-1280.webp" alt="Рука держит iPhone, на который транслируется MacBook позади; на обоих одна и та же страница." width="1512" height="1890" fetchpriority="high" decoding="async"></picture>
+        <figure class="hero-photo" data-player>
+          <video data-films="hero-control hero-keyboard hero-unlock hero-windows" autoplay muted loop playsinline preload="auto" width="2560" height="1440" poster="/media/v2/clips/hero.poster.webp" aria-label="Рука держит iPhone, на который транслируется MacBook позади; на обоих одна и та же страница.">
+            <source src="/media/v2/clips/hero-control-small.mp4" type="video/mp4" media="(max-width: 700px)">
+            <source src="/media/v2/clips/hero-control.mp4" type="video/mp4">
+          </video>
+          <div class="player-controls reel">
+            <p class="reel-name">Управляйте Mac</p>
+            <div class="reel-row">
+              <button type="button" data-film="0" aria-label="Управляйте Mac" aria-current="true"></button>
+              <button type="button" data-film="1" aria-label="Печатайте что угодно"></button>
+              <button type="button" data-film="2" aria-label="Блокировка и разблокировка"></button>
+              <button type="button" data-film="3" aria-label="К любому окну"></button>
+              <button type="button" data-toggle data-pause="Пауза" data-play="Воспроизвести" aria-label="Пауза"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M9 6v12M15 6v12"/><path class="icon-play" d="M8.5 5.8v12.4L18.5 12z"/></svg></button>
+            </div>
+          </div>
         </figure>
       </div>
     </div>
   </section>
 
-  <section class="section" id="demo">
+  <section class="section screen" id="demo">
     <div class="wrap">
       <h2>Посмотрите в деле.</h2>
 
       <div class="demo" data-demo>
         <div class="demo-tabs" role="tablist" aria-label="Демонстрационные ролики">
-        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="true" aria-controls="demo-player" tabindex="0"
-          data-clip="/media/v1/clips/demo-drive.mp4" data-poster="/media/v1/clips/demo-drive.poster.webp" data-label="iPhone горизонтально: большой палец выбирает окно и прокручивает страницу на Mac позади.">
-          <b>Управляйте Mac</b><i aria-hidden="true"></i>
+        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="true" aria-controls="demo-player" tabindex="0"
+          data-clip="/media/v2/clips/demo-type.mp4" data-poster="/media/v2/clips/demo-type.poster.webp" data-label="Экранная клавиатура iPhone, набор текста в терминале на Mac.">
+          <b>Печатайте что угодно</b>
         </button>
-        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-type.mp4" data-poster="/media/v1/clips/demo-type.poster.webp" data-label="Экранная клавиатура iPhone, набор текста в терминале на Mac.">
-          <b>Печатайте что угодно</b><i aria-hidden="true"></i>
+        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v2/clips/demo-drive.mp4" data-poster="/media/v2/clips/demo-drive.poster.webp" data-label="iPhone горизонтально: большой палец выбирает окно и прокручивает страницу на Mac позади.">
+          <b>Управляйте Mac</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-windows" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-windows.mp4" data-poster="/media/v1/clips/demo-windows.poster.webp" data-label="iPhone показывает окна и приложения Mac и переключается на одно из них.">
-          <b>К любому окну</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-windows.mp4" data-poster="/media/v2/clips/demo-windows.poster.webp" data-label="iPhone показывает окна и приложения Mac и переключается на одно из них.">
+          <b>К любому окну</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-agents" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-agents.mp4" data-poster="/media/v1/clips/demo-agents.poster.webp" data-label="iPhone диктует сообщение агенту для кода и читает ответ.">
-          <b>Говорите с агентом</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-agents.mp4" data-poster="/media/v2/clips/demo-agents.poster.webp" data-label="iPhone диктует сообщение агенту для кода и читает ответ.">
+          <b>Говорите с агентом</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-unlock" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-unlock.mp4" data-poster="/media/v1/clips/demo-unlock.poster.webp" data-label="iPhone блокирует Mac и снова разблокирует его с помощью Face ID.">
-          <b>Блокировка и разблокировка</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-unlock.mp4" data-poster="/media/v2/clips/demo-unlock.poster.webp" data-label="iPhone блокирует Mac и снова разблокирует его с помощью Face ID.">
+          <b>Блокировка и разблокировка</b>
         </button>
         </div>
-        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-control">
-          <video muted loop playsinline controls preload="none" width="720" height="1280"
-            poster="/media/v1/clips/demo-drive.poster.webp" aria-label="iPhone горизонтально: большой палец выбирает окно и прокручивает страницу на Mac позади.">
-            <source src="/media/v1/clips/demo-drive.mp4" type="video/mp4">
-          </video>
+        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-keyboard">
+          <video muted loop playsinline controls preload="none" width="1080" height="1920"
+              poster="/media/v2/clips/demo-type.poster.webp" aria-label="Экранная клавиатура iPhone, набор текста в терминале на Mac.">
+              <source src="/media/v2/clips/demo-type.mp4" type="video/mp4">
+            </video>
+            <div class="player-controls">
+              <button type="button" data-clip-step="-1" aria-label="Предыдущий клип"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+              <button type="button" data-toggle data-pause="Пауза" data-play="Воспроизвести" aria-label="Пауза"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M9 6v12M15 6v12"/><path class="icon-play" d="M8.5 5.8v12.4L18.5 12z"/></svg></button>
+              <button type="button" data-clip-step="1" aria-label="Следующий клип"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="how">
+  <section class="section screen sheet" id="how">
     <div class="wrap">
-      <h2>Свяжите один раз. Дальше всё просто под рукой.</h2>
+      <h2>Свяжите один раз. <span class="second">Дальше всё просто под рукой.</span></h2>
 
-      <ol class="steps steps-rows">
+      <ol class="steps-large">
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-pair-640.avif 640w, /media/v1/photos/step-pair-1280.avif 1280w, /media/v1/photos/step-pair-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-pair-640.webp 640w, /media/v1/photos/step-pair-1280.webp 1280w, /media/v1/photos/step-pair-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-pair-1280.webp" alt="iPhone ждёт шесть цифр перед Mac, который их показывает." width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">1</span>
           <h3>Свяжите в своей сети</h3>
           <p>Откройте Peering на обоих и подтвердите шесть цифр.</p>
           <p><a href="/ru/how-to-pair-iphone-mac">Полное руководство по связыванию</a></p>
-          </div>
         </li>
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-share-1080.webp" alt="iPhone горизонтально: выбор окна Mac для показа." width="1080" height="810" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">2</span>
           <h3>Выберите, что показывать</h3>
           <p>Дисплей, одно приложение или одно окно.</p>
-          </div>
         </li>
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w, /media/v1/photos/step-away-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w, /media/v1/photos/step-away-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-away-1280.webp" alt="iPhone на подставке показывает экран Mac, сам Mac позади не в фокусе." width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">3</span>
           <h3>Выйдите из дома</h3>
           <p>Устройства находят друг друга откуда угодно.</p>
-          </div>
         </li>
       </ol>
     </div>
@@ -225,25 +229,25 @@
     <div class="carousel" data-carousel>
       <ul class="carousel-track" tabindex="0" aria-label="Peering дома и вне дома">
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/zoom-640.avif 640w, /media/v1/photos/zoom-1280.avif 1280w, /media/v1/photos/zoom-1640.avif 1640w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/zoom-640.webp 640w, /media/v1/photos/zoom-1280.webp 1280w, /media/v1/photos/zoom-1640.webp 1640w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/zoom-1280.webp" alt="iPhone с увеличенным терминалом Mac, строки журнала крупные и читаемые." width="1640" height="922" loading="lazy" decoding="async"></picture><figcaption>Весь рабочий стол на телефоне, а мелкий текст увеличивается двумя пальцами.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/mirror-640.avif 640w, /media/v2/photos/mirror-1280.avif 1280w, /media/v2/photos/mirror-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/mirror-1280.webp" srcset="/media/v2/photos/mirror-640.webp 640w, /media/v2/photos/mirror-1280.webp 1280w, /media/v2/photos/mirror-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Рука держит iPhone, который показывает Mac позади и управляет им." width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/unlock-640.avif 640w, /media/v1/photos/unlock-1280.avif 1280w, /media/v1/photos/unlock-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/unlock-640.webp 640w, /media/v1/photos/unlock-1280.webp 1280w, /media/v1/photos/unlock-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/unlock-1280.webp" alt="iPhone предлагает разблокировать Mac с помощью Face ID." width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>Mac заблокирован? Откройте его с Face ID.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/unlock-640.avif 640w, /media/v2/photos/unlock-1280.avif 1280w, /media/v2/photos/unlock-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/unlock-1280.webp" srcset="/media/v2/photos/unlock-640.webp 640w, /media/v2/photos/unlock-1280.webp 1280w, /media/v2/photos/unlock-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="iPhone предлагает разблокировать Mac с помощью Face ID." width="2400" height="3000" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w, /media/v1/photos/desk-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w, /media/v1/photos/desk-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/desk-1280.webp" alt="Рука держит горизонтально iPhone, на котором весь рабочий стол Mac позади." width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>Весь рабочий стол в одной руке.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/desk-640.avif 640w, /media/v2/photos/desk-1280.avif 1280w, /media/v2/photos/desk-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/desk-1280.webp" srcset="/media/v2/photos/desk-640.webp 640w, /media/v2/photos/desk-1280.webp 1280w, /media/v2/photos/desk-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Рука держит горизонтально iPhone, на котором весь рабочий стол Mac позади." width="2700" height="3375" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/keyboard-1080.webp" alt="iPhone с клавиатурой и рядом клавиш Mac над живым терминалом." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Escape, Command и остальные клавиши над клавиатурой.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/keyboard-640.avif 640w, /media/v2/photos/keyboard-1280.avif 1280w, /media/v2/photos/keyboard-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/keyboard-1280.webp" srcset="/media/v2/photos/keyboard-640.webp 640w, /media/v2/photos/keyboard-1280.webp 1280w, /media/v2/photos/keyboard-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="iPhone с клавиатурой и рядом клавиш Mac над живым терминалом." width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/voice-640.avif 640w, /media/v1/photos/voice-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/voice-640.webp 640w, /media/v1/photos/voice-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/voice-1080.webp" alt="iPhone показывает чат с Claude Code, работающим на Mac." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Агент работает на Mac. Вы читаете здесь.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/agent-640.avif 640w, /media/v2/photos/agent-1280.avif 1280w, /media/v2/photos/agent-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/agent-1280.webp" srcset="/media/v2/photos/agent-640.webp 640w, /media/v2/photos/agent-1280.webp 1280w, /media/v2/photos/agent-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="iPhone показывает чат с Claude Code, работающим на Mac." width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/pointer-640.avif 640w, /media/v1/photos/pointer-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/pointer-640.webp 640w, /media/v1/photos/pointer-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/pointer-1080.webp" alt="iPhone горизонтально, большой палец рядом с окном терминала на Mac." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Двигайте указатель большим пальцем.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/trackpad-640.avif 640w, /media/v2/photos/trackpad-1280.avif 1280w, /media/v2/photos/trackpad-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/trackpad-1280.webp" srcset="/media/v2/photos/trackpad-640.webp 640w, /media/v2/photos/trackpad-1280.webp 1280w, /media/v2/photos/trackpad-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Большой палец на трекпаде iPhone двигает указатель на экране Mac." width="2400" height="3000" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/windows-640.avif 640w, /media/v1/photos/windows-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/windows-640.webp 640w, /media/v1/photos/windows-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/windows-1080.webp" alt="iPhone со списком экранов, окон и приложений Mac." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Экраны, окна и приложения в одном списке.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/windows-640.avif 640w, /media/v2/photos/windows-1280.avif 1280w, /media/v2/photos/windows-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/windows-1280.webp" srcset="/media/v2/photos/windows-640.webp 640w, /media/v2/photos/windows-1280.webp 1280w, /media/v2/photos/windows-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="iPhone со списком экранов, окон и приложений Mac." width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
       </ul>
       <div class="carousel-controls">
@@ -254,41 +258,54 @@
 
   </section>
 
-  <section class="section" id="platforms">
+  <section class="section sheet" id="platforms">
     <div class="wrap">
       <h2>Где это работает</h2>
       <p class="section-lede">Две стороны: телефон или планшет у вас в руке и компьютер, к которому он подключается.</p>
 
-      <div class="grid platforms">
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.6 5.4h2.8"/></svg>
-          <h3>iPhone и iPad</h3>
-          <p>iOS 18 или новее.</p>
-          <p><a href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Получить приложение для iPhone</a></p>
-        </div>
-
-        <div class="card feature">
-          <span class="feature-tag">Скоро</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="2.2"/><path d="M10.8 18.2h2.4"/></svg>
-          <h3>Телефоны и планшеты на Android</h3>
-          <p>Android 10 или новее. Скоро в Google Play.</p>
-          <p>То же связывание, что на iPhone, с Pro помесячно или «Навсегда».</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="9.6" rx="1.6"/><path d="M2.8 18.4h18.4"/></svg>
-          <h3>Mac</h3>
-          <p>macOS 15 (Sequoia) или новее, Apple silicon или Intel. Хост, который показывает экран.</p>
-          <p><a href="/ru/download">Скачать для Mac</a></p>
-        </div>
-
-        <div class="card feature">
-          <span class="feature-tag">Бета</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="11.6" rx="1.8"/><path d="M8.4 19.6h7.2"/><path d="M12 16v3.6"/></svg>
-          <h3>ПК с Windows</h3>
-          <p>Ранняя версия Peering Host для Windows: экран или окно, мышь и клавиатура, терминалы и чат с Claude Code.</p>
-          <p>Он ещё ни разу не запускался на настоящем ПК и умеет меньше, чем хост для Mac. Ранний доступ по почте: <a href="/ru/support">support@getpeering.app</a>.</p>
-        </div>
+      <div class="platforms">
+        <article class="platform platform-ios">
+          <div class="platform-text">
+            <h3>iPhone и iPad</h3>
+            <p>iOS 18 или новее.</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Получить приложение для iPhone</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="tablet"><div class="tablet-screen"><img src="/assets/app-ipad.webp" alt="" width="1400" height="1050" loading="lazy" decoding="async"></div></div>
+            <div class="phone"><div class="phone-screen"><img src="/assets/app-session.webp" alt="" width="603" height="1310" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
+        <article class="platform platform-android">
+          <div class="platform-text">
+            <h3>Телефоны и планшеты на Android <span class="feature-tag">Скоро</span></h3>
+            <p>Android 10 или новее. Скоро в Google Play.</p>
+            <p>То же связывание, что на iPhone, с Pro помесячно или «Навсегда».</p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="phone"><div class="phone-screen"><img src="/assets/app-android.webp" alt="" width="824" height="1830" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
+        <article class="platform platform-mac">
+          <div class="platform-text">
+            <h3>Mac</h3>
+            <p>macOS 15 (Sequoia) или новее, Apple silicon или Intel. Хост, который показывает экран.</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="/ru/download">Скачать для Mac</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="mac"><div class="mac-lid"><div class="mac-screen"><img src="/assets/app-mac.webp" alt="" width="1512" height="982" loading="lazy" decoding="async"></div></div></div>
+          </div>
+        </article>
+        <article class="platform platform-windows">
+          <div class="platform-text">
+            <h3>ПК с Windows <span class="feature-tag">Бета</span></h3>
+            <p>Ранняя версия Peering Host для Windows: экран или окно, мышь и клавиатура, терминалы и чат с Claude Code.</p>
+            <p>Это ранняя бета: он работает, но пока умеет меньше, чем хост для Mac.</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="/ru/support">Запросить доступ</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="pc"><div class="pc-screen"><img src="/assets/pears-512.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -299,74 +316,118 @@
 
       <div class="feature-cards">
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-share-640.webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 60%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/wood-640.avif 640w, /media/v2/photos/wood-1280.avif 1280w, /media/v2/photos/wood-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/wood-1280.webp" srcset="/media/v2/photos/wood-640.webp 640w, /media/v2/photos/wood-1280.webp 1280w, /media/v2/photos/wood-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="2400" height="3000" loading="lazy" decoding="async"></picture>
           <h3>Управление</h3>
           <ul>
-            <li>Указатель, трекпад и клавиатура</li>
-            <li>Экран, приложение или одно окно</li>
-            <li>Масштаб, вписать или заполнить</li>
-            <li>Несколько экранов, включая виртуальные</li>
-            <li>Звук и общий буфер обмена</li>
-            <li>Siri, Команды и макросы</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mouse-pointer-2"/></svg>Указатель, трекпад и клавиатура</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#app-window"/></svg>Экран, приложение или одно окно</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#zoom-in"/></svg>Масштаб, вписать или заполнить</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#monitor"/></svg>Несколько экранов, включая виртуальные</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#clipboard"/></svg>Звук и общий буфер обмена</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#workflow"/></svg>Siri, Команды и макросы</li>
           </ul>
         </article>
         <article class="feature-card">
           <picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/keyboard-640.webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 24%"></picture>
           <h3>Агенты и оболочка</h3>
           <ul>
-            <li>Claude Code и другие агенты</li>
-            <li>Сообщит, когда вы нужны</li>
-            <li>Каждый сеанс сохраняется</li>
-            <li>Настоящий терминал</li>
-            <li>SSH на ваши серверы</li>
-            <li>Туннель порта на телефон</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg>Claude Code и другие агенты</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bell"/></svg>Сообщит, когда вы нужны</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#history"/></svg>Каждый сеанс сохраняется</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#square-terminal"/></svg>Настоящий терминал</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#server"/></svg>SSH на ваши серверы</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cable"/></svg>Туннель порта на телефон</li>
           </ul>
         </article>
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/desk-640.webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 45%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/files-640.avif 640w, /media/v2/photos/files-1280.avif 1280w, /media/v2/photos/files-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/files-1280.webp" srcset="/media/v2/photos/files-640.webp 640w, /media/v2/photos/files-1280.webp 1280w, /media/v2/photos/files-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="2500" height="3125" loading="lazy" decoding="async"></picture>
           <h3>Файлы</h3>
           <ul>
-            <li>Обзор файлов на обеих машинах</li>
-            <li>Передача в обе стороны</li>
-            <li>Просмотр изображений</li>
-            <li>Создать, переименовать, удалить</li>
-            <li>Запуск того, что открыто</li>
-            <li>Сохранить снимок экрана</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#folder-open"/></svg>Обзор файлов на обеих машинах</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-left-right"/></svg>Передача в обе стороны</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#image"/></svg>Просмотр изображений</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#folder-pen"/></svg>Создать, переименовать, удалить</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#play"/></svg>Запуск того, что открыто</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#camera"/></svg>Сохранить снимок экрана</li>
           </ul>
         </article>
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-away-640.webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 50%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/stand-640.avif 640w, /media/v2/photos/stand-1280.avif 1280w, /media/v2/photos/stand-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/stand-1280.webp" srcset="/media/v2/photos/stand-640.webp 640w, /media/v2/photos/stand-1280.webp 1280w, /media/v2/photos/stand-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="3000" height="3000" loading="lazy" decoding="async"></picture>
           <h3>Соединение</h3>
           <ul>
-            <li>Сквозное шифрование</li>
-            <li>Блокировка с Face ID</li>
-            <li>Та же Wi-Fi, напрямую или через реле</li>
-            <li>Сам переподключается</li>
-            <li>Разбудить Mac или скрыть экран</li>
-            <li>Все ваши Mac</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg>Сквозное шифрование</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#scan-face"/></svg>Блокировка с Face ID</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg>Та же Wi-Fi, напрямую или через реле</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh-cw"/></svg>Сам переподключается</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#moon"/></svg>Разбудить Mac или скрыть экран</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#laptop"/></svg>Все ваши Mac</li>
           </ul>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section" id="privacy">
+  <section class="section has-bleed" id="connection">
+    <picture class="bleed"><source type="image/avif" srcset="/media/v2/photos/away-640.avif 640w, /media/v2/photos/away-1280.avif 1280w, /media/v2/photos/away-1920.avif 1920w, /media/v2/photos/away-2880.avif 2880w" sizes="100vw"><img src="/media/v2/photos/away-1280.webp" srcset="/media/v2/photos/away-640.webp 640w, /media/v2/photos/away-1280.webp 1280w, /media/v2/photos/away-1920.webp 1920w, /media/v2/photos/away-2880.webp 2880w" sizes="100vw" alt="" width="4000" height="2300" loading="lazy" decoding="async"></picture>
     <div class="wrap">
-      <h2>Сквозное шифрование. Релей в нём не участвует.</h2>
+      <h2>Четыре пути к вашему Mac. <span class="second">Peering выбирает лучший.</span></h2>
+
+      <ol class="routes">
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg><h3>Та же сеть Wi-Fi</h3>
+          <p>Телефон и Mac в одной сети, поэтому картинка идёт напрямую через комнату. Это самый быстрый путь.</p>
+          <p class="route-setup">Настраивать нечего. Свяжите устройства здесь один раз.</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-left-right"/></svg><h3>Напрямую</h3>
+          <p>Вне дома два ваших устройства общаются напрямую через интернет. Релей только знакомит их.</p>
+          <p class="route-setup">Настраивать нечего. Если в роутере есть UPnP, лучше оставить его включённым.</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><h3>Tailscale</h3>
+          <p>Если вы уже пользуетесь Tailscale, Peering может идти через вашу частную сеть.</p>
+          <p class="route-setup">Включите Tailscale на обоих устройствах и подключитесь один раз. Затем откройте в приложении меню вашего Mac и нажмите «Подключиться через Tailscale».</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cloud"/></svg><h3>Релей</h3>
+          <p>Когда сеть не допускает ничего другого, релей передаёт вашу зашифрованную картинку. Прочитать её он не может.</p>
+          <p class="route-setup">Настраивать нечего. Peering переходит на него сам.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section sheet" id="privacy">
+    <div class="wrap">
+      <h2>Сквозное шифрование. <span class="second">Наш сервер не видит ваш экран.</span></h2>
       <p class="section-lede">
         Ключи есть у ваших двух устройств. Релею их никогда не передают.
       </p>
 
-      <div class="card privacy-card">
-        <div class="diagram" aria-hidden="true">
-          <span class="node">iPhone</span>
-          <span class="link"><i></i></span>
-          <span class="node node-relay">Relay</span>
-          <span class="link"><i></i></span>
-          <span class="node">Mac</span>
+      <div class="relayed" data-relayed>
+        <div class="relayed-end relayed-phone">
+          <div class="phone"><div class="phone-screen">
+            <img src="/assets/app-session.webp" alt="" width="603" height="1310" loading="lazy" decoding="async">
+            <div class="relayed-view"><img src="/assets/demo-desktop.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><svg class="cursor" viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1v18.2l4.3-4.1 2.900 6.700 3-1.300-2.900-6.500H15z"/></svg></div>
+            <button class="stick" type="button" aria-label="Попробуйте: потяните джойстик на iPhone."><i></i></button>
+          </div></div>
+          <b>iPhone</b>
         </div>
+        <span class="link" aria-hidden="true"><i></i></span>
+        <div class="relayed-end relayed-relay" aria-hidden="true">
+          <canvas width="32" height="20"></canvas>
+          <b>Relay</b>
+          <code data-cipher>x7#Qd9$e</code>
+        </div>
+        <span class="link" aria-hidden="true"><i></i></span>
+        <div class="relayed-end relayed-mac" aria-hidden="true">
+          <div class="mac"><div class="mac-lid"><div class="mac-screen"><img src="/assets/demo-desktop.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><svg class="cursor" viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1v18.2l4.3-4.1 2.900 6.700 3-1.300-2.900-6.500H15z"/></svg></div></div><div class="mac-base"></div></div>
+          <b>Mac</b>
+        </div>
+      </div>
+      <p class="play-hint">Попробуйте: потяните джойстик на iPhone.</p>
 
-        <div class="privacy-notes">
+      <div class="privacy-notes">
           <div>
             <h3>Что обрабатывает релей</h3>
             <p>
@@ -378,11 +439,7 @@
               разбудить телефон, используя push-токен Apple, который телефон передал ему для этого
               единственного запроса. Не сохраняется.
             </p>
-            <p>
-              Релей видит адрес, с которого подключается каждое устройство, как и любой сервер, и
-              передаёт каждому адрес другого. Но <em>прочитать</em> он не может ничего, ни на одном
-              из путей.
-            </p>
+            <p>Как и любой сервер, он видит адрес, с которого подключается каждое устройство, и сообщает его другому, чтобы они могли соединиться напрямую. Прочитать ваши данные он не может в любом случае.</p>
           </div>
           <div>
             <h3>Что он не может прочитать</h3>
@@ -401,53 +458,42 @@
             </p>
           </div>
         </div>
-      </div>
     </div>
   </section>
 
-  <section class="section" id="pricing">
+  <section class="section screen" id="pricing">
     <div class="wrap">
       <h2>Тарифы</h2>
       <p class="section-lede">
-        Попробуйте Pro бесплатно 14 дней или купите «Навсегда» один раз. Оба варианта дают все функции, в вашей сети и из любого другого места, без ограничения по времени релея.
+        Попробуйте Pro бесплатно 30 дней или купите «Навсегда» один раз. Оба варианта дают все функции, в вашей сети и из любого другого места, без ограничения по времени релея.
       </p>
 
       <div class="plan-cards">
         <article class="plan-card">
           <h3 class="plan-name">Pro</h3>
           <p class="plan-price">$2.99<span>/мес.</span></p>
-          <p class="plan-note">14 дней бесплатно, затем $2.99 в месяц</p>
-          <ul class="plan-list">
-            <li class="yes">Пробный период один раз на учётную запись Apple</li>
-            <li class="yes">Все функции</li>
-            <li class="yes">Без ограничения по времени вне дома через релей</li>
-            <li class="yes">Самая чёткая картинка через релей</li>
-          </ul>
+          <p class="plan-worth">Около $0.10 в день</p>
+          <p class="plan-note">30 дней бесплатно, затем $2.99 в месяц</p>
         </article>
         <article class="plan-card plan-card-pro">
-          <span class="plan-badge">Лучшее предложение</span>
-          <h3 class="plan-name">Навсегда</h3>
+          <h3 class="plan-name">Навсегда <span class="plan-badge">Лучшее предложение</span></h3>
           <p class="plan-price">$24.99<span>разово</span></p>
+          <p class="plan-worth">Дешевле 9 месяцев Pro</p>
           <p class="plan-note">Всё из Pro, оплата один раз</p>
-          <ul class="plan-list">
-            <li class="yes">Без подписки, продлевать нечего</li>
-            <li class="yes">Все функции</li>
-            <li class="yes">Без ограничения по времени вне дома через релей</li>
-            <li class="yes">Самая чёткая картинка через релей</li>
-          </ul>
         </article>
       </div>
 
       <p class="fine">
-        Показаны цены для США. App Store задаёт их для каждой страны и показывает в приложении до покупки. После пробного периода 14 дней Pro продлевается автоматически, пока вы не отмените подписку. Отмените её в настройках App Store хотя бы за день до конца пробного периода, и деньги не спишутся. «Навсегда» оплачивается один раз и не продлевается.
+        Показаны цены для США. App Store задаёт их для каждой страны и показывает в приложении до покупки. После пробного периода 30 дней Pro продлевается автоматически, пока вы не отмените подписку. Отмените её в настройках App Store хотя бы за день до конца пробного периода, и деньги не спишутся. «Навсегда» оплачивается один раз и не продлевается.
       </p>
     </div>
   </section>
 
-  <section class="section" id="faq">
+  <section class="section sheet" id="faq">
     <div class="wrap">
       <h2>Вопросы</h2>
 
+      <div class="faq-layout">
       <div class="faq">
         <details>
           <summary>Видит ли релей мой экран или мои действия?</summary>
@@ -502,15 +548,8 @@
         </details>
         <details>
           <summary>Что будет, если телефон сменит сеть?</summary>
-          <p>
-            Сеанс этого не переживёт: адреса, на который Mac отправлял данные, больше не
-            существует. Соединение не обрывается и не закрывается, оно просто затихает, а
-            приложение, которое ждёт ошибки, застывает на последнем кадре навсегда.
-          </p>
-          <p>
-            Peering считает эту тишину и завершает сеанс через десять секунд, чтобы вы об этом
-            узнали. Подключитесь к новой сети, коснитесь Mac, и вы снова на связи.
-          </p>
+          <p>Сеанс прервётся. Mac отправлял изображение на адрес, которого у телефона больше нет.</p>
+          <p>Peering заметит это через десять секунд и сообщит вам. Подключившись к новой сети, коснитесь Mac, чтобы соединиться снова.</p>
         </details>
         <details>
           <summary>Проходит ли мой экран через ваши серверы?</summary>
@@ -562,7 +601,7 @@
         <details>
           <summary>Как работает бесплатный пробный период?</summary>
           <p>
-            Pro начинается с 14 бесплатных дней, один раз на учётную запись Apple. Затем это 2,99 $ в месяц (цена для США), пока вы не отмените подписку. Приложение показывает цену для вашей страны до начала.
+            Pro начинается с 30 бесплатных дней, один раз на учётную запись Apple. Затем это 2,99 $ в месяц (цена для США), пока вы не отмените подписку. Приложение показывает цену для вашей страны до начала.
           </p>
         </details>
         <details>
@@ -606,6 +645,10 @@
           </p>
         </details>
       </div>
+      <div class="faq-phone" aria-hidden="true">
+        <div class="phone"><div class="phone-screen"><img src="/assets/app-start-ru.webp" alt="" width="720" height="1564" loading="lazy" decoding="async"></div></div>
+      </div>
+      </div>
     </div>
   </section>
 
@@ -647,7 +690,7 @@
       <a href="/ru" hreflang="ru" lang="ru">Русский</a>
       <a href="/zh" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
     </nav>
-    <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone и Mac являются товарными знаками Apple Inc.</p>
+    <p class="foot-fine">© 2026 <a href="https://dmqq.dev">Damian Derlecki</a>. Apple, iPhone и Mac являются товарными знаками Apple Inc.</p>
   </div>
 </footer>
 

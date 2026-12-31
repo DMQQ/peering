@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Peering：用 iPhone 远程控制 Mac</title>
-<meta name="description" content="随时随地用 iPhone 控制你的 Mac。只需配对一次，无需账户，端到端加密。Pro 可免费试用 14 天，也可买终身版。Android 即将推出，Windows 处于测试阶段。">
+<meta name="description" content="随时随地用 iPhone 控制你的 Mac。只需配对一次，无需账户，端到端加密。Pro 可免费试用 30 天，也可买终身版。Android 即将推出，Windows 处于测试阶段。">
 <link rel="canonical" href="https://getpeering.app/zh">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/">
 <link rel="alternate" hreflang="de" href="https://getpeering.app/de">
@@ -130,87 +130,91 @@
           <a class="btn btn-primary" href="/zh/download">下载 Mac 版</a>
           <a class="btn btn-quiet" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">获取 iPhone 应用</a>
         </div>
-        <ul class="hero-points">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/><path d="M3.6 10h16.8M8.4 3v3.6M15.6 3v3.6"/></svg>14 天免费试用</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6M4 4l16 16"/></svg>无需账户</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.8" y="10.4" width="14.4" height="10" rx="2.6"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg>端到端加密</li>
-        </ul>
       </div>
 
       <div class="hero-stage">
-        <figure class="hero-photo">
-        <picture><source type="image/avif" srcset="/media/v1/photos/hero-640.avif 640w, /media/v1/photos/hero-1280.avif 1280w, /media/v1/photos/hero-1512.avif 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><source type="image/webp" srcset="/media/v1/photos/hero-640.webp 640w, /media/v1/photos/hero-1280.webp 1280w, /media/v1/photos/hero-1512.webp 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><img src="/media/v1/photos/hero-1280.webp" alt="一只手拿着 iPhone，画面来自身后的 MacBook，两者显示同一页面。" width="1512" height="1890" fetchpriority="high" decoding="async"></picture>
+        <figure class="hero-photo" data-player>
+          <video data-films="hero-control hero-keyboard hero-unlock hero-windows" autoplay muted loop playsinline preload="auto" width="2560" height="1440" poster="/media/v2/clips/hero.poster.webp" aria-label="一只手拿着 iPhone，画面来自身后的 MacBook，两者显示同一页面。">
+            <source src="/media/v2/clips/hero-control-small.mp4" type="video/mp4" media="(max-width: 700px)">
+            <source src="/media/v2/clips/hero-control.mp4" type="video/mp4">
+          </video>
+          <div class="player-controls reel">
+            <p class="reel-name">操控 Mac</p>
+            <div class="reel-row">
+              <button type="button" data-film="0" aria-label="操控 Mac" aria-current="true"></button>
+              <button type="button" data-film="1" aria-label="想打什么都行"></button>
+              <button type="button" data-film="2" aria-label="锁定与解锁"></button>
+              <button type="button" data-film="3" aria-label="直达任意窗口"></button>
+              <button type="button" data-toggle data-pause="暂停" data-play="播放" aria-label="暂停"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M9 6v12M15 6v12"/><path class="icon-play" d="M8.5 5.8v12.4L18.5 12z"/></svg></button>
+            </div>
+          </div>
         </figure>
       </div>
     </div>
   </section>
 
-  <section class="section" id="demo">
+  <section class="section screen" id="demo">
     <div class="wrap">
       <h2>看看实际效果。</h2>
 
       <div class="demo" data-demo>
         <div class="demo-tabs" role="tablist" aria-label="演示视频">
-        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="true" aria-controls="demo-player" tabindex="0"
-          data-clip="/media/v1/clips/demo-drive.mp4" data-poster="/media/v1/clips/demo-drive.poster.webp" data-label="横握的 iPhone，拇指选择窗口并滚动身后 Mac 上的页面。">
-          <b>操控 Mac</b><i aria-hidden="true"></i>
+        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="true" aria-controls="demo-player" tabindex="0"
+          data-clip="/media/v2/clips/demo-type.mp4" data-poster="/media/v2/clips/demo-type.poster.webp" data-label="iPhone 上的屏幕键盘，正在向 Mac 的终端输入。">
+          <b>想打什么都行</b>
         </button>
-        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-type.mp4" data-poster="/media/v1/clips/demo-type.poster.webp" data-label="iPhone 上的屏幕键盘，正在向 Mac 的终端输入。">
-          <b>想打什么都行</b><i aria-hidden="true"></i>
+        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v2/clips/demo-drive.mp4" data-poster="/media/v2/clips/demo-drive.poster.webp" data-label="横握的 iPhone，拇指选择窗口并滚动身后 Mac 上的页面。">
+          <b>操控 Mac</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-windows" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-windows.mp4" data-poster="/media/v1/clips/demo-windows.poster.webp" data-label="iPhone 浏览 Mac 的窗口和应用，并切换到其中一个。">
-          <b>直达任意窗口</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-windows.mp4" data-poster="/media/v2/clips/demo-windows.poster.webp" data-label="iPhone 浏览 Mac 的窗口和应用，并切换到其中一个。">
+          <b>直达任意窗口</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-agents" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-agents.mp4" data-poster="/media/v1/clips/demo-agents.poster.webp" data-label="iPhone 向编程智能体口述消息并阅读回复。">
-          <b>和智能体对话</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-agents.mp4" data-poster="/media/v2/clips/demo-agents.poster.webp" data-label="iPhone 向编程智能体口述消息并阅读回复。">
+          <b>和智能体对话</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-unlock" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-unlock.mp4" data-poster="/media/v1/clips/demo-unlock.poster.webp" data-label="iPhone 锁定 Mac，再用面容 ID 解锁。">
-          <b>锁定与解锁</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-unlock.mp4" data-poster="/media/v2/clips/demo-unlock.poster.webp" data-label="iPhone 锁定 Mac，再用面容 ID 解锁。">
+          <b>锁定与解锁</b>
         </button>
         </div>
-        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-control">
-          <video muted loop playsinline controls preload="none" width="720" height="1280"
-            poster="/media/v1/clips/demo-drive.poster.webp" aria-label="横握的 iPhone，拇指选择窗口并滚动身后 Mac 上的页面。">
-            <source src="/media/v1/clips/demo-drive.mp4" type="video/mp4">
-          </video>
+        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-keyboard">
+          <video muted loop playsinline controls preload="none" width="1080" height="1920"
+              poster="/media/v2/clips/demo-type.poster.webp" aria-label="iPhone 上的屏幕键盘，正在向 Mac 的终端输入。">
+              <source src="/media/v2/clips/demo-type.mp4" type="video/mp4">
+            </video>
+            <div class="player-controls">
+              <button type="button" data-clip-step="-1" aria-label="上一段"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+              <button type="button" data-toggle data-pause="暂停" data-play="播放" aria-label="暂停"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M9 6v12M15 6v12"/><path class="icon-play" d="M8.5 5.8v12.4L18.5 12z"/></svg></button>
+              <button type="button" data-clip-step="1" aria-label="下一段"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="how">
+  <section class="section screen sheet" id="how">
     <div class="wrap">
-      <h2>配对一次，之后随时可用。</h2>
+      <h2>配对一次， <span class="second">之后随时可用。</span></h2>
 
-      <ol class="steps steps-rows">
+      <ol class="steps-large">
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-pair-640.avif 640w, /media/v1/photos/step-pair-1280.avif 1280w, /media/v1/photos/step-pair-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-pair-640.webp 640w, /media/v1/photos/step-pair-1280.webp 1280w, /media/v1/photos/step-pair-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-pair-1280.webp" alt="等待六位数字的 iPhone，面前的 Mac 正显示这些数字。" width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">1</span>
           <h3>在自己的网络上配对</h3>
           <p>在两端打开 Peering，确认六位数字。</p>
           <p><a href="/zh/how-to-pair-iphone-mac">阅读完整配对指南</a></p>
-          </div>
         </li>
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-share-1080.webp" alt="横握的 iPhone，选择要显示的 Mac 窗口。" width="1080" height="810" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">2</span>
           <h3>选择要共享的内容</h3>
           <p>一个显示器、一个应用或单个窗口。</p>
-          </div>
         </li>
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w, /media/v1/photos/step-away-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w, /media/v1/photos/step-away-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-away-1280.webp" alt="支架上的 iPhone 显示 Mac 的屏幕，身后的 Mac 虚化。" width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">3</span>
           <h3>出门</h3>
           <p>无论在哪里，两台设备都能找到彼此。</p>
-          </div>
         </li>
       </ol>
     </div>
@@ -225,25 +229,25 @@
     <div class="carousel" data-carousel>
       <ul class="carousel-track" tabindex="0" aria-label="在家和外出时的 Peering">
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/zoom-640.avif 640w, /media/v1/photos/zoom-1280.avif 1280w, /media/v1/photos/zoom-1640.avif 1640w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/zoom-640.webp 640w, /media/v1/photos/zoom-1280.webp 1280w, /media/v1/photos/zoom-1640.webp 1640w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/zoom-1280.webp" alt="放大查看 Mac 终端的 iPhone，日志行又大又清晰。" width="1640" height="922" loading="lazy" decoding="async"></picture><figcaption>整个桌面尽在手机上，文字太小时双指放大。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/mirror-640.avif 640w, /media/v2/photos/mirror-1280.avif 1280w, /media/v2/photos/mirror-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/mirror-1280.webp" srcset="/media/v2/photos/mirror-640.webp 640w, /media/v2/photos/mirror-1280.webp 1280w, /media/v2/photos/mirror-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="一只手拿着 iPhone，屏幕上显示并操控着后面的 Mac。" width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/unlock-640.avif 640w, /media/v1/photos/unlock-1280.avif 1280w, /media/v1/photos/unlock-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/unlock-640.webp 640w, /media/v1/photos/unlock-1280.webp 1280w, /media/v1/photos/unlock-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/unlock-1280.webp" alt="iPhone 询问是否用面容 ID 解锁已锁定的 Mac。" width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>Mac 锁住了？用面容 ID 打开。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/unlock-640.avif 640w, /media/v2/photos/unlock-1280.avif 1280w, /media/v2/photos/unlock-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/unlock-1280.webp" srcset="/media/v2/photos/unlock-640.webp 640w, /media/v2/photos/unlock-1280.webp 1280w, /media/v2/photos/unlock-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="iPhone 询问是否用面容 ID 解锁已锁定的 Mac。" width="2400" height="3000" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w, /media/v1/photos/desk-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w, /media/v1/photos/desk-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/desk-1280.webp" alt="横握的 iPhone 显示身后 Mac 的整个桌面。" width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>整个桌面，一手掌握。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/desk-640.avif 640w, /media/v2/photos/desk-1280.avif 1280w, /media/v2/photos/desk-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/desk-1280.webp" srcset="/media/v2/photos/desk-640.webp 640w, /media/v2/photos/desk-1280.webp 1280w, /media/v2/photos/desk-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="横握的 iPhone 显示身后 Mac 的整个桌面。" width="2700" height="3375" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/keyboard-1080.webp" alt="iPhone 在实时终端上方显示键盘和一排 Mac 按键。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Escape、Command 等按键，就在键盘上方。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/keyboard-640.avif 640w, /media/v2/photos/keyboard-1280.avif 1280w, /media/v2/photos/keyboard-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/keyboard-1280.webp" srcset="/media/v2/photos/keyboard-640.webp 640w, /media/v2/photos/keyboard-1280.webp 1280w, /media/v2/photos/keyboard-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="iPhone 在实时终端上方显示键盘和一排 Mac 按键。" width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/voice-640.avif 640w, /media/v1/photos/voice-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/voice-640.webp 640w, /media/v1/photos/voice-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/voice-1080.webp" alt="iPhone 显示与 Mac 上运行的 Claude Code 的对话。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>智能体在 Mac 上运行，你在这里阅读。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/agent-640.avif 640w, /media/v2/photos/agent-1280.avif 1280w, /media/v2/photos/agent-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/agent-1280.webp" srcset="/media/v2/photos/agent-640.webp 640w, /media/v2/photos/agent-1280.webp 1280w, /media/v2/photos/agent-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="iPhone 显示与 Mac 上运行的 Claude Code 的对话。" width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/pointer-640.avif 640w, /media/v1/photos/pointer-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/pointer-640.webp 640w, /media/v1/photos/pointer-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/pointer-1080.webp" alt="横握的 iPhone，拇指在 Mac 终端窗口旁。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>用拇指移动指针。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/trackpad-640.avif 640w, /media/v2/photos/trackpad-1280.avif 1280w, /media/v2/photos/trackpad-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/trackpad-1280.webp" srcset="/media/v2/photos/trackpad-640.webp 640w, /media/v2/photos/trackpad-1280.webp 1280w, /media/v2/photos/trackpad-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="拇指在 iPhone 的触控板上移动 Mac 屏幕上的指针。" width="2400" height="3000" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/windows-640.avif 640w, /media/v1/photos/windows-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/windows-640.webp 640w, /media/v1/photos/windows-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/windows-1080.webp" alt="iPhone 列出 Mac 的屏幕、窗口和应用。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>屏幕、窗口和应用，一个列表看全。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/windows-640.avif 640w, /media/v2/photos/windows-1280.avif 1280w, /media/v2/photos/windows-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/windows-1280.webp" srcset="/media/v2/photos/windows-640.webp 640w, /media/v2/photos/windows-1280.webp 1280w, /media/v2/photos/windows-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="iPhone 列出 Mac 的屏幕、窗口和应用。" width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
       </ul>
       <div class="carousel-controls">
@@ -254,41 +258,54 @@
 
   </section>
 
-  <section class="section" id="platforms">
+  <section class="section sheet" id="platforms">
     <div class="wrap">
       <h2>支持的设备</h2>
       <p class="section-lede">两端：你手里的手机或平板，以及它连接的电脑。</p>
 
-      <div class="grid platforms">
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.6 5.4h2.8"/></svg>
-          <h3>iPhone 和 iPad</h3>
-          <p>iOS 18 或更高版本。</p>
-          <p><a href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">获取 iPhone 版应用</a></p>
-        </div>
-
-        <div class="card feature">
-          <span class="feature-tag">即将推出</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="2.2"/><path d="M10.8 18.2h2.4"/></svg>
-          <h3>Android 手机和平板</h3>
-          <p>Android 10 或更高版本。即将登陆 Google Play。</p>
-          <p>配对方式与 iPhone 相同，提供 Pro 月付或终身版。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="9.6" rx="1.6"/><path d="M2.8 18.4h18.4"/></svg>
-          <h3>Mac</h3>
-          <p>macOS 15 (Sequoia) 或更高版本，Apple 芯片或 Intel。负责共享屏幕的主机端。</p>
-          <p><a href="/zh/download">下载 Mac 版</a></p>
-        </div>
-
-        <div class="card feature">
-          <span class="feature-tag">测试版</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="11.6" rx="1.8"/><path d="M8.4 19.6h7.2"/><path d="M12 16v3.6"/></svg>
-          <h3>Windows 电脑</h3>
-          <p>Windows 版 Peering Host 的早期版本：一个显示器或一个窗口、鼠标和键盘、终端，以及与 Claude Code 聊天。</p>
-          <p>它还没有在真实的电脑上运行过，功能也比 Mac 主机少。抢先体验请发邮件至 <a href="/zh/support">support@getpeering.app</a>。</p>
-        </div>
+      <div class="platforms">
+        <article class="platform platform-ios">
+          <div class="platform-text">
+            <h3>iPhone 和 iPad</h3>
+            <p>iOS 18 或更高版本。</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">获取 iPhone 版应用</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="tablet"><div class="tablet-screen"><img src="/assets/app-ipad.webp" alt="" width="1400" height="1050" loading="lazy" decoding="async"></div></div>
+            <div class="phone"><div class="phone-screen"><img src="/assets/app-session.webp" alt="" width="603" height="1310" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
+        <article class="platform platform-android">
+          <div class="platform-text">
+            <h3>Android 手机和平板 <span class="feature-tag">即将推出</span></h3>
+            <p>Android 10 或更高版本。即将登陆 Google Play。</p>
+            <p>配对方式与 iPhone 相同，提供 Pro 月付或终身版。</p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="phone"><div class="phone-screen"><img src="/assets/app-android.webp" alt="" width="824" height="1830" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
+        <article class="platform platform-mac">
+          <div class="platform-text">
+            <h3>Mac</h3>
+            <p>macOS 15 (Sequoia) 或更高版本，Apple 芯片或 Intel。负责共享屏幕的主机端。</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="/zh/download">下载 Mac 版</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="mac"><div class="mac-lid"><div class="mac-screen"><img src="/assets/app-mac.webp" alt="" width="1512" height="982" loading="lazy" decoding="async"></div></div></div>
+          </div>
+        </article>
+        <article class="platform platform-windows">
+          <div class="platform-text">
+            <h3>Windows 电脑 <span class="feature-tag">测试版</span></h3>
+            <p>Windows 版 Peering Host 的早期版本：一个显示器或一个窗口、鼠标和键盘、终端，以及与 Claude Code 聊天。</p>
+            <p>这是早期测试版：可以使用，但目前功能比 Mac 主机少。</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="/zh/support">申请体验</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="pc"><div class="pc-screen"><img src="/assets/pears-512.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -299,74 +316,118 @@
 
       <div class="feature-cards">
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-share-640.webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 60%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/wood-640.avif 640w, /media/v2/photos/wood-1280.avif 1280w, /media/v2/photos/wood-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/wood-1280.webp" srcset="/media/v2/photos/wood-640.webp 640w, /media/v2/photos/wood-1280.webp 1280w, /media/v2/photos/wood-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="2400" height="3000" loading="lazy" decoding="async"></picture>
           <h3>控制</h3>
           <ul>
-            <li>指针、触控板和键盘</li>
-            <li>整个屏幕、单个应用或窗口</li>
-            <li>缩放、适应或填充</li>
-            <li>多显示器，包括虚拟显示器</li>
-            <li>声音与共享剪贴板</li>
-            <li>Siri、快捷指令和宏</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mouse-pointer-2"/></svg>指针、触控板和键盘</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#app-window"/></svg>整个屏幕、单个应用或窗口</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#zoom-in"/></svg>缩放、适应或填充</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#monitor"/></svg>多显示器，包括虚拟显示器</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#clipboard"/></svg>声音与共享剪贴板</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#workflow"/></svg>Siri、快捷指令和宏</li>
           </ul>
         </article>
         <article class="feature-card">
           <picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/keyboard-640.webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 24%"></picture>
           <h3>智能体与终端</h3>
           <ul>
-            <li>Claude Code 及其他智能体</li>
-            <li>需要你时通知你</li>
-            <li>每次会话都有记录</li>
-            <li>真正的终端</li>
-            <li>SSH 连接你的服务器</li>
-            <li>把端口转发到手机</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg>Claude Code 及其他智能体</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bell"/></svg>需要你时通知你</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#history"/></svg>每次会话都有记录</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#square-terminal"/></svg>真正的终端</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#server"/></svg>SSH 连接你的服务器</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cable"/></svg>把端口转发到手机</li>
           </ul>
         </article>
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/desk-640.webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 45%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/files-640.avif 640w, /media/v2/photos/files-1280.avif 1280w, /media/v2/photos/files-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/files-1280.webp" srcset="/media/v2/photos/files-640.webp 640w, /media/v2/photos/files-1280.webp 1280w, /media/v2/photos/files-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="2500" height="3125" loading="lazy" decoding="async"></picture>
           <h3>文件</h3>
           <ul>
-            <li>浏览任一台机器</li>
-            <li>双向发送</li>
-            <li>预览图片</li>
-            <li>新建、重命名、删除</li>
-            <li>运行正在查看的文件</li>
-            <li>保存截图</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#folder-open"/></svg>浏览任一台机器</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-left-right"/></svg>双向发送</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#image"/></svg>预览图片</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#folder-pen"/></svg>新建、重命名、删除</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#play"/></svg>运行正在查看的文件</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#camera"/></svg>保存截图</li>
           </ul>
         </article>
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-away-640.webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 50%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/stand-640.avif 640w, /media/v2/photos/stand-1280.avif 1280w, /media/v2/photos/stand-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/stand-1280.webp" srcset="/media/v2/photos/stand-640.webp 640w, /media/v2/photos/stand-1280.webp 1280w, /media/v2/photos/stand-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="3000" height="3000" loading="lazy" decoding="async"></picture>
           <h3>连接</h3>
           <ul>
-            <li>端到端加密</li>
-            <li>面容 ID 锁定</li>
-            <li>同一 Wi-Fi、直连或中继</li>
-            <li>自动重连</li>
-            <li>唤醒 Mac 或隐藏屏幕</li>
-            <li>你拥有的每一台 Mac</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg>端到端加密</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#scan-face"/></svg>面容 ID 锁定</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg>同一 Wi-Fi、直连或中继</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh-cw"/></svg>自动重连</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#moon"/></svg>唤醒 Mac 或隐藏屏幕</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#laptop"/></svg>你拥有的每一台 Mac</li>
           </ul>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section" id="privacy">
+  <section class="section has-bleed" id="connection">
+    <picture class="bleed"><source type="image/avif" srcset="/media/v2/photos/away-640.avif 640w, /media/v2/photos/away-1280.avif 1280w, /media/v2/photos/away-1920.avif 1920w, /media/v2/photos/away-2880.avif 2880w" sizes="100vw"><img src="/media/v2/photos/away-1280.webp" srcset="/media/v2/photos/away-640.webp 640w, /media/v2/photos/away-1280.webp 1280w, /media/v2/photos/away-1920.webp 1920w, /media/v2/photos/away-2880.webp 2880w" sizes="100vw" alt="" width="4000" height="2300" loading="lazy" decoding="async"></picture>
     <div class="wrap">
-      <h2>端到端加密，中继不是其中的一方。</h2>
+      <h2>通往 Mac 的四条路。 <span class="second">Peering 会选最好的一条。</span></h2>
+
+      <ol class="routes">
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg><h3>同一 Wi-Fi</h3>
+          <p>手机和 Mac 在同一网络，画面直接在房间内传输。这是最快的一条路。</p>
+          <p class="route-setup">无需设置。在这里配对一次即可。</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-left-right"/></svg><h3>直连</h3>
+          <p>在外面时，两台设备通过互联网直接通信。中继只负责让它们找到彼此。</p>
+          <p class="route-setup">无需设置。如果路由器支持 UPnP，保持开启会有帮助。</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><h3>Tailscale</h3>
+          <p>如果你已经在用 Tailscale，Peering 可以走你自己的专用网络。</p>
+          <p class="route-setup">在两台设备上打开 Tailscale 并连接一次。然后在应用中打开这台 Mac 的菜单，轻点“通过 Tailscale 连接”。</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cloud"/></svg><h3>中继</h3>
+          <p>当网络不允许其他方式时，中继会转发你的加密画面。它无法读取内容。</p>
+          <p class="route-setup">无需设置。需要时 Peering 会自动切换。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section sheet" id="privacy">
+    <div class="wrap">
+      <h2>端到端加密， <span class="second">我们的服务器看不到你的屏幕。</span></h2>
       <p class="section-lede">
         密钥由你的两台设备持有，中继从未拿到过。
       </p>
 
-      <div class="card privacy-card">
-        <div class="diagram" aria-hidden="true">
-          <span class="node">iPhone</span>
-          <span class="link"><i></i></span>
-          <span class="node node-relay">Relay</span>
-          <span class="link"><i></i></span>
-          <span class="node">Mac</span>
+      <div class="relayed" data-relayed>
+        <div class="relayed-end relayed-phone">
+          <div class="phone"><div class="phone-screen">
+            <img src="/assets/app-session.webp" alt="" width="603" height="1310" loading="lazy" decoding="async">
+            <div class="relayed-view"><img src="/assets/demo-desktop.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><svg class="cursor" viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1v18.2l4.3-4.1 2.900 6.700 3-1.300-2.900-6.500H15z"/></svg></div>
+            <button class="stick" type="button" aria-label="试试看：拖动 iPhone 上的摇杆。"><i></i></button>
+          </div></div>
+          <b>iPhone</b>
         </div>
+        <span class="link" aria-hidden="true"><i></i></span>
+        <div class="relayed-end relayed-relay" aria-hidden="true">
+          <canvas width="32" height="20"></canvas>
+          <b>Relay</b>
+          <code data-cipher>x7#Qd9$e</code>
+        </div>
+        <span class="link" aria-hidden="true"><i></i></span>
+        <div class="relayed-end relayed-mac" aria-hidden="true">
+          <div class="mac"><div class="mac-lid"><div class="mac-screen"><img src="/assets/demo-desktop.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><svg class="cursor" viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1v18.2l4.3-4.1 2.900 6.700 3-1.300-2.900-6.500H15z"/></svg></div></div><div class="mac-base"></div></div>
+          <b>Mac</b>
+        </div>
+      </div>
+      <p class="play-hint">试试看：拖动 iPhone 上的摇杆。</p>
 
-        <div class="privacy-notes">
+      <div class="privacy-notes">
           <div>
             <h3>中继处理的内容</h3>
             <p>
@@ -375,9 +436,7 @@
             <p>
               当 Mac 无法直接联系到你的手机时，它还会请中继唤醒手机，所用的是你的手机为这一次请求提供给它的 Apple 推送令牌。不会被存储。
             </p>
-            <p>
-              和任何服务器一样，它能看到每台设备连接时所用的地址，并把这个地址交给对方。至于它能<em>读取</em>的内容，无论走哪条路径，都是零。
-            </p>
+            <p>和其他服务器一样，它能看到每台设备的连接地址，并把地址告诉对方，方便两台设备直接连接。无论走哪条路径，它都读不到你发送的内容。</p>
           </div>
           <div>
             <h3>它无法读取的内容</h3>
@@ -392,40 +451,28 @@
             </p>
           </div>
         </div>
-      </div>
     </div>
   </section>
 
-  <section class="section" id="pricing">
+  <section class="section screen" id="pricing">
     <div class="wrap">
       <h2>价格</h2>
       <p class="section-lede">
-        免费试用 Pro 14 天，或一次买断终身版。两者都包含全部功能，无论在你自己的网络上还是从其他任何地方，中继时间都不设限制。
+        免费试用 Pro 30 天，或一次买断终身版。两者都包含全部功能，无论在你自己的网络上还是从其他任何地方，中继时间都不设限制。
       </p>
 
       <div class="plan-cards">
         <article class="plan-card">
           <h3 class="plan-name">Pro</h3>
           <p class="plan-price">$2.99<span>/月</span></p>
-          <p class="plan-note">14 天免费，之后每月 $2.99</p>
-          <ul class="plan-list">
-            <li class="yes">每个 Apple 账户可免费试用一次</li>
-            <li class="yes">全部功能</li>
-            <li class="yes">经中继的外出时间不限</li>
-            <li class="yes">经中继的最清晰画面</li>
-          </ul>
+          <p class="plan-worth">每天约 $0.10</p>
+          <p class="plan-note">30 天免费，之后每月 $2.99</p>
         </article>
         <article class="plan-card plan-card-pro">
-          <span class="plan-badge">最超值</span>
-          <h3 class="plan-name">终身</h3>
+          <h3 class="plan-name">终身 <span class="plan-badge">最超值</span></h3>
           <p class="plan-price">$24.99<span>一次性</span></p>
+          <p class="plan-worth">低于 9 个月的 Pro 费用</p>
           <p class="plan-note">Pro 的全部功能，一次付清</p>
-          <ul class="plan-list">
-            <li class="yes">无需订阅，没有任何东西要续订</li>
-            <li class="yes">全部功能</li>
-            <li class="yes">经中继的外出时间不限</li>
-            <li class="yes">经中继的最清晰画面</li>
-          </ul>
         </article>
       </div>
 
@@ -435,10 +482,11 @@
     </div>
   </section>
 
-  <section class="section" id="faq">
+  <section class="section sheet" id="faq">
     <div class="wrap">
       <h2>常见问题</h2>
 
+      <div class="faq-layout">
       <div class="faq">
         <details>
           <summary>中继能看到我的屏幕或操作吗？</summary>
@@ -478,12 +526,8 @@
         </details>
         <details>
           <summary>手机切换网络会怎样？</summary>
-          <p>
-            会话无法撑过这一刻：Mac 原本发送数据的地址已不复存在。连接不会报错，也不会关闭，只是安静下来，而一个等着收到错误的应用会永远停在最后一帧。
-          </p>
-          <p>
-            Peering 会计算这段安静的时间，十秒后结束会话，让你知道发生了什么。连上新的网络，点一下这台 Mac，就能重新连接。
-          </p>
+          <p>会话会中断。Mac 之前发送画面的那个地址，手机已经不再使用了。</p>
+          <p>Peering 会在十秒后发现并通知你。连上新网络后，点一下这台 Mac 就能重新连接。</p>
         </details>
         <details>
           <summary>我的屏幕会经过你们的服务器吗？</summary>
@@ -527,7 +571,7 @@
         <details>
           <summary>免费试用是怎么回事？</summary>
           <p>
-            Pro 以 14 天免费开始，每个 Apple 账户一次。之后每月 $2.99（美国价格），直到你取消。开始之前，应用会显示你所在国家或地区的价格。
+            Pro 以 30 天免费开始，每个 Apple 账户一次。之后每月 $2.99（美国价格），直到你取消。开始之前，应用会显示你所在国家或地区的价格。
           </p>
         </details>
         <details>
@@ -566,6 +610,10 @@
             在 Mac 上点按“停止”，它就不再监听，自己所在的网络和中继两条路径都会停止。如果只想移除某一台 iPhone，又不想让其他设备都连不上这台 Mac，请在 Mac 端应用的“设备”列表中移除它。在那里移除，与在 iPhone 上取消配对是两个独立的步骤，因为任何一台设备都可以结束配对。
           </p>
         </details>
+      </div>
+      <div class="faq-phone" aria-hidden="true">
+        <div class="phone"><div class="phone-screen"><img src="/assets/app-start-zh.webp" alt="" width="720" height="1564" loading="lazy" decoding="async"></div></div>
+      </div>
       </div>
     </div>
   </section>
@@ -608,7 +656,7 @@
       <a href="/ru" hreflang="ru" lang="ru">Русский</a>
       <a href="/zh" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
     </nav>
-    <p class="foot-fine">© 2026 Damian Derlecki。Apple、iPhone 和 Mac 是 Apple Inc. 的商标。</p>
+    <p class="foot-fine">© 2026 <a href="https://dmqq.dev">Damian Derlecki</a>。Apple、iPhone 和 Mac 是 Apple Inc. 的商标。</p>
   </div>
 </footer>
 

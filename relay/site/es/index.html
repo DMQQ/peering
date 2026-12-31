@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Peering: escritorio remoto para Mac desde tu iPhone</title>
-<meta name="description" content="Controla tu Mac desde tu iPhone, estés donde estés. Empareja una vez, sin cuenta, con cifrado de extremo a extremo. Pro con 14 días de prueba gratis, o De por vida. Android llega muy pronto y Windows está en beta.">
+<meta name="description" content="Controla tu Mac desde tu iPhone, estés donde estés. Empareja una vez, sin cuenta, con cifrado de extremo a extremo. Pro con 30 días de prueba gratis, o De por vida. Android llega muy pronto y Windows está en beta.">
 <link rel="canonical" href="https://getpeering.app/es">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/">
 <link rel="alternate" hreflang="de" href="https://getpeering.app/de">
@@ -131,87 +131,91 @@
           <a class="btn btn-primary" href="/es/download">Descargar para Mac</a>
           <a class="btn btn-quiet" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Obtener la app para iPhone</a>
         </div>
-        <ul class="hero-points">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/><path d="M3.6 10h16.8M8.4 3v3.6M15.6 3v3.6"/></svg>14 días de prueba gratis</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6M4 4l16 16"/></svg>Sin cuenta</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.8" y="10.4" width="14.4" height="10" rx="2.6"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg>Cifrado de extremo a extremo</li>
-        </ul>
       </div>
 
       <div class="hero-stage">
-        <figure class="hero-photo">
-        <picture><source type="image/avif" srcset="/media/v1/photos/hero-640.avif 640w, /media/v1/photos/hero-1280.avif 1280w, /media/v1/photos/hero-1512.avif 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><source type="image/webp" srcset="/media/v1/photos/hero-640.webp 640w, /media/v1/photos/hero-1280.webp 1280w, /media/v1/photos/hero-1512.webp 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><img src="/media/v1/photos/hero-1280.webp" alt="Una mano sostiene un iPhone que transmite el MacBook que tiene detrás; ambos muestran la misma página." width="1512" height="1890" fetchpriority="high" decoding="async"></picture>
+        <figure class="hero-photo" data-player>
+          <video data-films="hero-control hero-keyboard hero-unlock hero-windows" autoplay muted loop playsinline preload="auto" width="2560" height="1440" poster="/media/v2/clips/hero.poster.webp" aria-label="Una mano sostiene un iPhone que transmite el MacBook que tiene detrás; ambos muestran la misma página.">
+            <source src="/media/v2/clips/hero-control-small.mp4" type="video/mp4" media="(max-width: 700px)">
+            <source src="/media/v2/clips/hero-control.mp4" type="video/mp4">
+          </video>
+          <div class="player-controls reel">
+            <p class="reel-name">Maneja el Mac</p>
+            <div class="reel-row">
+              <button type="button" data-film="0" aria-label="Maneja el Mac" aria-current="true"></button>
+              <button type="button" data-film="1" aria-label="Escribe lo que sea"></button>
+              <button type="button" data-film="2" aria-label="Bloquea y desbloquea"></button>
+              <button type="button" data-film="3" aria-label="Salta a cualquier ventana"></button>
+              <button type="button" data-toggle data-pause="Pausar" data-play="Reproducir" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M9 6v12M15 6v12"/><path class="icon-play" d="M8.5 5.8v12.4L18.5 12z"/></svg></button>
+            </div>
+          </div>
         </figure>
       </div>
     </div>
   </section>
 
-  <section class="section" id="demo">
+  <section class="section screen" id="demo">
     <div class="wrap">
       <h2>Míralo en acción.</h2>
 
       <div class="demo" data-demo>
         <div class="demo-tabs" role="tablist" aria-label="Vídeos de demostración">
-        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="true" aria-controls="demo-player" tabindex="0"
-          data-clip="/media/v1/clips/demo-drive.mp4" data-poster="/media/v1/clips/demo-drive.poster.webp" data-label="Un iPhone en horizontal, un pulgar elige una ventana y desplaza una página en el Mac de detrás.">
-          <b>Maneja el Mac</b><i aria-hidden="true"></i>
+        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="true" aria-controls="demo-player" tabindex="0"
+          data-clip="/media/v2/clips/demo-type.mp4" data-poster="/media/v2/clips/demo-type.poster.webp" data-label="El teclado en pantalla de un iPhone escribiendo en un terminal del Mac.">
+          <b>Escribe lo que sea</b>
         </button>
-        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-type.mp4" data-poster="/media/v1/clips/demo-type.poster.webp" data-label="El teclado en pantalla de un iPhone escribiendo en un terminal del Mac.">
-          <b>Escribe lo que sea</b><i aria-hidden="true"></i>
+        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v2/clips/demo-drive.mp4" data-poster="/media/v2/clips/demo-drive.poster.webp" data-label="Un iPhone en horizontal, un pulgar elige una ventana y desplaza una página en el Mac de detrás.">
+          <b>Maneja el Mac</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-windows" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-windows.mp4" data-poster="/media/v1/clips/demo-windows.poster.webp" data-label="Un iPhone recorre las ventanas y apps de un Mac y cambia a una de ellas.">
-          <b>Salta a cualquier ventana</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-windows.mp4" data-poster="/media/v2/clips/demo-windows.poster.webp" data-label="Un iPhone recorre las ventanas y apps de un Mac y cambia a una de ellas.">
+          <b>Salta a cualquier ventana</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-agents" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-agents.mp4" data-poster="/media/v1/clips/demo-agents.poster.webp" data-label="Un iPhone dicta un mensaje a un agente de programación y lee su respuesta.">
-          <b>Habla con un agente</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-agents.mp4" data-poster="/media/v2/clips/demo-agents.poster.webp" data-label="Un iPhone dicta un mensaje a un agente de programación y lee su respuesta.">
+          <b>Habla con un agente</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-unlock" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-unlock.mp4" data-poster="/media/v1/clips/demo-unlock.poster.webp" data-label="Un iPhone bloquea un Mac y lo desbloquea de nuevo con Face ID.">
-          <b>Bloquea y desbloquea</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-unlock.mp4" data-poster="/media/v2/clips/demo-unlock.poster.webp" data-label="Un iPhone bloquea un Mac y lo desbloquea de nuevo con Face ID.">
+          <b>Bloquea y desbloquea</b>
         </button>
         </div>
-        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-control">
-          <video muted loop playsinline controls preload="none" width="720" height="1280"
-            poster="/media/v1/clips/demo-drive.poster.webp" aria-label="Un iPhone en horizontal, un pulgar elige una ventana y desplaza una página en el Mac de detrás.">
-            <source src="/media/v1/clips/demo-drive.mp4" type="video/mp4">
-          </video>
+        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-keyboard">
+          <video muted loop playsinline controls preload="none" width="1080" height="1920"
+              poster="/media/v2/clips/demo-type.poster.webp" aria-label="El teclado en pantalla de un iPhone escribiendo en un terminal del Mac.">
+              <source src="/media/v2/clips/demo-type.mp4" type="video/mp4">
+            </video>
+            <div class="player-controls">
+              <button type="button" data-clip-step="-1" aria-label="Clip anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+              <button type="button" data-toggle data-pause="Pausar" data-play="Reproducir" aria-label="Pausar"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M9 6v12M15 6v12"/><path class="icon-play" d="M8.5 5.8v12.4L18.5 12z"/></svg></button>
+              <button type="button" data-clip-step="1" aria-label="Clip siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="how">
+  <section class="section screen sheet" id="how">
     <div class="wrap">
-      <h2>Empareja una vez. Después, simplemente está ahí.</h2>
+      <h2>Empareja una vez. <span class="second">Después, simplemente está ahí.</span></h2>
 
-      <ol class="steps steps-rows">
+      <ol class="steps-large">
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-pair-640.avif 640w, /media/v1/photos/step-pair-1280.avif 1280w, /media/v1/photos/step-pair-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-pair-640.webp 640w, /media/v1/photos/step-pair-1280.webp 1280w, /media/v1/photos/step-pair-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-pair-1280.webp" alt="Un iPhone esperando seis dígitos, delante de un Mac que los muestra." width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">1</span>
           <h3>Empareja en tu propia red</h3>
           <p>Abre Peering en los dos y confirma los seis dígitos.</p>
           <p><a href="/es/how-to-pair-iphone-mac">Leer la guía completa de emparejamiento</a></p>
-          </div>
         </li>
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-share-1080.webp" alt="Un iPhone en horizontal eligiendo qué ventana del Mac mostrar." width="1080" height="810" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">2</span>
           <h3>Elige qué compartir</h3>
           <p>Una pantalla, una app o una sola ventana.</p>
-          </div>
         </li>
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w, /media/v1/photos/step-away-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w, /media/v1/photos/step-away-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-away-1280.webp" alt="Un iPhone en un soporte muestra la pantalla del Mac, con el Mac desenfocado detrás." width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">3</span>
           <h3>Sal de casa</h3>
           <p>Tus dispositivos se encuentran desde cualquier lugar.</p>
-          </div>
         </li>
       </ol>
     </div>
@@ -226,25 +230,25 @@
     <div class="carousel" data-carousel>
       <ul class="carousel-track" tabindex="0" aria-label="Peering en casa y fuera">
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/zoom-640.avif 640w, /media/v1/photos/zoom-1280.avif 1280w, /media/v1/photos/zoom-1640.avif 1640w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/zoom-640.webp 640w, /media/v1/photos/zoom-1280.webp 1280w, /media/v1/photos/zoom-1640.webp 1640w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/zoom-1280.webp" alt="Un iPhone con zoom sobre un terminal del Mac, las líneas del registro grandes y legibles." width="1640" height="922" loading="lazy" decoding="async"></picture><figcaption>Un escritorio entero en el teléfono, y pellizca para ampliar cuando el texto sea pequeño.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/mirror-640.avif 640w, /media/v2/photos/mirror-1280.avif 1280w, /media/v2/photos/mirror-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/mirror-1280.webp" srcset="/media/v2/photos/mirror-640.webp 640w, /media/v2/photos/mirror-1280.webp 1280w, /media/v2/photos/mirror-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Una mano sostiene un iPhone que muestra y controla el Mac que está detrás." width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/unlock-640.avif 640w, /media/v1/photos/unlock-1280.avif 1280w, /media/v1/photos/unlock-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/unlock-640.webp 640w, /media/v1/photos/unlock-1280.webp 1280w, /media/v1/photos/unlock-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/unlock-1280.webp" alt="Un iPhone pide desbloquear con Face ID un Mac bloqueado." width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>¿Mac bloqueado? Ábrelo con Face ID.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/unlock-640.avif 640w, /media/v2/photos/unlock-1280.avif 1280w, /media/v2/photos/unlock-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/unlock-1280.webp" srcset="/media/v2/photos/unlock-640.webp 640w, /media/v2/photos/unlock-1280.webp 1280w, /media/v2/photos/unlock-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Un iPhone pide desbloquear con Face ID un Mac bloqueado." width="2400" height="3000" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w, /media/v1/photos/desk-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w, /media/v1/photos/desk-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/desk-1280.webp" alt="Una mano sostiene en horizontal un iPhone que muestra todo el escritorio del Mac de detrás." width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>Todo el escritorio, en una mano.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/desk-640.avif 640w, /media/v2/photos/desk-1280.avif 1280w, /media/v2/photos/desk-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/desk-1280.webp" srcset="/media/v2/photos/desk-640.webp 640w, /media/v2/photos/desk-1280.webp 1280w, /media/v2/photos/desk-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Una mano sostiene en horizontal un iPhone que muestra todo el escritorio del Mac de detrás." width="2700" height="3375" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/keyboard-1080.webp" alt="Un iPhone con el teclado y una fila de teclas de Mac sobre un terminal en vivo." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Escape, Comando y las demás, sobre el teclado.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/keyboard-640.avif 640w, /media/v2/photos/keyboard-1280.avif 1280w, /media/v2/photos/keyboard-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/keyboard-1280.webp" srcset="/media/v2/photos/keyboard-640.webp 640w, /media/v2/photos/keyboard-1280.webp 1280w, /media/v2/photos/keyboard-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Un iPhone con el teclado y una fila de teclas de Mac sobre un terminal en vivo." width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/voice-640.avif 640w, /media/v1/photos/voice-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/voice-640.webp 640w, /media/v1/photos/voice-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/voice-1080.webp" alt="Un iPhone muestra un chat con Claude Code ejecutándose en el Mac." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>El agente corre en el Mac. Tú lo lees aquí.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/agent-640.avif 640w, /media/v2/photos/agent-1280.avif 1280w, /media/v2/photos/agent-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/agent-1280.webp" srcset="/media/v2/photos/agent-640.webp 640w, /media/v2/photos/agent-1280.webp 1280w, /media/v2/photos/agent-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Un iPhone muestra un chat con Claude Code ejecutándose en el Mac." width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/pointer-640.avif 640w, /media/v1/photos/pointer-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/pointer-640.webp 640w, /media/v1/photos/pointer-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/pointer-1080.webp" alt="Un iPhone en horizontal, un pulgar junto a una ventana de terminal del Mac." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Mueve el puntero con el pulgar.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/trackpad-640.avif 640w, /media/v2/photos/trackpad-1280.avif 1280w, /media/v2/photos/trackpad-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/trackpad-1280.webp" srcset="/media/v2/photos/trackpad-640.webp 640w, /media/v2/photos/trackpad-1280.webp 1280w, /media/v2/photos/trackpad-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Un pulgar en el trackpad de un iPhone mueve el puntero en la pantalla de un Mac." width="2400" height="3000" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/windows-640.avif 640w, /media/v1/photos/windows-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/windows-640.webp 640w, /media/v1/photos/windows-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/windows-1080.webp" alt="Un iPhone enumera las pantallas, ventanas y apps de un Mac." width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Pantallas, ventanas y apps en una lista.</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/windows-640.avif 640w, /media/v2/photos/windows-1280.avif 1280w, /media/v2/photos/windows-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/windows-1280.webp" srcset="/media/v2/photos/windows-640.webp 640w, /media/v2/photos/windows-1280.webp 1280w, /media/v2/photos/windows-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Un iPhone enumera las pantallas, ventanas y apps de un Mac." width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
       </ul>
       <div class="carousel-controls">
@@ -255,41 +259,54 @@
 
   </section>
 
-  <section class="section" id="platforms">
+  <section class="section sheet" id="platforms">
     <div class="wrap">
       <h2>Dónde funciona</h2>
       <p class="section-lede">Dos lados: el teléfono o la tableta que tienes en la mano, y el ordenador al que llega.</p>
 
-      <div class="grid platforms">
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.6 5.4h2.8"/></svg>
-          <h3>iPhone y iPad</h3>
-          <p>iOS 18 o posterior.</p>
-          <p><a href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Obtener la app para iPhone</a></p>
-        </div>
-
-        <div class="card feature">
-          <span class="feature-tag">Muy pronto</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="2.2"/><path d="M10.8 18.2h2.4"/></svg>
-          <h3>Teléfonos y tabletas Android</h3>
-          <p>Android 10 o posterior. Muy pronto en Google Play.</p>
-          <p>El mismo emparejamiento que en el iPhone, con Pro mensual o De por vida.</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="9.6" rx="1.6"/><path d="M2.8 18.4h18.4"/></svg>
-          <h3>Mac</h3>
-          <p>macOS 15 (Sequoia) o posterior, Apple silicon o Intel. El anfitrión que comparte la pantalla.</p>
-          <p><a href="/es/download">Descargar para Mac</a></p>
-        </div>
-
-        <div class="card feature">
-          <span class="feature-tag">Beta</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="11.6" rx="1.8"/><path d="M8.4 19.6h7.2"/><path d="M12 16v3.6"/></svg>
-          <h3>PC con Windows</h3>
-          <p>Una primera versión de Peering Host para Windows: una pantalla o una ventana, ratón y teclado, terminales y chat con Claude Code.</p>
-          <p>Todavía no se ha ejecutado en un PC real y hace menos que el anfitrión de Mac. Acceso anticipado por correo en <a href="/es/support">support@getpeering.app</a>.</p>
-        </div>
+      <div class="platforms">
+        <article class="platform platform-ios">
+          <div class="platform-text">
+            <h3>iPhone y iPad</h3>
+            <p>iOS 18 o posterior.</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">Obtener la app para iPhone</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="tablet"><div class="tablet-screen"><img src="/assets/app-ipad.webp" alt="" width="1400" height="1050" loading="lazy" decoding="async"></div></div>
+            <div class="phone"><div class="phone-screen"><img src="/assets/app-session.webp" alt="" width="603" height="1310" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
+        <article class="platform platform-android">
+          <div class="platform-text">
+            <h3>Teléfonos y tabletas Android <span class="feature-tag">Muy pronto</span></h3>
+            <p>Android 10 o posterior. Muy pronto en Google Play.</p>
+            <p>El mismo emparejamiento que en el iPhone, con Pro mensual o De por vida.</p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="phone"><div class="phone-screen"><img src="/assets/app-android.webp" alt="" width="824" height="1830" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
+        <article class="platform platform-mac">
+          <div class="platform-text">
+            <h3>Mac</h3>
+            <p>macOS 15 (Sequoia) o posterior, Apple silicon o Intel. El anfitrión que comparte la pantalla.</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="/es/download">Descargar para Mac</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="mac"><div class="mac-lid"><div class="mac-screen"><img src="/assets/app-mac.webp" alt="" width="1512" height="982" loading="lazy" decoding="async"></div></div></div>
+          </div>
+        </article>
+        <article class="platform platform-windows">
+          <div class="platform-text">
+            <h3>PC con Windows <span class="feature-tag">Beta</span></h3>
+            <p>Una primera versión de Peering Host para Windows: una pantalla o una ventana, ratón y teclado, terminales y chat con Claude Code.</p>
+            <p>Es una beta temprana: funciona, aunque por ahora hace menos que el anfitrión de Mac.</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="/es/support">Pedir acceso</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="pc"><div class="pc-screen"><img src="/assets/pears-512.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -300,74 +317,118 @@
 
       <div class="feature-cards">
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-share-640.webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 60%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/wood-640.avif 640w, /media/v2/photos/wood-1280.avif 1280w, /media/v2/photos/wood-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/wood-1280.webp" srcset="/media/v2/photos/wood-640.webp 640w, /media/v2/photos/wood-1280.webp 1280w, /media/v2/photos/wood-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="2400" height="3000" loading="lazy" decoding="async"></picture>
           <h3>Control</h3>
           <ul>
-            <li>Puntero, trackpad y teclado</li>
-            <li>Una pantalla, una app o una ventana</li>
-            <li>Zoom, ajustar o rellenar</li>
-            <li>Varias pantallas, también virtuales</li>
-            <li>Sonido y un portapapeles compartido</li>
-            <li>Siri, Atajos y macros</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mouse-pointer-2"/></svg>Puntero, trackpad y teclado</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#app-window"/></svg>Una pantalla, una app o una ventana</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#zoom-in"/></svg>Zoom, ajustar o rellenar</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#monitor"/></svg>Varias pantallas, también virtuales</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#clipboard"/></svg>Sonido y un portapapeles compartido</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#workflow"/></svg>Siri, Atajos y macros</li>
           </ul>
         </article>
         <article class="feature-card">
           <picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/keyboard-640.webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 24%"></picture>
           <h3>Agentes y shell</h3>
           <ul>
-            <li>Claude Code y otros agentes</li>
-            <li>Te avisa cuando te necesitan</li>
-            <li>Cada sesión queda guardada</li>
-            <li>Un terminal de verdad</li>
-            <li>SSH a tus servidores</li>
-            <li>Túnel de un puerto a tu teléfono</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg>Claude Code y otros agentes</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bell"/></svg>Te avisa cuando te necesitan</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#history"/></svg>Cada sesión queda guardada</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#square-terminal"/></svg>Un terminal de verdad</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#server"/></svg>SSH a tus servidores</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cable"/></svg>Túnel de un puerto a tu teléfono</li>
           </ul>
         </article>
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/desk-640.webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 45%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/files-640.avif 640w, /media/v2/photos/files-1280.avif 1280w, /media/v2/photos/files-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/files-1280.webp" srcset="/media/v2/photos/files-640.webp 640w, /media/v2/photos/files-1280.webp 1280w, /media/v2/photos/files-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="2500" height="3125" loading="lazy" decoding="async"></picture>
           <h3>Archivos</h3>
           <ul>
-            <li>Explora cualquiera de los dos equipos</li>
-            <li>Envía en ambos sentidos</li>
-            <li>Vista previa de imágenes</li>
-            <li>Crear, renombrar, borrar</li>
-            <li>Ejecuta lo que estás viendo</li>
-            <li>Guarda una captura</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#folder-open"/></svg>Explora cualquiera de los dos equipos</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-left-right"/></svg>Envía en ambos sentidos</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#image"/></svg>Vista previa de imágenes</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#folder-pen"/></svg>Crear, renombrar, borrar</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#play"/></svg>Ejecuta lo que estás viendo</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#camera"/></svg>Guarda una captura</li>
           </ul>
         </article>
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-away-640.webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 50%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/stand-640.avif 640w, /media/v2/photos/stand-1280.avif 1280w, /media/v2/photos/stand-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/stand-1280.webp" srcset="/media/v2/photos/stand-640.webp 640w, /media/v2/photos/stand-1280.webp 1280w, /media/v2/photos/stand-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="3000" height="3000" loading="lazy" decoding="async"></picture>
           <h3>Conexión</h3>
           <ul>
-            <li>Cifrado de extremo a extremo</li>
-            <li>Bloqueo con Face ID</li>
-            <li>Misma Wi-Fi, directa o por relay</li>
-            <li>Se reconecta solo</li>
-            <li>Despierta tu Mac u oculta su pantalla</li>
-            <li>Todos tus Mac</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg>Cifrado de extremo a extremo</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#scan-face"/></svg>Bloqueo con Face ID</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg>Misma Wi-Fi, directa o por relay</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh-cw"/></svg>Se reconecta solo</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#moon"/></svg>Despierta tu Mac u oculta su pantalla</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#laptop"/></svg>Todos tus Mac</li>
           </ul>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section" id="privacy">
+  <section class="section has-bleed" id="connection">
+    <picture class="bleed"><source type="image/avif" srcset="/media/v2/photos/away-640.avif 640w, /media/v2/photos/away-1280.avif 1280w, /media/v2/photos/away-1920.avif 1920w, /media/v2/photos/away-2880.avif 2880w" sizes="100vw"><img src="/media/v2/photos/away-1280.webp" srcset="/media/v2/photos/away-640.webp 640w, /media/v2/photos/away-1280.webp 1280w, /media/v2/photos/away-1920.webp 1920w, /media/v2/photos/away-2880.webp 2880w" sizes="100vw" alt="" width="4000" height="2300" loading="lazy" decoding="async"></picture>
     <div class="wrap">
-      <h2>Cifrado de extremo a extremo. El relay no forma parte de él.</h2>
+      <h2>Cuatro caminos a tu Mac. <span class="second">Peering elige el mejor.</span></h2>
+
+      <ol class="routes">
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg><h3>Misma Wi-Fi</h3>
+          <p>El teléfono y el Mac comparten red, así que la imagen cruza la habitación directamente. Es el camino más rápido.</p>
+          <p class="route-setup">No hay nada que configurar. Empareja aquí una vez.</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-left-right"/></svg><h3>Directo</h3>
+          <p>Fuera de casa, tus dos dispositivos se hablan directamente por internet. El relay solo los presenta.</p>
+          <p class="route-setup">No hay nada que configurar. Si tu router tiene UPnP, ayuda dejarlo activado.</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><h3>Tailscale</h3>
+          <p>Si ya usas Tailscale, Peering puede ir por tu propia red privada.</p>
+          <p class="route-setup">Activa Tailscale en los dos dispositivos y conéctate una vez. Después abre el menú de tu Mac en la app y toca Conectar vía Tailscale.</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cloud"/></svg><h3>Relay</h3>
+          <p>Cuando una red no permite otra cosa, el relay pasa tu imagen cifrada. No puede leerla.</p>
+          <p class="route-setup">No hay nada que configurar. Peering recurre a él por sí solo.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section sheet" id="privacy">
+    <div class="wrap">
+      <h2>Cifrado de extremo a extremo. <span class="second">Nuestro servidor no puede ver tu pantalla.</span></h2>
       <p class="section-lede">
         Tus dos dispositivos tienen las claves. El relay nunca las recibe.
       </p>
 
-      <div class="card privacy-card">
-        <div class="diagram" aria-hidden="true">
-          <span class="node">iPhone</span>
-          <span class="link"><i></i></span>
-          <span class="node node-relay">Relay</span>
-          <span class="link"><i></i></span>
-          <span class="node">Mac</span>
+      <div class="relayed" data-relayed>
+        <div class="relayed-end relayed-phone">
+          <div class="phone"><div class="phone-screen">
+            <img src="/assets/app-session.webp" alt="" width="603" height="1310" loading="lazy" decoding="async">
+            <div class="relayed-view"><img src="/assets/demo-desktop.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><svg class="cursor" viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1v18.2l4.3-4.1 2.900 6.700 3-1.300-2.900-6.500H15z"/></svg></div>
+            <button class="stick" type="button" aria-label="Pruébalo: arrastra el stick del iPhone."><i></i></button>
+          </div></div>
+          <b>iPhone</b>
         </div>
+        <span class="link" aria-hidden="true"><i></i></span>
+        <div class="relayed-end relayed-relay" aria-hidden="true">
+          <canvas width="32" height="20"></canvas>
+          <b>Relay</b>
+          <code data-cipher>x7#Qd9$e</code>
+        </div>
+        <span class="link" aria-hidden="true"><i></i></span>
+        <div class="relayed-end relayed-mac" aria-hidden="true">
+          <div class="mac"><div class="mac-lid"><div class="mac-screen"><img src="/assets/demo-desktop.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><svg class="cursor" viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1v18.2l4.3-4.1 2.900 6.700 3-1.300-2.900-6.500H15z"/></svg></div></div><div class="mac-base"></div></div>
+          <b>Mac</b>
+        </div>
+      </div>
+      <p class="play-hint">Pruébalo: arrastra el stick del iPhone.</p>
 
-        <div class="privacy-notes">
+      <div class="privacy-notes">
           <div>
             <h3>Lo que maneja el relay</h3>
             <p>
@@ -379,11 +440,7 @@
               lo despierte, usando el token push de Apple que tu teléfono le dio para esa única
               petición. No se almacena.
             </p>
-            <p>
-              Ve la dirección desde la que se conecta cada dispositivo, como cualquier servidor, y le
-              entrega a cada uno la del otro. Lo que puede <em>leer</em> es nada, por ninguno de los
-              dos caminos.
-            </p>
+            <p>Ve la dirección desde la que se conecta cada dispositivo, como cualquier servidor, y se la pasa al otro para que puedan conectarse directamente. En ningún caso puede leer lo que envías.</p>
           </div>
           <div>
             <h3>Lo que no puede leer</h3>
@@ -402,53 +459,42 @@
             </p>
           </div>
         </div>
-      </div>
     </div>
   </section>
 
-  <section class="section" id="pricing">
+  <section class="section screen" id="pricing">
     <div class="wrap">
       <h2>Precios</h2>
       <p class="section-lede">
-        Prueba Pro gratis durante 14 días o compra De por vida una sola vez. Los dos te dan todas las funciones, en tu propia red y desde cualquier otro sitio, sin límite de tiempo de relay.
+        Prueba Pro gratis durante 30 días o compra De por vida una sola vez. Los dos te dan todas las funciones, en tu propia red y desde cualquier otro sitio, sin límite de tiempo de relay.
       </p>
 
       <div class="plan-cards">
         <article class="plan-card">
           <h3 class="plan-name">Pro</h3>
           <p class="plan-price">$2.99<span>/mes</span></p>
-          <p class="plan-note">14 días gratis, después $2.99 al mes</p>
-          <ul class="plan-list">
-            <li class="yes">Prueba gratuita una vez por cuenta de Apple</li>
-            <li class="yes">Todas las funciones</li>
-            <li class="yes">Tiempo ilimitado fuera a través del relay</li>
-            <li class="yes">La imagen más nítida por el relay</li>
-          </ul>
+          <p class="plan-worth">Unos $0.10 al día</p>
+          <p class="plan-note">30 días gratis, después $2.99 al mes</p>
         </article>
         <article class="plan-card plan-card-pro">
-          <span class="plan-badge">Mejor valor</span>
-          <h3 class="plan-name">De por vida</h3>
+          <h3 class="plan-name">De por vida <span class="plan-badge">Mejor valor</span></h3>
           <p class="plan-price">$24.99<span>pago único</span></p>
+          <p class="plan-worth">Cuesta menos que 9 meses de Pro</p>
           <p class="plan-note">Todo lo de Pro, con un solo pago</p>
-          <ul class="plan-list">
-            <li class="yes">Sin suscripción, nada que renovar</li>
-            <li class="yes">Todas las funciones</li>
-            <li class="yes">Tiempo ilimitado fuera a través del relay</li>
-            <li class="yes">La imagen más nítida por el relay</li>
-          </ul>
         </article>
       </div>
 
       <p class="fine">
-        Los precios mostrados son precios de EE. UU. El App Store los fija por país y los muestra en la app antes de comprar. Tras los 14 días de prueba, Pro se renueva automáticamente hasta que se cancele. Cancela en los ajustes del App Store al menos un día antes de que termine la prueba y no se te cobrará. De por vida se paga una sola vez y no se renueva.
+        Los precios mostrados son precios de EE. UU. El App Store los fija por país y los muestra en la app antes de comprar. Tras los 30 días de prueba, Pro se renueva automáticamente hasta que se cancele. Cancela en los ajustes del App Store al menos un día antes de que termine la prueba y no se te cobrará. De por vida se paga una sola vez y no se renueva.
       </p>
     </div>
   </section>
 
-  <section class="section" id="faq">
+  <section class="section sheet" id="faq">
     <div class="wrap">
       <h2>Preguntas</h2>
 
+      <div class="faq-layout">
       <div class="faq">
         <details>
           <summary>¿Puede el relay ver mi pantalla o mis controles?</summary>
@@ -504,15 +550,8 @@
         </details>
         <details>
           <summary>¿Qué pasa si mi teléfono cambia de red?</summary>
-          <p>
-            La sesión no puede sobrevivir a eso: la dirección a la que el Mac enviaba deja de
-            existir. La conexión no falla ni se cierra, se queda en silencio, y una app que espera
-            un error se queda para siempre en el último fotograma.
-          </p>
-          <p>
-            Peering cuenta ese silencio y termina la sesión tras diez segundos, para que te
-            enteres. Únete a la nueva red, toca el Mac y vuelves a estar dentro.
-          </p>
+          <p>La sesión se corta. Tu Mac enviaba la imagen a una dirección que tu teléfono ya no tiene.</p>
+          <p>Peering lo detecta a los diez segundos y te avisa. Cuando estés en la nueva red, toca el Mac para volver a conectarte.</p>
         </details>
         <details>
           <summary>¿Mi pantalla pasa por sus servidores?</summary>
@@ -564,7 +603,7 @@
         <details>
           <summary>¿Cómo funciona la prueba gratuita?</summary>
           <p>
-            Pro empieza con 14 días gratis, una vez por cuenta de Apple. Después cuesta $2.99 al mes (precio de EE. UU.) hasta que canceles. La app te muestra el precio de tu país antes de empezar.
+            Pro empieza con 30 días gratis, una vez por cuenta de Apple. Después cuesta $2.99 al mes (precio de EE. UU.) hasta que canceles. La app te muestra el precio de tu país antes de empezar.
           </p>
         </details>
         <details>
@@ -608,6 +647,10 @@
           </p>
         </details>
       </div>
+      <div class="faq-phone" aria-hidden="true">
+        <div class="phone"><div class="phone-screen"><img src="/assets/app-start-es.webp" alt="" width="720" height="1564" loading="lazy" decoding="async"></div></div>
+      </div>
+      </div>
     </div>
   </section>
 
@@ -649,7 +692,7 @@
       <a href="/ru" hreflang="ru" lang="ru">Русский</a>
       <a href="/zh" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
     </nav>
-    <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone y Mac son marcas comerciales de Apple Inc.</p>
+    <p class="foot-fine">© 2026 <a href="https://dmqq.dev">Damian Derlecki</a>. Apple, iPhone y Mac son marcas comerciales de Apple Inc.</p>
   </div>
 </footer>
 

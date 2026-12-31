@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Peering: iPhoneからMacを操作するリモートデスクトップ</title>
-<meta name="description" content="iPhoneからMacを、どこからでも操作。一度ペアリングするだけ。アカウント不要、エンドツーエンド暗号化、Proは14日間の無料トライアル付き、または買い切りで。Androidは近日公開、Windowsはベータ版です。">
+<meta name="description" content="iPhoneからMacを、どこからでも操作。一度ペアリングするだけ。アカウント不要、エンドツーエンド暗号化、Proは30日間の無料トライアル付き、または買い切りで。Androidは近日公開、Windowsはベータ版です。">
 <link rel="canonical" href="https://getpeering.app/ja">
 <link rel="alternate" hreflang="en" href="https://getpeering.app/">
 <link rel="alternate" hreflang="de" href="https://getpeering.app/de">
@@ -130,87 +130,91 @@
           <a class="btn btn-primary" href="/ja/download">Mac版をダウンロード</a>
           <a class="btn btn-quiet" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">iPhoneアプリを入手</a>
         </div>
-        <ul class="hero-points">
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.6" y="5" width="16.8" height="15.4" rx="3"/><path d="M3.6 10h16.8M8.4 3v3.6M15.6 3v3.6"/></svg>14日間の無料トライアル</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.2c.9-3.7 3.7-5.6 7.2-5.6s6.3 1.9 7.2 5.6M4 4l16 16"/></svg>アカウント不要</li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.8" y="10.4" width="14.4" height="10" rx="2.6"/><path d="M8.2 10.4V7.8a3.8 3.8 0 0 1 7.6 0v2.6"/></svg>エンドツーエンド暗号化</li>
-        </ul>
       </div>
 
       <div class="hero-stage">
-        <figure class="hero-photo">
-        <picture><source type="image/avif" srcset="/media/v1/photos/hero-640.avif 640w, /media/v1/photos/hero-1280.avif 1280w, /media/v1/photos/hero-1512.avif 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><source type="image/webp" srcset="/media/v1/photos/hero-640.webp 640w, /media/v1/photos/hero-1280.webp 1280w, /media/v1/photos/hero-1512.webp 1512w" sizes="(min-width: 1000px) 46vw, 92vw"><img src="/media/v1/photos/hero-1280.webp" alt="背後のMacBookを映すiPhoneを手に持っている。どちらにも同じページが表示されている。" width="1512" height="1890" fetchpriority="high" decoding="async"></picture>
+        <figure class="hero-photo" data-player>
+          <video data-films="hero-control hero-keyboard hero-unlock hero-windows" autoplay muted loop playsinline preload="auto" width="2560" height="1440" poster="/media/v2/clips/hero.poster.webp" aria-label="背後のMacBookを映すiPhoneを手に持っている。どちらにも同じページが表示されている。">
+            <source src="/media/v2/clips/hero-control-small.mp4" type="video/mp4" media="(max-width: 700px)">
+            <source src="/media/v2/clips/hero-control.mp4" type="video/mp4">
+          </video>
+          <div class="player-controls reel">
+            <p class="reel-name">Macを操作</p>
+            <div class="reel-row">
+              <button type="button" data-film="0" aria-label="Macを操作" aria-current="true"></button>
+              <button type="button" data-film="1" aria-label="何でも入力"></button>
+              <button type="button" data-film="2" aria-label="ロックと解除"></button>
+              <button type="button" data-film="3" aria-label="ウインドウを切り替え"></button>
+              <button type="button" data-toggle data-pause="一時停止" data-play="再生" aria-label="一時停止"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M9 6v12M15 6v12"/><path class="icon-play" d="M8.5 5.8v12.4L18.5 12z"/></svg></button>
+            </div>
+          </div>
         </figure>
       </div>
     </div>
   </section>
 
-  <section class="section" id="demo">
+  <section class="section screen" id="demo">
     <div class="wrap">
       <h2>動いているところを見る。</h2>
 
       <div class="demo" data-demo>
         <div class="demo-tabs" role="tablist" aria-label="デモ動画">
-        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="true" aria-controls="demo-player" tabindex="0"
-          data-clip="/media/v1/clips/demo-drive.mp4" data-poster="/media/v1/clips/demo-drive.poster.webp" data-label="横向きのiPhoneで、親指がウインドウを選び、背後のMacのページをスクロールしている。">
-          <b>Macを操作</b><i aria-hidden="true"></i>
+        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="true" aria-controls="demo-player" tabindex="0"
+          data-clip="/media/v2/clips/demo-type.mp4" data-poster="/media/v2/clips/demo-type.poster.webp" data-label="iPhoneの画面キーボードで、Macのターミナルに入力している。">
+          <b>何でも入力</b>
         </button>
-        <button class="demo-tab" role="tab" type="button" id="tab-keyboard" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-type.mp4" data-poster="/media/v1/clips/demo-type.poster.webp" data-label="iPhoneの画面キーボードで、Macのターミナルに入力している。">
-          <b>何でも入力</b><i aria-hidden="true"></i>
+        <button class="demo-tab" role="tab" type="button" id="tab-control" aria-selected="false" aria-controls="demo-player" tabindex="-1"
+          data-clip="/media/v2/clips/demo-drive.mp4" data-poster="/media/v2/clips/demo-drive.poster.webp" data-label="横向きのiPhoneで、親指がウインドウを選び、背後のMacのページをスクロールしている。">
+          <b>Macを操作</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-windows" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-windows.mp4" data-poster="/media/v1/clips/demo-windows.poster.webp" data-label="iPhoneでMacのウインドウとアプリを一覧し、ひとつに切り替えている。">
-          <b>ウインドウを切り替え</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-windows.mp4" data-poster="/media/v2/clips/demo-windows.poster.webp" data-label="iPhoneでMacのウインドウとアプリを一覧し、ひとつに切り替えている。">
+          <b>ウインドウを切り替え</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-agents" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-agents.mp4" data-poster="/media/v1/clips/demo-agents.poster.webp" data-label="iPhoneでコーディングエージェントに音声でメッセージを送り、返信を読んでいる。">
-          <b>エージェントと会話</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-agents.mp4" data-poster="/media/v2/clips/demo-agents.poster.webp" data-label="iPhoneでコーディングエージェントに音声でメッセージを送り、返信を読んでいる。">
+          <b>エージェントと会話</b>
         </button>
         <button class="demo-tab" role="tab" type="button" id="tab-unlock" aria-selected="false" aria-controls="demo-player" tabindex="-1"
-          data-clip="/media/v1/clips/demo-unlock.mp4" data-poster="/media/v1/clips/demo-unlock.poster.webp" data-label="iPhoneでMacをロックし、Face IDで再びロックを解除している。">
-          <b>ロックと解除</b><i aria-hidden="true"></i>
+          data-clip="/media/v2/clips/demo-unlock.mp4" data-poster="/media/v2/clips/demo-unlock.poster.webp" data-label="iPhoneでMacをロックし、Face IDで再びロックを解除している。">
+          <b>ロックと解除</b>
         </button>
         </div>
-        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-control">
-          <video muted loop playsinline controls preload="none" width="720" height="1280"
-            poster="/media/v1/clips/demo-drive.poster.webp" aria-label="横向きのiPhoneで、親指がウインドウを選び、背後のMacのページをスクロールしている。">
-            <source src="/media/v1/clips/demo-drive.mp4" type="video/mp4">
-          </video>
+        <div class="demo-stage" id="demo-player" role="tabpanel" aria-labelledby="tab-keyboard">
+          <video muted loop playsinline controls preload="none" width="1080" height="1920"
+              poster="/media/v2/clips/demo-type.poster.webp" aria-label="iPhoneの画面キーボードで、Macのターミナルに入力している。">
+              <source src="/media/v2/clips/demo-type.mp4" type="video/mp4">
+            </video>
+            <div class="player-controls">
+              <button type="button" data-clip-step="-1" aria-label="前のクリップ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+              <button type="button" data-toggle data-pause="一時停止" data-play="再生" aria-label="一時停止"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M9 6v12M15 6v12"/><path class="icon-play" d="M8.5 5.8v12.4L18.5 12z"/></svg></button>
+              <button type="button" data-clip-step="1" aria-label="次のクリップ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+            </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="how">
+  <section class="section screen sheet" id="how">
     <div class="wrap">
-      <h2>ペアリングは一度だけ。あとはいつでもそこに。</h2>
+      <h2>ペアリングは一度だけ。 <span class="second">あとはいつでもそこに。</span></h2>
 
-      <ol class="steps steps-rows">
+      <ol class="steps-large">
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-pair-640.avif 640w, /media/v1/photos/step-pair-1280.avif 1280w, /media/v1/photos/step-pair-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-pair-640.webp 640w, /media/v1/photos/step-pair-1280.webp 1280w, /media/v1/photos/step-pair-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-pair-1280.webp" alt="6桁の数字を待つiPhoneと、その数字を表示しているMac。" width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">1</span>
           <h3>自分のネットワークでペアリング</h3>
           <p>両方でPeeringを開き、6桁の数字を確認します。</p>
           <p><a href="/ja/how-to-pair-iphone-mac">ペアリングの詳しいガイドを読む</a></p>
-          </div>
         </li>
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-share-1080.webp" alt="横向きのiPhoneで、表示するMacのウインドウを選んでいる。" width="1080" height="810" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">2</span>
           <h3>共有するものを選ぶ</h3>
           <p>ディスプレイ全体、アプリひとつ、またはウインドウひとつ。</p>
-          </div>
         </li>
         <li class="step">
-          <div class="step-photo"><picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w, /media/v1/photos/step-away-1350.avif 1350w" sizes="(min-width: 1000px) 560px, 92vw"><source type="image/webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w, /media/v1/photos/step-away-1350.webp 1350w" sizes="(min-width: 1000px) 560px, 92vw"><img src="/media/v1/photos/step-away-1280.webp" alt="スタンドに置いたiPhoneがMacの画面を映し、背後のMacはぼやけている。" width="1350" height="1012" loading="lazy" decoding="async"></picture></div>
-          <div class="step-text">
           <span class="step-n">3</span>
           <h3>外へ出かける</h3>
           <p>2台はどこにいても互いを見つけます。</p>
-          </div>
         </li>
       </ol>
     </div>
@@ -225,25 +229,25 @@
     <div class="carousel" data-carousel>
       <ul class="carousel-track" tabindex="0" aria-label="家と外出先でのPeering">
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/zoom-640.avif 640w, /media/v1/photos/zoom-1280.avif 1280w, /media/v1/photos/zoom-1640.avif 1640w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/zoom-640.webp 640w, /media/v1/photos/zoom-1280.webp 1280w, /media/v1/photos/zoom-1640.webp 1640w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/zoom-1280.webp" alt="Macのターミナルを拡大したiPhone。ログの行が大きく読みやすい。" width="1640" height="922" loading="lazy" decoding="async"></picture><figcaption>デスクトップ全体をスマホに。文字が小さければピンチで拡大。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/mirror-640.avif 640w, /media/v2/photos/mirror-1280.avif 1280w, /media/v2/photos/mirror-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/mirror-1280.webp" srcset="/media/v2/photos/mirror-640.webp 640w, /media/v2/photos/mirror-1280.webp 1280w, /media/v2/photos/mirror-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="後ろにあるMacを映して操作しているiPhoneを持つ手。" width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/unlock-640.avif 640w, /media/v1/photos/unlock-1280.avif 1280w, /media/v1/photos/unlock-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/unlock-640.webp 640w, /media/v1/photos/unlock-1280.webp 1280w, /media/v1/photos/unlock-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/unlock-1280.webp" alt="ロックされたMacをFace IDで解除するかを尋ねるiPhone。" width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>Macがロック中？ Face IDで開けます。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/unlock-640.avif 640w, /media/v2/photos/unlock-1280.avif 1280w, /media/v2/photos/unlock-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/unlock-1280.webp" srcset="/media/v2/photos/unlock-640.webp 640w, /media/v2/photos/unlock-1280.webp 1280w, /media/v2/photos/unlock-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="ロックされたMacをFace IDで解除するかを尋ねるiPhone。" width="2400" height="3000" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w, /media/v1/photos/desk-1350.avif 1350w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w, /media/v1/photos/desk-1350.webp 1350w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/desk-1280.webp" alt="背後のMacのデスクトップ全体を映すiPhoneを、横向きに手で持っている。" width="1350" height="1688" loading="lazy" decoding="async"></picture><figcaption>デスクトップ全体を、片手に。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/desk-640.avif 640w, /media/v2/photos/desk-1280.avif 1280w, /media/v2/photos/desk-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/desk-1280.webp" srcset="/media/v2/photos/desk-640.webp 640w, /media/v2/photos/desk-1280.webp 1280w, /media/v2/photos/desk-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="背後のMacのデスクトップ全体を映すiPhoneを、横向きに手で持っている。" width="2700" height="3375" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/keyboard-1080.webp" alt="ライブのターミナルの上に、キーボードとMacのキー列を表示したiPhone。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>Esc、Commandなどのキーを、キーボードの上に。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/keyboard-640.avif 640w, /media/v2/photos/keyboard-1280.avif 1280w, /media/v2/photos/keyboard-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/keyboard-1280.webp" srcset="/media/v2/photos/keyboard-640.webp 640w, /media/v2/photos/keyboard-1280.webp 1280w, /media/v2/photos/keyboard-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="ライブのターミナルの上に、キーボードとMacのキー列を表示したiPhone。" width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/voice-640.avif 640w, /media/v1/photos/voice-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/voice-640.webp 640w, /media/v1/photos/voice-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/voice-1080.webp" alt="Macで動くClaude Codeとのチャットを表示するiPhone。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>エージェントはMacで動き、ここで読めます。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/agent-640.avif 640w, /media/v2/photos/agent-1280.avif 1280w, /media/v2/photos/agent-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/agent-1280.webp" srcset="/media/v2/photos/agent-640.webp 640w, /media/v2/photos/agent-1280.webp 1280w, /media/v2/photos/agent-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Macで動くClaude Codeとのチャットを表示するiPhone。" width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/pointer-640.avif 640w, /media/v1/photos/pointer-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/pointer-640.webp 640w, /media/v1/photos/pointer-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/pointer-1080.webp" alt="横向きのiPhoneと、Macのターミナルウインドウの横に置いた親指。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>親指でポインタを動かす。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/trackpad-640.avif 640w, /media/v2/photos/trackpad-1280.avif 1280w, /media/v2/photos/trackpad-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/trackpad-1280.webp" srcset="/media/v2/photos/trackpad-640.webp 640w, /media/v2/photos/trackpad-1280.webp 1280w, /media/v2/photos/trackpad-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="iPhoneのトラックパッドに置いた親指が、Macの画面のポインタを動かしている。" width="2400" height="3000" loading="lazy" decoding="async"></picture></figure>
           </li>
           <li>
-            <figure><picture><source type="image/avif" srcset="/media/v1/photos/windows-640.avif 640w, /media/v1/photos/windows-1080.avif 1080w" sizes="(min-width: 900px) 50vw, 86vw"><source type="image/webp" srcset="/media/v1/photos/windows-640.webp 640w, /media/v1/photos/windows-1080.webp 1080w" sizes="(min-width: 900px) 50vw, 86vw"><img src="/media/v1/photos/windows-1080.webp" alt="Macの画面、ウインドウ、アプリを一覧表示するiPhone。" width="1080" height="1350" loading="lazy" decoding="async"></picture><figcaption>画面、ウインドウ、アプリをひとつのリストに。</figcaption></figure>
+            <figure><picture><source type="image/avif" srcset="/media/v2/photos/windows-640.avif 640w, /media/v2/photos/windows-1280.avif 1280w, /media/v2/photos/windows-1920.avif 1920w" sizes="(min-width: 900px) 60vw, 86vw"><img src="/media/v2/photos/windows-1280.webp" srcset="/media/v2/photos/windows-640.webp 640w, /media/v2/photos/windows-1280.webp 1280w, /media/v2/photos/windows-1920.webp 1920w" sizes="(min-width: 900px) 60vw, 86vw" alt="Macの画面、ウインドウ、アプリを一覧表示するiPhone。" width="1920" height="2400" loading="lazy" decoding="async"></picture></figure>
           </li>
       </ul>
       <div class="carousel-controls">
@@ -254,41 +258,54 @@
 
   </section>
 
-  <section class="section" id="platforms">
+  <section class="section sheet" id="platforms">
     <div class="wrap">
       <h2>対応デバイス</h2>
       <p class="section-lede">手に持つスマートフォンやタブレットと、そこからつなぐコンピュータの二つです。</p>
 
-      <div class="grid platforms">
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.6 5.4h2.8"/></svg>
-          <h3>iPhoneとiPad</h3>
-          <p>iOS 18以降。</p>
-          <p><a href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">iPhoneアプリを入手</a></p>
-        </div>
-
-        <div class="card feature">
-          <span class="feature-tag">近日公開</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="2.2"/><path d="M10.8 18.2h2.4"/></svg>
-          <h3>Androidスマートフォンとタブレット</h3>
-          <p>Android 10以降。Google Playで近日公開。</p>
-          <p>ペアリングはiPhoneと同じで、Proの月額か買い切りで使えます。</p>
-        </div>
-
-        <div class="card feature">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="9.6" rx="1.6"/><path d="M2.8 18.4h18.4"/></svg>
-          <h3>Mac</h3>
-          <p>macOS 15 (Sequoia)以降、Apple siliconまたはIntel。画面を共有するホストです。</p>
-          <p><a href="/ja/download">Mac版をダウンロード</a></p>
-        </div>
-
-        <div class="card feature">
-          <span class="feature-tag">ベータ</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.4" width="17.6" height="11.6" rx="1.8"/><path d="M8.4 19.6h7.2"/><path d="M12 16v3.6"/></svg>
-          <h3>Windows PC</h3>
-          <p>Windows向けPeering Hostの初期版です。ディスプレイかウインドウ一つ、マウスとキーボード、ターミナル、Claude Codeとのチャットに対応します。</p>
-          <p>まだ実機のPCで動かしたことがなく、Mac版ホストより機能は少なめです。早期アクセスは<a href="/ja/support">support@getpeering.app</a>までメールで。</p>
-        </div>
+      <div class="platforms">
+        <article class="platform platform-ios">
+          <div class="platform-text">
+            <h3>iPhoneとiPad</h3>
+            <p>iOS 18以降。</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408">iPhoneアプリを入手</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="tablet"><div class="tablet-screen"><img src="/assets/app-ipad.webp" alt="" width="1400" height="1050" loading="lazy" decoding="async"></div></div>
+            <div class="phone"><div class="phone-screen"><img src="/assets/app-session.webp" alt="" width="603" height="1310" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
+        <article class="platform platform-android">
+          <div class="platform-text">
+            <h3>Androidスマートフォンとタブレット <span class="feature-tag">近日公開</span></h3>
+            <p>Android 10以降。Google Playで近日公開。</p>
+            <p>ペアリングはiPhoneと同じで、Proの月額か買い切りで使えます。</p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="phone"><div class="phone-screen"><img src="/assets/app-android.webp" alt="" width="824" height="1830" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
+        <article class="platform platform-mac">
+          <div class="platform-text">
+            <h3>Mac</h3>
+            <p>macOS 15 (Sequoia)以降、Apple siliconまたはIntel。画面を共有するホストです。</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="/ja/download">Mac版をダウンロード</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="mac"><div class="mac-lid"><div class="mac-screen"><img src="/assets/app-mac.webp" alt="" width="1512" height="982" loading="lazy" decoding="async"></div></div></div>
+          </div>
+        </article>
+        <article class="platform platform-windows">
+          <div class="platform-text">
+            <h3>Windows PC <span class="feature-tag">ベータ</span></h3>
+            <p>Windows向けPeering Hostの初期版です。ディスプレイかウインドウ一つ、マウスとキーボード、ターミナル、Claude Codeとのチャットに対応します。</p>
+            <p>初期ベータ版です。動作しますが、今のところMac版ホストより機能は少なめです。</p>
+            <p class="platform-cta"><a class="btn btn-primary" href="/ja/support">アクセスをリクエスト</a></p>
+          </div>
+          <div class="platform-art" aria-hidden="true">
+            <div class="pc"><div class="pc-screen"><img src="/assets/pears-512.webp" alt="" width="512" height="512" loading="lazy" decoding="async"></div></div>
+          </div>
+        </article>
       </div>
     </div>
   </section>
@@ -299,74 +316,118 @@
 
       <div class="feature-cards">
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/step-share-640.avif 640w, /media/v1/photos/step-share-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-share-640.webp" srcset="/media/v1/photos/step-share-640.webp 640w, /media/v1/photos/step-share-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 60%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/wood-640.avif 640w, /media/v2/photos/wood-1280.avif 1280w, /media/v2/photos/wood-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/wood-1280.webp" srcset="/media/v2/photos/wood-640.webp 640w, /media/v2/photos/wood-1280.webp 1280w, /media/v2/photos/wood-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="2400" height="3000" loading="lazy" decoding="async"></picture>
           <h3>操作</h3>
           <ul>
-            <li>ポインタ、トラックパッド、キーボード</li>
-            <li>画面全体、アプリ、ウインドウ</li>
-            <li>拡大、全体表示、画面に合わせる</li>
-            <li>複数ディスプレイ、仮想も</li>
-            <li>音声と共有クリップボード</li>
-            <li>Siri、ショートカット、マクロ</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#mouse-pointer-2"/></svg>ポインタ、トラックパッド、キーボード</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#app-window"/></svg>画面全体、アプリ、ウインドウ</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#zoom-in"/></svg>拡大、全体表示、画面に合わせる</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#monitor"/></svg>複数ディスプレイ、仮想も</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#clipboard"/></svg>音声と共有クリップボード</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#workflow"/></svg>Siri、ショートカット、マクロ</li>
           </ul>
         </article>
         <article class="feature-card">
           <picture><source type="image/avif" srcset="/media/v1/photos/keyboard-640.avif 640w, /media/v1/photos/keyboard-1080.avif 1080w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/keyboard-640.webp" srcset="/media/v1/photos/keyboard-640.webp 640w, /media/v1/photos/keyboard-1080.webp 1080w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 24%"></picture>
           <h3>エージェントとシェル</h3>
           <ul>
-            <li>Claude Codeなどのエージェント</li>
-            <li>対応が必要なときに通知</li>
-            <li>すべてのセッションを記録</li>
-            <li>本物のターミナル</li>
-            <li>サーバーへのSSH</li>
-            <li>ポートをスマホへ転送</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bot"/></svg>Claude Codeなどのエージェント</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#bell"/></svg>対応が必要なときに通知</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#history"/></svg>すべてのセッションを記録</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#square-terminal"/></svg>本物のターミナル</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#server"/></svg>サーバーへのSSH</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cable"/></svg>ポートをスマホへ転送</li>
           </ul>
         </article>
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/desk-640.avif 640w, /media/v1/photos/desk-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/desk-640.webp" srcset="/media/v1/photos/desk-640.webp 640w, /media/v1/photos/desk-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 45%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/files-640.avif 640w, /media/v2/photos/files-1280.avif 1280w, /media/v2/photos/files-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/files-1280.webp" srcset="/media/v2/photos/files-640.webp 640w, /media/v2/photos/files-1280.webp 1280w, /media/v2/photos/files-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="2500" height="3125" loading="lazy" decoding="async"></picture>
           <h3>ファイル</h3>
           <ul>
-            <li>どちらの端末も閲覧</li>
-            <li>双方向に送信</li>
-            <li>画像をプレビュー</li>
-            <li>作成、名前変更、削除</li>
-            <li>表示中のものを実行</li>
-            <li>スクリーンショットを保存</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#folder-open"/></svg>どちらの端末も閲覧</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-left-right"/></svg>双方向に送信</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#image"/></svg>画像をプレビュー</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#folder-pen"/></svg>作成、名前変更、削除</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#play"/></svg>表示中のものを実行</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#camera"/></svg>スクリーンショットを保存</li>
           </ul>
         </article>
         <article class="feature-card">
-          <picture><source type="image/avif" srcset="/media/v1/photos/step-away-640.avif 640w, /media/v1/photos/step-away-1280.avif 1280w" sizes="(min-width: 760px) 540px, 92vw"><img src="/media/v1/photos/step-away-640.webp" srcset="/media/v1/photos/step-away-640.webp 640w, /media/v1/photos/step-away-1280.webp 1280w" sizes="(min-width: 760px) 540px, 92vw" alt="" loading="lazy" decoding="async" style="object-position: 50% 50%"></picture>
+          <picture><source type="image/avif" srcset="/media/v2/photos/stand-640.avif 640w, /media/v2/photos/stand-1280.avif 1280w, /media/v2/photos/stand-1920.avif 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw"><img src="/media/v2/photos/stand-1280.webp" srcset="/media/v2/photos/stand-640.webp 640w, /media/v2/photos/stand-1280.webp 1280w, /media/v2/photos/stand-1920.webp 1920w" sizes="(min-width: 1200px) 600px, (min-width: 761px) 50vw, 92vw" alt="" width="3000" height="3000" loading="lazy" decoding="async"></picture>
           <h3>接続</h3>
           <ul>
-            <li>エンドツーエンド暗号化</li>
-            <li>Face IDロック</li>
-            <li>同じWi-Fi、直接、またはリレー</li>
-            <li>自動で再接続</li>
-            <li>Macを起こす、画面を隠す</li>
-            <li>持っているすべてのMac</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#lock"/></svg>エンドツーエンド暗号化</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#scan-face"/></svg>Face IDロック</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg>同じWi-Fi、直接、またはリレー</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#refresh-cw"/></svg>自動で再接続</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#moon"/></svg>Macを起こす、画面を隠す</li>
+            <li><svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#laptop"/></svg>持っているすべてのMac</li>
           </ul>
         </article>
       </div>
     </div>
   </section>
 
-  <section class="section" id="privacy">
+  <section class="section has-bleed" id="connection">
+    <picture class="bleed"><source type="image/avif" srcset="/media/v2/photos/away-640.avif 640w, /media/v2/photos/away-1280.avif 1280w, /media/v2/photos/away-1920.avif 1920w, /media/v2/photos/away-2880.avif 2880w" sizes="100vw"><img src="/media/v2/photos/away-1280.webp" srcset="/media/v2/photos/away-640.webp 640w, /media/v2/photos/away-1280.webp 1280w, /media/v2/photos/away-1920.webp 1920w, /media/v2/photos/away-2880.webp 2880w" sizes="100vw" alt="" width="4000" height="2300" loading="lazy" decoding="async"></picture>
     <div class="wrap">
-      <h2>エンドツーエンドで暗号化。リレーは当事者ではありません。</h2>
+      <h2>Macへの4つの経路。 <span class="second">最適なものをPeeringが選びます。</span></h2>
+
+      <ol class="routes">
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#wifi"/></svg><h3>同じWi-Fi</h3>
+          <p>iPhoneとMacが同じネットワークにあるので、映像は部屋の中を直接届きます。最も速い経路です。</p>
+          <p class="route-setup">設定は不要です。ここで一度ペアリングしてください。</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#arrow-left-right"/></svg><h3>直接</h3>
+          <p>外出先では、2台がインターネット越しに直接やり取りします。リレーは2台を引き合わせるだけです。</p>
+          <p class="route-setup">設定は不要です。ルーターにUPnPがあれば、オンにしておくと役立ちます。</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#shield"/></svg><h3>Tailscale</h3>
+          <p>すでにTailscaleを使っているなら、自分のプライベートネットワークを通せます。</p>
+          <p class="route-setup">両方のデバイスでTailscaleをオンにして、一度接続します。その後、アプリでMacのメニューを開き「Tailscale経由で接続」をタップします。</p>
+        </li>
+        <li>
+          <svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#cloud"/></svg><h3>リレー</h3>
+          <p>ほかの方法が使えないネットワークでは、リレーが暗号化された映像を中継します。中身は読めません。</p>
+          <p class="route-setup">設定は不要です。必要なときにPeeringが自動で切り替えます。</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section sheet" id="privacy">
+    <div class="wrap">
+      <h2>エンドツーエンドで暗号化。 <span class="second">私たちのサーバーから画面は見えません。</span></h2>
       <p class="section-lede">
         鍵を持つのは2台のデバイスだけ。リレーには渡されません。
       </p>
 
-      <div class="card privacy-card">
-        <div class="diagram" aria-hidden="true">
-          <span class="node">iPhone</span>
-          <span class="link"><i></i></span>
-          <span class="node node-relay">Relay</span>
-          <span class="link"><i></i></span>
-          <span class="node">Mac</span>
+      <div class="relayed" data-relayed>
+        <div class="relayed-end relayed-phone">
+          <div class="phone"><div class="phone-screen">
+            <img src="/assets/app-session.webp" alt="" width="603" height="1310" loading="lazy" decoding="async">
+            <div class="relayed-view"><img src="/assets/demo-desktop.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><svg class="cursor" viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1v18.2l4.3-4.1 2.900 6.700 3-1.300-2.900-6.500H15z"/></svg></div>
+            <button class="stick" type="button" aria-label="iPhoneのスティックを動かしてみてください。"><i></i></button>
+          </div></div>
+          <b>iPhone</b>
         </div>
+        <span class="link" aria-hidden="true"><i></i></span>
+        <div class="relayed-end relayed-relay" aria-hidden="true">
+          <canvas width="32" height="20"></canvas>
+          <b>Relay</b>
+          <code data-cipher>x7#Qd9$e</code>
+        </div>
+        <span class="link" aria-hidden="true"><i></i></span>
+        <div class="relayed-end relayed-mac" aria-hidden="true">
+          <div class="mac"><div class="mac-lid"><div class="mac-screen"><img src="/assets/demo-desktop.webp" alt="" width="1600" height="1000" loading="lazy" decoding="async"><svg class="cursor" viewBox="0 0 16 24" aria-hidden="true"><path d="M1 1v18.2l4.3-4.1 2.900 6.700 3-1.300-2.900-6.500H15z"/></svg></div></div><div class="mac-base"></div></div>
+          <b>Mac</b>
+        </div>
+      </div>
+      <p class="play-hint">iPhoneのスティックを動かしてみてください。</p>
 
-        <div class="privacy-notes">
+      <div class="privacy-notes">
           <div>
             <h3>リレーが扱うもの</h3>
             <p>
@@ -377,10 +438,7 @@
               MacがiPhoneに直接届かないときは、Macがリレーに起こすよう依頼します。その1回の依頼のために、
               iPhoneがMacに渡したAppleのプッシュトークンを使います。保存はされません。
             </p>
-            <p>
-              どのサーバとも同じように、各デバイスの接続元アドレスは見えており、それぞれに相手の
-              アドレスを渡します。どちらの経路でも、<em>読み取れる</em>ものは何もありません。
-            </p>
+            <p>ほかのサーバーと同じく、各デバイスの接続元アドレスは見えます。直接つながるように、そのアドレスを相手に伝えます。どちらの経路でも、送信内容を読むことはできません。</p>
           </div>
           <div>
             <h3>リレーが読み取れないもの</h3>
@@ -398,53 +456,42 @@
             </p>
           </div>
         </div>
-      </div>
     </div>
   </section>
 
-  <section class="section" id="pricing">
+  <section class="section screen" id="pricing">
     <div class="wrap">
       <h2>料金</h2>
       <p class="section-lede">
-        Proを14日間無料で試すか、買い切りを一度だけ購入してください。どちらでも、自分のネットワークでも別の場所からでも、すべての機能をリレー時間の制限なしで使えます。
+        Proを30日間無料で試すか、買い切りを一度だけ購入してください。どちらでも、自分のネットワークでも別の場所からでも、すべての機能をリレー時間の制限なしで使えます。
       </p>
 
       <div class="plan-cards">
         <article class="plan-card">
           <h3 class="plan-name">Pro</h3>
           <p class="plan-price">$2.99<span>/月</span></p>
-          <p class="plan-note">最初の14日間は無料、その後は月額$2.99</p>
-          <ul class="plan-list">
-            <li class="yes">無料トライアルはApple Accountごとに1回</li>
-            <li class="yes">すべての機能</li>
-            <li class="yes">外出先でのリレー時間は無制限</li>
-            <li class="yes">リレー経由で最も鮮明な映像</li>
-          </ul>
+          <p class="plan-worth">1日あたり約$0.10</p>
+          <p class="plan-note">最初の30日間は無料、その後は月額$2.99</p>
         </article>
         <article class="plan-card plan-card-pro">
-          <span class="plan-badge">いちばんお得</span>
-          <h3 class="plan-name">買い切り</h3>
+          <h3 class="plan-name">買い切り <span class="plan-badge">いちばんお得</span></h3>
           <p class="plan-price">$24.99<span>一度だけ</span></p>
+          <p class="plan-worth">Proの9か月分より安い</p>
           <p class="plan-note">Proのすべてを買い切りで</p>
-          <ul class="plan-list">
-            <li class="yes">サブスクリプションなし、更新も不要</li>
-            <li class="yes">すべての機能</li>
-            <li class="yes">外出先でのリレー時間は無制限</li>
-            <li class="yes">リレー経由で最も鮮明な映像</li>
-          </ul>
         </article>
       </div>
 
       <p class="fine">
-        表示している料金は米国での料金です。料金は国ごとにApp Storeで設定され、購入前にアプリ内に表示されます。14日間のトライアル終了後、Proは解約しない限り自動的に更新されます。トライアル終了の1日前までにApp Storeの設定で解約すれば、請求はありません。買い切りは一度だけのお支払いで、更新はありません。
+        表示している料金は米国での料金です。料金は国ごとにApp Storeで設定され、購入前にアプリ内に表示されます。30日間のトライアル終了後、Proは解約しない限り自動的に更新されます。トライアル終了の1日前までにApp Storeの設定で解約すれば、請求はありません。買い切りは一度だけのお支払いで、更新はありません。
       </p>
     </div>
   </section>
 
-  <section class="section" id="faq">
+  <section class="section sheet" id="faq">
     <div class="wrap">
       <h2>よくある質問</h2>
 
+      <div class="faq-layout">
       <div class="faq">
         <details>
           <summary>リレーは私の画面や操作を見られますか？</summary>
@@ -495,15 +542,8 @@
         </details>
         <details>
           <summary>iPhoneのネットワークが切り替わるとどうなりますか？</summary>
-          <p>
-            セッションは続けられません。Macが送信していた宛先のアドレスがなくなるためです。接続は
-            失敗も切断もせず、ただ静かになり、エラーを待つアプリは最後のフレームのまま永遠に
-            止まります。
-          </p>
-          <p>
-            Peeringはその静けさを数え、10秒続いたらセッションを終了して、お知らせします。
-            新しいネットワークに接続してMacをタップすれば、元に戻ります。
-          </p>
+          <p>セッションは切れます。Macが映像を送っていたアドレスを、iPhoneがもう使っていないためです。</p>
+          <p>Peeringは10秒ほどで気づき、お知らせします。新しいネットワークにつながったら、Macをタップして再接続してください。</p>
         </details>
         <details>
           <summary>画面はそちらのサーバを通りますか？</summary>
@@ -554,7 +594,7 @@
         <details>
           <summary>無料トライアルはどういう仕組みですか？</summary>
           <p>
-            Proは最初の14日間が無料で、Apple Accountごとに1回利用できます。その後は解約するまで月額$2.99（米国の価格）です。開始する前に、お住まいの国の価格がアプリに表示されます。
+            Proは最初の30日間が無料で、Apple Accountごとに1回利用できます。その後は解約するまで月額$2.99（米国の価格）です。開始する前に、お住まいの国の価格がアプリに表示されます。
           </p>
         </details>
         <details>
@@ -597,6 +637,10 @@
           </p>
         </details>
       </div>
+      <div class="faq-phone" aria-hidden="true">
+        <div class="phone"><div class="phone-screen"><img src="/assets/app-start-ja.webp" alt="" width="720" height="1564" loading="lazy" decoding="async"></div></div>
+      </div>
+      </div>
     </div>
   </section>
 
@@ -638,7 +682,7 @@
       <a href="/ru" hreflang="ru" lang="ru">Русский</a>
       <a href="/zh" hreflang="zh-Hans" lang="zh-Hans">简体中文</a>
     </nav>
-    <p class="foot-fine">© 2026 Damian Derlecki。Apple、iPhone、MacはApple Inc.の商標です。</p>
+    <p class="foot-fine">© 2026 <a href="https://dmqq.dev">Damian Derlecki</a>。Apple、iPhone、MacはApple Inc.の商標です。</p>
   </div>
 </footer>
 
