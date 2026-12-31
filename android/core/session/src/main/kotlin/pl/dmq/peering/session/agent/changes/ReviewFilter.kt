@@ -3,6 +3,7 @@ package pl.dmq.peering.session.agent.changes
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import pl.dmq.peering.session.ports.KeyValueStore
+import pl.dmq.peering.session.storage.StoredSlot
 import pl.dmq.peering.wire.AgentChangeKind
 import pl.dmq.peering.wire.AgentChangedFile
 
@@ -58,12 +59,13 @@ data class ReviewFilter(
     }
 }
 
-/** The filter as one value in the phone's store. A value that cannot be read is the default. */
-class ReviewFilterStore(private val store: KeyValueStore, private val key: String = "agent_review_filter") {
-    private val json = Json { ignoreUnknownKeys = true }
+/** The filter as one value in the phone's store. A value that cannot be read shows as the default and is kept aside. */
+class ReviewFilterStore(store: KeyValueStore, key: String = "agent_review_filter") {
+    private val slot = StoredSlot(store, key, ReviewFilter.serializer(), Json { ignoreUnknownKeys = true })
 
-    fun load(): ReviewFilter =
-        store.read(key)?.let { raw -> runCatching { json.decodeFromString<ReviewFilter>(raw) }.getOrNull() } ?: ReviewFilter()
+    fun load(): ReviewFilter = slot.valueOr(ReviewFilter())
 
-    fun save(filter: ReviewFilter) = store.write(key, json.encodeToString(ReviewFilter.serializer(), filter))
+    fun save(filter: ReviewFilter) {
+        slot.save(filter)
+    }
 }

@@ -2,8 +2,8 @@ package pl.dmq.peering.session.agent
 
 import java.util.UUID
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import pl.dmq.peering.session.ports.KeyValueStore
+import pl.dmq.peering.session.storage.StoredSlot
 
 @Serializable
 data class PromptTemplate(val id: String, val text: String)
@@ -26,14 +26,15 @@ data class PromptTemplates(val entries: List<PromptTemplate> = emptyList()) {
     }
 }
 
-/** The saved prompts as one value in the phone's key-value store. A value that cannot be read is treated as none saved. */
-class PromptTemplateStore(private val store: KeyValueStore, private val key: String = KEY) {
-    fun load(): PromptTemplates {
-        val raw = store.read(key) ?: return PromptTemplates()
-        return runCatching { Json.decodeFromString<PromptTemplates>(raw) }.getOrDefault(PromptTemplates())
-    }
+/** The saved prompts as one value in the phone's key-value store. A value that cannot be read shows as none saved and is kept aside. */
+class PromptTemplateStore(store: KeyValueStore, key: String = KEY) {
+    private val slot = StoredSlot(store, key, PromptTemplates.serializer())
 
-    fun save(templates: PromptTemplates) = store.write(key, Json.encodeToString(PromptTemplates.serializer(), templates))
+    fun load(): PromptTemplates = slot.valueOr(PromptTemplates())
+
+    fun save(templates: PromptTemplates) {
+        slot.save(templates)
+    }
 
     private companion object {
         const val KEY = "agent_prompt_templates"

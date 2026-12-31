@@ -30,7 +30,7 @@ internal class PersistedSessionRecords(
         private const val KEY = "session_history"
         private const val TAG = "PeeringSession"
 
-        /** A history that cannot be read starts again empty, which is logged: the records are only a convenience. */
+        /** A history that cannot be read starts again empty, which is logged, and what was stored is kept aside. */
         fun load(preferences: SharedPreferences, writes: PreferenceWrites): PersistedSessionRecords {
             val stored = preferences.getString(KEY, null)
             val history = if (stored == null) {
@@ -40,6 +40,7 @@ internal class PersistedSessionRecords(
                     SessionHistory.fromJson(stored)
                 } catch (failure: SerializationException) {
                     DebugLog.w(TAG, { "the stored session history could not be read, starting again" }, failure)
+                    writes.save(preferences) { putString("$KEY.unreadable", stored) }
                     SessionHistory()
                 }
             }

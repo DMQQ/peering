@@ -57,6 +57,14 @@ class KeystoreBlobStore internal constructor(
     }
 
     @Synchronized
+    override fun keepAside(name: String, copy: String): Boolean = try {
+        Files.copy(fileFor(name).toPath(), fileFor(copy).toPath(), StandardCopyOption.REPLACE_EXISTING)
+        true
+    } catch (_: IOException) {
+        false
+    }
+
+    @Synchronized
     override fun put(name: String, value: ByteArray): Boolean {
         val target = fileFor(name)
         var temporary: File? = null

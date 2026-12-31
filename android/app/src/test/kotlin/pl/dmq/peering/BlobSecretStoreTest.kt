@@ -12,6 +12,10 @@ class BlobSecretStoreTest {
 
         override fun read(name: String): StoredRead = result
 
+        val copies = mutableListOf<Pair<String, String>>()
+
+        override fun keepAside(name: String, copy: String): Boolean = copies.add(name to copy)
+
         override fun put(name: String, value: ByteArray): Boolean = true
     }
 
@@ -25,5 +29,14 @@ class BlobSecretStoreTest {
         val result = BlobSecretStore(FakeBlobs(StoredRead.Unreadable(permanent = false))).read("k")
 
         assertTrue(result is StoredRead.Unreadable && !result.permanent)
+    }
+
+    @Test
+    fun aValueThatCannotBeReadIsStillCopiedAside() {
+        val blobs = FakeBlobs(StoredRead.Unreadable(permanent = true))
+
+        assertTrue(BlobSecretStore(blobs).keepAside("k"))
+
+        assertEquals(listOf("k" to "k.unreadable"), blobs.copies)
     }
 }

@@ -14,6 +14,11 @@ class MemoryBlobStore : BlobStore {
         return blobs[name]?.let { StoredRead.Found(it.copyOf()) } ?: StoredRead.Absent
     }
 
+    override fun keepAside(name: String, copy: String): Boolean {
+        blobs[copy] = blobs[name] ?: return false
+        return true
+    }
+
     override fun put(name: String, value: ByteArray): Boolean {
         if (failWrites) return false
         blobs[name] = value.copyOf()

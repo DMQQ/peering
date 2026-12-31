@@ -15,5 +15,7 @@ class BlobSecretStore(private val blobs: BlobStore) : SecretStore {
 
     override fun put(key: String, value: ByteArray): Boolean = blobs.put(key, value)
 
+    override fun keepAside(key: String): Boolean = blobs.keepAside(key, "$key.unreadable")
+
     override fun remove(key: String): Boolean = blobs.put(key, ByteArray(0))
 }

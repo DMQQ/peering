@@ -1,8 +1,8 @@
 package pl.dmq.peering.session.agent.changes
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import pl.dmq.peering.session.ports.KeyValueStore
+import pl.dmq.peering.session.storage.StoredSlot
 import pl.dmq.peering.wire.AgentChangedFile
 import pl.dmq.peering.wire.AgentChangesReport
 
@@ -49,12 +49,15 @@ data class ReviewMarks(private val marks: Map<String, Map<String, String>> = emp
     fun retaining(chats: Set<String>): ReviewMarks = if (marks.keys.all { it in chats }) this else ReviewMarks(marks.filterKeys { it in chats })
 }
 
-/** The marks as one value in the phone's key-value store. A value that cannot be read is treated as none made. */
-class ReviewMarkStore(private val store: KeyValueStore, private val key: String = "agent_review_marks") {
-    fun load(): ReviewMarks =
-        store.read(key)?.let { raw -> runCatching { Json.decodeFromString<ReviewMarks>(raw) }.getOrNull() } ?: ReviewMarks()
+/** The marks as one value in the phone's key-value store. A value that cannot be read shows as none made and is kept aside. */
+class ReviewMarkStore(store: KeyValueStore, key: String = "agent_review_marks") {
+    private val slot = StoredSlot(store, key, ReviewMarks.serializer())
 
-    fun save(marks: ReviewMarks) = store.write(key, Json.encodeToString(ReviewMarks.serializer(), marks))
+    fun load(): ReviewMarks = slot.valueOr(ReviewMarks())
+
+    fun save(marks: ReviewMarks) {
+        slot.save(marks)
+    }
 }
 
 /** What the review list knows about one chat's changes, and how far to trust it. */

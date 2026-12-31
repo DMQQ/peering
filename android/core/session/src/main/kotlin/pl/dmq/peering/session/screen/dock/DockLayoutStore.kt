@@ -4,15 +4,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import pl.dmq.peering.session.ports.KeyValueStore
+import pl.dmq.peering.session.storage.StoredSlot
 
-/** The one dock layout: the editor writes it and the live dock follows [layout]. Not thread safe. */
-class DockLayoutStore(private val store: KeyValueStore) {
-    private val current = MutableStateFlow(DockLayout.fromStored(store.read(DockLayout.STORAGE_KEY)))
+/**
+ * The one dock layout: the editor writes it and the live dock follows [layout]. A stored layout that cannot be read
+ * starts fresh and is kept aside. Not thread safe.
+ */
+class DockLayoutStore(store: KeyValueStore) {
+    private val slot = StoredSlot(store, DockLayout.STORAGE_KEY, DockLayout.serializer())
+    private val current = MutableStateFlow(slot.valueOr(DockLayout()))
     val layout: StateFlow<DockLayout> = current.asStateFlow()
 
     fun change(edit: (DockLayout) -> DockLayout) {
         val next = edit(current.value)
-        store.write(DockLayout.STORAGE_KEY, next.stored)
+        slot.save(next)
         current.value = next
     }
 

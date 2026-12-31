@@ -1,9 +1,6 @@
 package pl.dmq.peering.session.screen.dock
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.SerializationException
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
 import pl.dmq.peering.wire.Modifiers
 import java.util.UUID
 
@@ -22,8 +19,6 @@ data class DockLayout(
 
     @Serializable
     data class PinnedApp(val bundleIdentifier: String, val title: String)
-
-    val stored: String get() = Json.encodeToString(this)
 
     /** Every button that can be placed, in the person's order. */
     fun ordered(builtIn: List<String>): List<String> {
@@ -63,17 +58,5 @@ data class DockLayout(
 
     companion object {
         const val STORAGE_KEY = "dockLayout"
-
-        /** Missing or unreadable text is a fresh layout. */
-        fun fromStored(stored: String?): DockLayout {
-            if (stored == null) return DockLayout()
-            return try {
-                Json.decodeFromString<DockLayout>(stored)
-            } catch (_: SerializationException) {
-                DockLayout()
-            } catch (_: IllegalArgumentException) {
-                DockLayout()
-            }
-        }
     }
 }

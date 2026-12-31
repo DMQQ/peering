@@ -3,6 +3,7 @@ package pl.dmq.peering.session.screen.dock
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.session.agent.MemoryStore
 import pl.dmq.peering.wire.Modifiers
 
 class DockLayoutTest {
@@ -53,13 +54,13 @@ class DockLayoutTest {
     }
 
     @Test
-    fun `survives a round trip through its stored text, and unreadable text is a fresh layout`() {
+    fun `survives a round trip through the store, and starts with the app actions shown`() {
+        val stored = MemoryStore()
         val layout = DockLayout(showsAppActions = false)
             .adding("A", 0, command).first
             .togglingPin(DockLayout.PinnedApp("b", "B"), "host")
-        assertEquals(layout, DockLayout.fromStored(layout.stored))
-        assertEquals(DockLayout(), DockLayout.fromStored("nonsense"))
-        assertEquals(DockLayout(), DockLayout.fromStored(null))
+        DockLayoutStore(stored).change { layout }
+        assertEquals(layout, DockLayoutStore(stored).layout.value)
         assertTrue(DockLayout().showsAppActions)
     }
 }

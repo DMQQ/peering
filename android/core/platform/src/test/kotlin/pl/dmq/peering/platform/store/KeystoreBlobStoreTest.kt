@@ -35,6 +35,22 @@ class KeystoreBlobStoreTest {
     }
 
     @Test
+    fun aBlobKeptAsideSurvivesTheWriteOverIt() {
+        File(directory, "blob").writeBytes(byteArrayOf(7, 7))
+        val store = KeystoreBlobStore(directory) { it }
+
+        assertTrue(store.keepAside("blob", "blob.unreadable"))
+        assertTrue(store.put("blob", byteArrayOf(1)))
+
+        assertEquals(listOf<Byte>(7, 7), File(directory, "blob.unreadable").readBytes().toList())
+    }
+
+    @Test
+    fun aBlobThatIsNotThereCannotBeKeptAside() {
+        assertFalse(KeystoreBlobStore(directory) { it }.keepAside("blob", "blob.unreadable"))
+    }
+
+    @Test
     fun aFailedPutLeavesNoTemporaryFileAndKeepsThePreviousBlob() {
         File(directory, "blob").writeBytes(byteArrayOf(7))
         val store = KeystoreBlobStore(directory) { throw java.security.GeneralSecurityException("no key") }
