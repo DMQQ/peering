@@ -22,10 +22,6 @@
     <string name="dock_editor_return">리턴</string>
     <string name="dock_editor_delete">삭제</string>
     <string name="dock_editor_mission_control">Mission Control</string>
-    <string name="dock_editor_up">위로</string>
-    <string name="dock_editor_down">아래</string>
-    <string name="dock_editor_left">왼쪽</string>
-    <string name="dock_editor_right">오른쪽</string>
     <string name="dock_editor_search">검색</string>
     <string name="dock_editor_apps_footer">선택하지 않으면 컴퓨터의 Dock과 실행 중인 앱이 표시됩니다.</string>
     <string name="dock_editor_connect">앱을 선택하려면 컴퓨터에 연결하세요.</string>

@@ -69,10 +69,8 @@ private fun RailButtons(state: ChromeState, handlers: ChromeHandlers) {
     QuickActions.of(windows = !state.macHost).forEach { action ->
         ChordRailButton(action.chord, action.label, { handlers.onChord(action) })
     }
-    listOf(
-        DockButton.ESCAPE, DockButton.TAB, DockButton.UP, DockButton.DOWN, DockButton.LEFT, DockButton.RIGHT,
-        DockButton.DELETE, DockButton.FILES,
-    ).forEach { DockControlButton(it, state, handlers) }
+    listOf(DockButton.ESCAPE, DockButton.TAB, DockButton.ARROWS, DockButton.DELETE, DockButton.FILES)
+        .forEach { DockControlButton(it, state, handlers, arrowsStand = ArrowPadSide.BESIDE_RAIL) }
 }
 
 private val WHEEL_HEIGHT: Dp = 112.dp

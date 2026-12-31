@@ -12,6 +12,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.remote.ChromeMetrics
+import pl.dmq.peering.feature.remote.ArrowPadSide
+import pl.dmq.peering.feature.remote.ArrowsRailButton
 import pl.dmq.peering.feature.remote.RailButton
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.SessionIcons
@@ -51,6 +53,7 @@ private fun RowScope.MainButtons(desktops: SpaceDisplay?, buttons: RemoteDockBut
     if (buttons.desktops) DesktopsButton(desktops, actions, cell)
     if (buttons.apps) RailButton(SessionIcons.apps, stringResource(R.string.remote_dock_apps), actions.onApps, cell)
     RailButton(AppIcons.command, stringResource(R.string.remote_dock_shortcuts), actions.onShortcuts, cell)
+    ArrowsRailButton(ArrowPadSide.OVER_DOCK, cell) { actions.onKey(it.keyCode) }
     if (buttons.lock) RailButton(AppIcons.encrypted, stringResource(R.string.dock_lock), actions.onLock, cell)
 }
 
@@ -59,10 +62,7 @@ private fun RowScope.TypingKeys(onKey: (Int) -> Unit) {
     val cell = Modifier.weight(1f)
     RailButton(SessionIcons.escape, stringResource(R.string.remote_key_escape_short), { onKey(ESCAPE) }, cell)
     RailButton(SessionIcons.tab, stringResource(R.string.remote_key_tab), { onKey(TAB) }, cell)
-    RailButton(SessionIcons.left, stringResource(R.string.remote_dock_left), { onKey(LEFT) }, cell)
-    RailButton(SessionIcons.up, stringResource(R.string.remote_dock_up), { onKey(UP) }, cell)
-    RailButton(SessionIcons.down, stringResource(R.string.remote_dock_down), { onKey(DOWN) }, cell)
-    RailButton(SessionIcons.right, stringResource(R.string.remote_dock_right), { onKey(RIGHT) }, cell)
+    ArrowsRailButton(ArrowPadSide.OVER_DOCK, cell) { onKey(it.keyCode) }
 }
 
 /** Names the desktop the computer is on; a tap opens the sheet of every desktop. */
@@ -75,7 +75,3 @@ private fun DesktopsButton(display: SpaceDisplay?, actions: RemoteDockBarActions
 
 private const val ESCAPE = 53
 private const val TAB = 48
-private const val LEFT = 123
-private const val DOWN = 125
-private const val UP = 126
-private const val RIGHT = 124

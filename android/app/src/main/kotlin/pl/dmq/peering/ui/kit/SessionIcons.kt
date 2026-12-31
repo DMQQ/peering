@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Mail
 import androidx.compose.material.icons.outlined.Mic
 import androidx.compose.material.icons.outlined.MicOff
+import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.material.icons.outlined.PhoneAndroid
 import androidx.compose.material.icons.outlined.PrivacyTip
@@ -86,6 +87,7 @@ object SessionIcons {
     val down: ImageVector get() = Icons.Outlined.KeyboardArrowDown
     val left: ImageVector get() = Icons.AutoMirrored.Outlined.KeyboardArrowLeft
     val right: ImageVector get() = Icons.Outlined.KeyboardArrowRight
+    val arrows: ImageVector get() = Icons.Outlined.OpenWith
     val collapse: ImageVector get() = Icons.Outlined.ExpandLess
     val immersive: ImageVector get() = Icons.Outlined.Fullscreen
     val exitImmersive: ImageVector get() = Icons.Outlined.FullscreenExit

@@ -31,10 +31,6 @@
     <string name="remote_dock_apps">앱</string>
     <string name="remote_dock_clipboard">클립보드</string>
     <string name="remote_dock_shortcuts">단축키</string>
-    <string name="remote_dock_left">왼쪽</string>
-    <string name="remote_dock_up">위로</string>
-    <string name="remote_dock_down">아래</string>
-    <string name="remote_dock_right">오른쪽</string>
     <string name="remote_key_enter">Enter</string>
     <string name="remote_key_escape">Esc</string>
     <string name="remote_key_escape_short">Esc</string>

@@ -34,10 +34,6 @@
     <string name="remote_dock_apps">Приложения</string>
     <string name="remote_dock_clipboard">Буфер обмена</string>
     <string name="remote_dock_shortcuts">Сочетания</string>
-    <string name="remote_dock_left">Влево</string>
-    <string name="remote_dock_up">Вверх</string>
-    <string name="remote_dock_down">Вниз</string>
-    <string name="remote_dock_right">Вправо</string>
 
     <string name="remote_key_enter">Enter</string>
     <string name="remote_key_escape">Escape</string>

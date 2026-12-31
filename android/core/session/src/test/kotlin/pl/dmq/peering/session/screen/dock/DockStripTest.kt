@@ -18,7 +18,7 @@ class DockStripTest {
     fun `a phone has five columns and a wide screen one per sixty`() {
         assertEquals(5, DockStrip.columns(360.0))
         assertEquals(10, DockStrip.columns(640.0))
-        assertEquals(15, DockStrip.columns(2000.0))
+        assertEquals(12, DockStrip.columns(2000.0))
     }
 
     @Test
@@ -39,7 +39,7 @@ class DockStripTest {
         val hidden = DockStrip.hidden(oneWindow = false, macHost = true, hasAppsPage = true)
         val items = DockStrip.items(DockLayout(), hidden, listOf("Run"))
 
-        assertEquals(listOf("trackpad", "clipboard", "files", "shortcuts", "Run", "escape"), ids(items).take(6))
+        assertEquals(listOf("trackpad", "clipboard", "files", "shortcuts", "Run", "arrows"), ids(items).take(6))
     }
 
     @Test

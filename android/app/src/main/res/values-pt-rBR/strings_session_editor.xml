@@ -22,10 +22,6 @@
     <string name="dock_editor_return">Return</string>
     <string name="dock_editor_delete">Excluir</string>
     <string name="dock_editor_mission_control">Mission Control</string>
-    <string name="dock_editor_up">Subir</string>
-    <string name="dock_editor_down">Baixo</string>
-    <string name="dock_editor_left">Esquerda</string>
-    <string name="dock_editor_right">Direita</string>
     <string name="dock_editor_search">Buscar</string>
     <string name="dock_editor_apps_footer">Sem escolhas, aparecem o Dock do computador e os apps abertos.</string>
     <string name="dock_editor_connect">Conecte-se a um computador para escolher apps.</string>

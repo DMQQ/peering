@@ -31,10 +31,6 @@
     <string name="remote_dock_apps">Apps</string>
     <string name="remote_dock_clipboard">Portapapeles</string>
     <string name="remote_dock_shortcuts">Atajos</string>
-    <string name="remote_dock_left">Izquierda</string>
-    <string name="remote_dock_up">Subir</string>
-    <string name="remote_dock_down">Abajo</string>
-    <string name="remote_dock_right">Derecha</string>
     <string name="remote_key_enter">Intro</string>
     <string name="remote_key_escape">Esc</string>
     <string name="remote_key_escape_short">Esc</string>

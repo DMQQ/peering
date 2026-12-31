@@ -22,10 +22,6 @@
     <string name="dock_editor_return">回车</string>
     <string name="dock_editor_delete">删除</string>
     <string name="dock_editor_mission_control">调度中心</string>
-    <string name="dock_editor_up">向上</string>
-    <string name="dock_editor_down">下</string>
-    <string name="dock_editor_left">左</string>
-    <string name="dock_editor_right">右</string>
     <string name="dock_editor_search">搜索</string>
     <string name="dock_editor_apps_footer">未选择时显示电脑的程序坞和正在运行的应用。</string>
     <string name="dock_editor_connect">连接电脑后即可选择应用。</string>

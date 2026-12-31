@@ -63,4 +63,30 @@ class DockLayoutTest {
         assertEquals(layout, DockLayoutStore(stored).layout.value)
         assertTrue(DockLayout().showsAppActions)
     }
+
+    private val fourArrows = listOf("left", "up", "down", "right")
+
+    @Test
+    fun `four arrows arranged before they were one button become it, where the first of them stood`() {
+        val stored = MemoryStore()
+        DockLayoutStore(stored).change { it.reordered(listOf("escape", "down", "keys", "left", "up", "right")).withShown(false, "left") }
+
+        val joined = DockLayoutStore(stored)
+        assertEquals(listOf("escape", "arrows", "keys"), joined.layout.value.arranged(listOf("keys", "arrows", "escape")))
+
+        joined.change { it.reordered(listOf("keys", "arrows", "escape")) }
+        assertEquals(listOf("keys", "arrows", "escape"), DockLayoutStore(stored).layout.value.arranged(listOf("keys", "arrows", "escape")))
+    }
+
+    @Test
+    fun `the arrows stay out of a dock that had hidden all four`() {
+        val stored = MemoryStore()
+        DockLayoutStore(stored).change { fourArrows.fold(it) { layout, arrow -> layout.withShown(false, arrow) } }
+
+        val joined = DockLayoutStore(stored)
+        assertEquals(listOf("keys"), joined.layout.value.arranged(listOf("keys", "arrows")))
+
+        joined.change { it.withShown(true, "arrows") }
+        assertEquals(listOf("keys", "arrows"), DockLayoutStore(stored).layout.value.arranged(listOf("keys", "arrows")))
+    }
 }

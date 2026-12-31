@@ -8,15 +8,12 @@ enum class DockButton(val id: String) {
     CLIPBOARD("clipboard"),
     FILES("files"),
     SHORTCUTS("shortcuts"),
+    ARROWS("arrows"),
     ESCAPE("escape"),
     TAB("tab"),
     ENTER("enter"),
     DELETE("delete"),
-    MISSION_CONTROL("missionControl"),
-    LEFT("left"),
-    UP("up"),
-    DOWN("down"),
-    RIGHT("right");
+    MISSION_CONTROL("missionControl");
 
     companion object {
         /** Every button in the order the dock offers them before the person moves any. */

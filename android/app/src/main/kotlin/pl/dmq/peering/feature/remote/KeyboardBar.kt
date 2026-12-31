@@ -171,4 +171,3 @@ internal fun CompactKey(icon: ImageVector, label: String, onClick: () -> Unit, f
 internal const val ESCAPE = 53
 internal const val TAB = 48
 internal const val SPACE = 49
-internal const val UP = 126

@@ -22,10 +22,6 @@
     <string name="dock_editor_return">Ввод</string>
     <string name="dock_editor_delete">Удалить</string>
     <string name="dock_editor_mission_control">Mission Control</string>
-    <string name="dock_editor_up">Вверх</string>
-    <string name="dock_editor_down">Вниз</string>
-    <string name="dock_editor_left">Влево</string>
-    <string name="dock_editor_right">Вправо</string>
     <string name="dock_editor_search">Поиск</string>
     <string name="dock_editor_apps_footer">Без выбора показываются Dock вашего компьютера и открытые приложения.</string>
     <string name="dock_editor_connect">Подключитесь к компьютеру, чтобы выбрать приложения.</string>

@@ -1,19 +1,30 @@
 package pl.dmq.peering.feature.remote
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
 import pl.dmq.peering.session.screen.dock.DockButton
+import pl.dmq.peering.session.screen.tour.TourTarget
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.SessionIcons
 import pl.dmq.peering.ui.kit.tourAnchor
-import pl.dmq.peering.session.screen.tour.TourTarget
 import pl.dmq.peering.wire.Modifiers
 
 /** One button of the dock or a rail, drawn as the phone draws it and wired to the chrome's handlers. */
 @Composable
-internal fun DockControlButton(button: DockButton, state: ChromeState, handlers: ChromeHandlers, modifier: Modifier = Modifier) {
+internal fun DockControlButton(
+    button: DockButton,
+    state: ChromeState,
+    handlers: ChromeHandlers,
+    modifier: Modifier = Modifier,
+    arrowsStand: ArrowPadSide = ArrowPadSide.OVER_DOCK,
+) {
     fun panel() = when (button) {
         DockButton.SOURCES -> SessionPanel.SOURCES
         DockButton.TRACKPAD -> SessionPanel.TRACKPAD
@@ -40,13 +51,20 @@ internal fun DockControlButton(button: DockButton, state: ChromeState, handlers:
         )
         DockButton.TAB -> key(SessionIcons.tab, R.string.remote_key_tab, TAB)
         DockButton.ENTER -> key(SessionIcons.enter, R.string.dock_return, ENTER_KEY)
-        DockButton.LEFT -> key(SessionIcons.left, R.string.remote_dock_left, ArrowKey.LEFT.keyCode)
-        DockButton.UP -> key(SessionIcons.up, R.string.remote_dock_up, ArrowKey.UP.keyCode)
-        DockButton.DOWN -> key(SessionIcons.down, R.string.remote_dock_down, ArrowKey.DOWN.keyCode)
-        DockButton.RIGHT -> key(SessionIcons.right, R.string.remote_dock_right, ArrowKey.RIGHT.keyCode)
+        DockButton.ARROWS -> ArrowsRailButton(arrowsStand, modifier) { handlers.onKey(it.keyCode, 0L) }
         DockButton.DELETE -> RailButton(SessionIcons.delete, stringResource(R.string.remote_key_delete), handlers.onDelete, modifier)
         DockButton.ESCAPE -> key(SessionIcons.escape, R.string.remote_key_escape_short, ESCAPE)
-        DockButton.MISSION_CONTROL -> key(SessionIcons.missionControl, R.string.remote_dock_mission_control, UP, Modifiers.CONTROL)
+        DockButton.MISSION_CONTROL -> key(SessionIcons.missionControl, R.string.remote_dock_mission_control, ArrowKey.UP.keyCode, Modifiers.CONTROL)
+    }
+}
+
+/** The one button for the four arrows, which stand over the dock or beside the rail it is in. */
+@Composable
+internal fun ArrowsRailButton(side: ArrowPadSide, modifier: Modifier = Modifier, press: (ArrowKey) -> Unit) {
+    var isOpen by remember { mutableStateOf(false) }
+    Box(modifier, propagateMinConstraints = true) {
+        RailButton(SessionIcons.arrows, stringResource(R.string.remote_arrows), { isOpen = !isOpen }, selected = isOpen)
+        ArrowPad(isOpen, side, onClose = { isOpen = false }, press)
     }
 }
 

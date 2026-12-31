@@ -21,10 +21,7 @@ internal val DockButton.titleRes: Int
         DockButton.ENTER -> R.string.dock_editor_return
         DockButton.DELETE -> R.string.dock_editor_delete
         DockButton.MISSION_CONTROL -> R.string.dock_editor_mission_control
-        DockButton.LEFT -> R.string.dock_editor_left
-        DockButton.UP -> R.string.dock_editor_up
-        DockButton.DOWN -> R.string.dock_editor_down
-        DockButton.RIGHT -> R.string.dock_editor_right
+        DockButton.ARROWS -> R.string.remote_arrows
     }
 
 internal val DockButton.icon: ImageVector
@@ -40,8 +37,5 @@ internal val DockButton.icon: ImageVector
         DockButton.ENTER -> SessionIcons.enter
         DockButton.DELETE -> SessionIcons.delete
         DockButton.MISSION_CONTROL -> SessionIcons.missionControl
-        DockButton.LEFT -> SessionIcons.left
-        DockButton.UP -> SessionIcons.up
-        DockButton.DOWN -> SessionIcons.down
-        DockButton.RIGHT -> SessionIcons.right
+        DockButton.ARROWS -> SessionIcons.arrows
     }

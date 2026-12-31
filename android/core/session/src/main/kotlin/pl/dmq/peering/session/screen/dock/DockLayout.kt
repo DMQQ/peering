@@ -56,7 +56,22 @@ data class DockLayout(
         return withPins(if (without.size < apps.size) without else apps + app, host)
     }
 
+    /**
+     * The four arrows of a dock arranged before they became one button: it stands where the first of them did, and is left
+     * out only if all four were.
+     */
+    internal fun joiningArrows(): DockLayout {
+        val arrows = DockButton.ARROWS.id
+        val first = order.firstOrNull(FOUR_ARROWS::contains).takeUnless { arrows in order }
+        return copy(
+            order = order.mapNotNull { id -> if (id == first) arrows else id.takeUnless(FOUR_ARROWS::contains) },
+            hidden = hidden - FOUR_ARROWS + setOf(arrows).filter { hidden.containsAll(FOUR_ARROWS) },
+        )
+    }
+
     companion object {
+        private val FOUR_ARROWS = setOf("left", "up", "down", "right")
+
         const val STORAGE_KEY = "dockLayout"
     }
 }

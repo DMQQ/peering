@@ -13,8 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.OpenWith
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,7 +86,7 @@ internal fun StripKey(
 internal fun ArrowsStripKey(press: (ArrowKey) -> Unit) {
     var isOpen by remember { mutableStateOf(false) }
     Box {
-        StripKey(stringResource(R.string.remote_arrows), { isOpen = !isOpen }, icon = Icons.Outlined.OpenWith, on = isOpen)
+        StripKey(stringResource(R.string.remote_arrows), { isOpen = !isOpen }, icon = SessionIcons.arrows, on = isOpen)
         ArrowPad(isOpen, ArrowPadSide.OVER_KEY_ROW, onClose = { isOpen = false }, press)
     }
 }

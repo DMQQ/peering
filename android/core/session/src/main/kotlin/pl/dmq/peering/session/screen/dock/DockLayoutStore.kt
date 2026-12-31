@@ -12,7 +12,7 @@ import pl.dmq.peering.session.storage.StoredSlot
  */
 class DockLayoutStore(store: KeyValueStore) {
     private val slot = StoredSlot(store, DockLayout.STORAGE_KEY, DockLayout.serializer())
-    private val current = MutableStateFlow(slot.valueOr(DockLayout()))
+    private val current = MutableStateFlow(slot.valueOr(DockLayout()).joiningArrows())
     val layout: StateFlow<DockLayout> = current.asStateFlow()
 
     fun change(edit: (DockLayout) -> DockLayout) {

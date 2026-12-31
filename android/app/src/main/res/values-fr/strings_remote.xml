@@ -31,10 +31,6 @@
     <string name="remote_dock_apps">Apps</string>
     <string name="remote_dock_clipboard">Presse-papiers</string>
     <string name="remote_dock_shortcuts">Raccourcis</string>
-    <string name="remote_dock_left">Gauche</string>
-    <string name="remote_dock_up">Remonter</string>
-    <string name="remote_dock_down">Bas</string>
-    <string name="remote_dock_right">Droite</string>
     <string name="remote_key_enter">Entrée</string>
     <string name="remote_key_escape">Échap</string>
     <string name="remote_key_escape_short">Échap</string>

@@ -42,7 +42,7 @@ class DockEditorLogicTest {
         assertEquals(
             listOf(
                 "sources", "keys", "trackpad", "clipboard", "files", "shortcuts",
-                "escape", "tab", "enter", "delete", "missionControl", "left", "up", "down", "right",
+                "arrows", "escape", "tab", "enter", "delete", "missionControl",
             ),
             DockButton.ids,
         )
