@@ -78,13 +78,18 @@ private fun Keys(typing: ShellTyping, onDone: () -> Unit, onDictate: () -> Unit)
             DoneKey(onDone)
             Key(stringResource(R.string.dictation_start), onDictate, icon = SessionIcons.microphone)
             Box(Modifier.width(1.dp).height(24.dp).background(Color.White.copy(alpha = 0.2f)))
-            val keys = listOf(TerminalKeySpecs.escape, TerminalKeySpecs.tab, TerminalKeySpecs.interrupt)
-            keys.forEach { key -> Key(stringResource(key.label), { typing.press(key.bytes) }, face = key.title) }
+            SpecKey(TerminalKeySpecs.escape, typing)
+            SpecKey(TerminalKeySpecs.tab, typing)
+            // Before ^C: the last key of the row is half hidden on most phones until the row is scrolled.
             ArrowsKey(typing)
+            SpecKey(TerminalKeySpecs.interrupt, typing)
         }
         Box(Modifier.padding(end = 10.dp)) { Key(stringResource(R.string.terminal_key_return), typing::enter, icon = SessionIcons.enter) }
     }
 }
+
+@Composable
+private fun SpecKey(key: TerminalKeySpec, typing: ShellTyping) = Key(stringResource(key.label), { typing.press(key.bytes) }, face = key.title)
 
 @Composable
 private fun ArrowsKey(typing: ShellTyping) {
