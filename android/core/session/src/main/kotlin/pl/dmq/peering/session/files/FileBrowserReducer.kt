@@ -47,7 +47,12 @@ internal object FileBrowserReducer {
         entries: List<RemoteDirectoryEntry>,
         truncated: Boolean,
     ): FileBrowserStep = FileBrowserStep(
-        state.copy(listing = DirectoryModel(path, entries, truncated), listingLoading = false, browseFailure = null),
+        state.copy(
+            listing = DirectoryModel(path, entries, truncated),
+            listingLoading = false,
+            browseFailure = null,
+            foldersRead = state.foldersRead + path,
+        ),
     )
 
     /** The Mac answers a read of a file with a failure naming that file, so a failure naming the open preview belongs to it. */

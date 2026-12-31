@@ -1,6 +1,7 @@
 package pl.dmq.peering.session.flows
 
 import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -17,6 +18,7 @@ import pl.dmq.peering.wire.RemoteDirectoryEntry
 import pl.dmq.peering.wire.RemoteFileKind
 import pl.dmq.peering.wire.TerminalEvent
 import pl.dmq.peering.wire.TerminalRequest
+import kotlin.time.Duration.Companion.seconds
 
 class FilesFlowTest {
     private val scope = "3F2504E0-4F89-41D3-9A0C-0305E82C3301"
@@ -28,6 +30,8 @@ class FilesFlowTest {
         browserID = scope,
         send = { outbox += it },
         writeDownloadRange = { offset, bytes -> written[offset] = bytes },
+        scope = TestScope(),
+        listingPatience = 20.seconds,
     )
 
     @Test

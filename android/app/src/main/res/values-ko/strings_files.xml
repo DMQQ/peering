@@ -36,7 +36,10 @@
     <string name="files_offline_body">연결이 돌아오면 폴더도 돌아옵니다.</string>
     <string name="files_offline_banner">컴퓨터에 연결되어 있지 않음</string>
     <string name="files_waiting_title">컴퓨터를 기다리는 중</string>
-    <string name="files_waiting_body">Peering이 이 폴더를 열 수 있는지 묻고 있을 수 있습니다. 그곳에서 허용을 선택하면 목록이 여기에 표시됩니다.</string>
+    <string name="files_waiting_body">연결이 느리거나 Mac에서 Peering이 이 폴더를 열어도 되는지 묻고 있을 수 있습니다. Mac에 그 질문이 보이면 허용을 선택하세요.</string>
+    <string name="files_waiting_slow">평소보다 오래 걸리고 있습니다. 컴퓨터와의 연결이 느릴 수 있습니다.</string>
+    <string name="files_unanswered">컴퓨터가 제때 응답하지 않았습니다. 컴퓨터가 깨어 있고 Peering이 열려 있는지 확인한 다음 다시 시도하세요.</string>
+    <string name="files_unanswered_server">서버가 제때 응답하지 않았습니다.</string>
     <string name="files_uploading">%1$s 보내는 중, %2$d%%</string>
     <string name="files_upload_done">전송됨</string>
     <string name="files_upload_too_large">파일이 64 MB를 넘어 휴대전화에서 보낼 수 있는 크기를 초과합니다.</string>

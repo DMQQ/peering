@@ -5,6 +5,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -35,6 +36,8 @@ class FileBrowserTest {
             if (slowWriter) backlog = TransferLimits.DOWNLOAD_WINDOW
         },
         downloadBacklog = { backlog },
+        scope = TestScope(),
+        listingPatience = 20.seconds,
         uploadTimeout = { 10.seconds },
     )
 

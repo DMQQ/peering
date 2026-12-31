@@ -4,6 +4,7 @@ import pl.dmq.peering.session.files.FileBrowserState
 import pl.dmq.peering.session.files.FileNameMatch
 import pl.dmq.peering.session.files.FilePath
 import pl.dmq.peering.session.files.FolderArrangement
+import pl.dmq.peering.session.files.FolderWait
 import pl.dmq.peering.session.files.HomeFolder
 import pl.dmq.peering.wire.RemoteDirectoryEntry
 import java.time.Instant
@@ -39,7 +40,12 @@ internal class FileListDerivation(
             breadcrumbs = listing?.path?.takeUnless { isPlain }?.let(FilePath::breadcrumbs).orEmpty(),
             entries = rows,
             failure = failure,
-            failureKind = failure?.let(FileFailureKind::of) ?: FileFailureKind.OTHER,
+            failureKind = when {
+                browser.isListingUnanswered -> FileFailureKind.UNANSWERED
+                else -> failure?.let(FileFailureKind::of) ?: FileFailureKind.OTHER
+            },
+            // A server never asks its owner anything.
+            wait = if (deletesToTrash) FolderWait.of(browser.askedPath, browser.foldersRead) else null,
             isTruncated = listing?.isTruncated == true,
             isRefreshing = browser.listingLoading && listing != null,
             canGoUp = HomeFolder.parent(listing?.path, floor) != null,

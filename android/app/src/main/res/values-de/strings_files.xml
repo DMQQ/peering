@@ -36,7 +36,10 @@
     <string name="files_offline_body">Der Ordner kommt zurück, sobald die Verbindung wieder da ist.</string>
     <string name="files_offline_banner">Nicht mit deinem Computer verbunden</string>
     <string name="files_waiting_title">Warte auf deinen Computer</string>
-    <string name="files_waiting_body">Er fragt vielleicht, ob Peering diesen Ordner öffnen darf. Wähle dort „Erlauben“, dann erscheint die Liste hier.</string>
+    <string name="files_waiting_body">Die Verbindung ist vielleicht langsam, oder dein Mac fragt, ob Peering diesen Ordner öffnen darf. Wenn du diese Frage am Mac siehst, wähle „Erlauben“.</string>
+    <string name="files_waiting_slow">Das dauert länger als sonst. Die Verbindung zu deinem Computer ist vielleicht langsam.</string>
+    <string name="files_unanswered">Der Computer hat nicht rechtzeitig geantwortet. Prüfe, ob er wach ist und Peering darauf geöffnet ist, und versuche es dann erneut.</string>
+    <string name="files_unanswered_server">Der Server hat nicht rechtzeitig geantwortet.</string>
     <string name="files_uploading">%1$s wird gesendet, %2$d %%</string>
     <string name="files_upload_done">Gesendet</string>
     <string name="files_upload_too_large">Diese Datei ist größer als 64 MB und damit mehr, als das Smartphone sendet.</string>

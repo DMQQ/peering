@@ -36,7 +36,10 @@
     <string name="files_offline_body">La cartella torna quando torna la connessione.</string>
     <string name="files_offline_banner">Non connesso al tuo computer</string>
     <string name="files_waiting_title">In attesa del tuo computer</string>
-    <string name="files_waiting_body">Potrebbe chiedere se Peering può aprire questa cartella. Scegli Consenti lì e l\'elenco appare qui.</string>
+    <string name="files_waiting_body">La connessione potrebbe essere lenta, oppure il Mac sta chiedendo se Peering può aprire questa cartella. Se vedi questa domanda sul Mac, scegli Consenti.</string>
+    <string name="files_waiting_slow">Ci sta mettendo più del solito. La connessione al computer potrebbe essere lenta.</string>
+    <string name="files_unanswered">Il computer non ha risposto in tempo. Controlla che sia sveglio e che Peering sia aperto, poi riprova.</string>
+    <string name="files_unanswered_server">Il server non ha risposto in tempo.</string>
     <string name="files_uploading">Invio di %1$s, %2$d%%</string>
     <string name="files_upload_done">Inviato</string>
     <string name="files_upload_too_large">Quel file supera 64 MB, più di quanto il telefono possa inviare.</string>

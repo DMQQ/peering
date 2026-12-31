@@ -51,7 +51,7 @@ class FileListPresenter(
 
     init {
         scope.launch {
-            port.online.drop(1).filter { it }.collect { port.open(ui.value.path) }
+            port.online.drop(1).filter { it }.collect { port.open(folder()) }
         }
         scope.launch {
             port.state.map { it.listing?.path }.distinctUntilChanged().collect(::arrived)
@@ -97,8 +97,11 @@ class FileListPresenter(
     }
 
     fun refresh() {
-        port.list(ui.value.path)
+        port.list(folder())
     }
+
+    /** The folder on screen, or the one asked for when it could not be listed. */
+    private fun folder(): String? = ui.value.path ?: port.state.value.askedPath
 
     /** One step toward the root, or false when the list is already at one. */
     fun up(): Boolean {

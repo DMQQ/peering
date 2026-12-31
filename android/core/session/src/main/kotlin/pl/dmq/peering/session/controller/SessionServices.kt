@@ -12,12 +12,15 @@ import pl.dmq.peering.wire.AgentRequest
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.ServerHello
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The agent chat and the file browser of one phone. Each is created on the first link, and it outlives the links
  * it is used on: its requests go out on whichever link is current, and a request made while the link is down is dropped.
  */
 internal class SessionServices(private val ports: SessionPorts, private val currentLink: () -> ConnectedLink?) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     var agentChat: AgentChat? = null
         private set
 
@@ -37,7 +40,7 @@ internal class SessionServices(private val ports: SessionPorts, private val curr
                 send = { request ->
                     currentLink()?.enqueue(Frame(MessageKind.TerminalRequest, request.toJson().toByteArray(Charsets.UTF_8)))
                 },
-                scope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+                scope = scope,
             )
         }
         if (agentChat == null) agentChat = newAgentChat()
@@ -53,6 +56,8 @@ internal class SessionServices(private val ports: SessionPorts, private val curr
                     currentLink()?.enqueue(Frame(MessageKind.TerminalRequest, request.toJson().toByteArray(Charsets.UTF_8)))
                 },
                 writeDownloadRange = ports.downloads::writeRange,
+                scope = scope,
+                listingPatience = LISTING_PATIENCE,
                 downloadBacklog = { ports.downloads.backlog },
             )
         }
@@ -64,5 +69,10 @@ internal class SessionServices(private val ports: SessionPorts, private val curr
             Unit
         }
         return AgentChat(ports.agentDecisionsOnly, ports.agentStore?.let { AgentGuard(it, send) }, send)
+    }
+
+    private companion object {
+        /** Longer than the computer's own 15 seconds, so its answer about a drive that hangs arrives first. */
+        val LISTING_PATIENCE = 20.seconds
     }
 }

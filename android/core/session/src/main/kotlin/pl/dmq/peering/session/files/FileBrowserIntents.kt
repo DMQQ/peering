@@ -7,7 +7,7 @@ import pl.dmq.peering.wire.TerminalRequest
 internal object FileBrowserIntents {
     /** A null [path] asks for the Mac's home folder. The listing keeps its old contents until the answer replaces them. */
     fun list(browserID: String, state: FileBrowserState, path: String?): FileBrowserStep = FileBrowserStep(
-        state.copy(listingLoading = true, browseFailure = null),
+        state.copy(listingLoading = true, browseFailure = null, askedPath = path),
         listOf(TerminalRequest.ListDirectory(browserID, path)),
     )
 

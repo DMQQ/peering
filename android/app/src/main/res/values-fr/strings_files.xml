@@ -36,7 +36,10 @@
     <string name="files_offline_body">Le dossier revient avec la connexion.</string>
     <string name="files_offline_banner">Non connecté à votre ordinateur</string>
     <string name="files_waiting_title">En attente de votre ordinateur</string>
-    <string name="files_waiting_body">Il demande peut-être si Peering peut ouvrir ce dossier. Choisissez Autoriser là-bas et la liste apparaît ici.</string>
+    <string name="files_waiting_body">La connexion est peut-être lente, ou votre Mac demande si Peering peut ouvrir ce dossier. Si vous voyez cette question sur le Mac, choisissez Autoriser.</string>
+    <string name="files_waiting_slow">Cela prend plus de temps que d\'habitude. La connexion à votre ordinateur est peut-être lente.</string>
+    <string name="files_unanswered">L\'ordinateur n\'a pas répondu à temps. Vérifiez qu\'il est éveillé et que Peering y est ouvert, puis réessayez.</string>
+    <string name="files_unanswered_server">Le serveur n\'a pas répondu à temps.</string>
     <string name="files_uploading">Envoi de %1$s, %2$d%%</string>
     <string name="files_upload_done">Envoyé</string>
     <string name="files_upload_too_large">Ce fichier dépasse 64 Mo, plus que ce que le téléphone envoie.</string>

@@ -36,7 +36,10 @@
     <string name="files_offline_body">A pasta volta quando a conexão voltar.</string>
     <string name="files_offline_banner">Sem conexão com o seu computador</string>
     <string name="files_waiting_title">Aguardando seu computador</string>
-    <string name="files_waiting_body">Ele pode estar perguntando se o Peering pode abrir esta pasta. Escolha Permitir lá e a lista aparece aqui.</string>
+    <string name="files_waiting_body">A conexão pode estar lenta ou o Mac pode estar perguntando se o Peering pode abrir esta pasta. Se essa pergunta aparecer no Mac, escolha Permitir.</string>
+    <string name="files_waiting_slow">Está demorando mais que o normal. A conexão com o computador pode estar lenta.</string>
+    <string name="files_unanswered">O computador não respondeu a tempo. Verifique se ele está acordado e se o Peering está aberto nele e tente novamente.</string>
+    <string name="files_unanswered_server">O servidor não respondeu a tempo.</string>
     <string name="files_uploading">Enviando %1$s, %2$d%%</string>
     <string name="files_upload_done">Enviado</string>
     <string name="files_upload_too_large">Esse arquivo tem mais de 64 MB, mais do que o telefone envia.</string>

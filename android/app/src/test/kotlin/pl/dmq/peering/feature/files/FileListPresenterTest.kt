@@ -5,12 +5,14 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.files.DirectoryModel
 import pl.dmq.peering.session.files.FileBrowserState
 import pl.dmq.peering.session.files.FolderArrangement
 import pl.dmq.peering.session.files.FolderMemory
+import pl.dmq.peering.session.files.FolderWait
 import pl.dmq.peering.session.ports.KeyValueStore
 
 class FileListPresenterTest {
@@ -49,6 +51,24 @@ class FileListPresenterTest {
         val ui = presenter(port).ui.value
         assertEquals(FileListStatus.ERROR, ui.status)
         assertEquals("Permission denied", ui.failure)
+    }
+
+    @Test
+    fun tryingAgainAsksForTheFolderThatFailedAndNotForHome() = runTest {
+        val port = FakeFileBrowsingPort(FileBrowserState(browseFailure = "Permission denied", askedPath = "/Users/me/Work"))
+        presenter(port).refresh()
+        assertEquals(listOf("list:/Users/me/Work"), port.calls)
+    }
+
+    /** Only a Mac asks its owner about a folder, never a server. */
+    @Test
+    fun aSlowFolderIsExplainedOnlyOnAComputer() = runTest {
+        val waiting = FileBrowserState(listingLoading = true, askedPath = "/Users/me/Desktop")
+        assertEquals(FolderWait.MAY_NEED_PERMISSION, presenter(FakeFileBrowsingPort(waiting)).ui.value.wait)
+        val server = object : FileBrowsingPort by FakeFileBrowsingPort(waiting) {
+            override val deletesToTrash = false
+        }
+        assertNull(FileListPresenter(server, CoroutineScope(UnconfinedTestDispatcher())).ui.value.wait)
     }
 
     @Test

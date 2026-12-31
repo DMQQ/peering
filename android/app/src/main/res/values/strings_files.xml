@@ -36,7 +36,10 @@
     <string name="files_offline_body">The folder comes back when the connection does.</string>
     <string name="files_offline_banner">Not connected to your computer</string>
     <string name="files_waiting_title">Waiting for your computer</string>
-    <string name="files_waiting_body">It may be asking whether Peering can open this folder. Choose Allow there and the list appears here.</string>
+    <string name="files_waiting_body">The connection may be slow, or your Mac may be asking whether Peering can open this folder. If you see that question on the Mac, choose Allow.</string>
+    <string name="files_waiting_slow">This is taking longer than usual. The connection to your computer may be slow.</string>
+    <string name="files_unanswered">The computer did not answer in time. Check that it is awake and that Peering is open on it, then try again.</string>
+    <string name="files_unanswered_server">The server did not answer in time.</string>
     <string name="files_uploading">Sending %1$s, %2$d%%</string>
     <string name="files_upload_done">Sent</string>
     <string name="files_upload_too_large">That file is over 64 MB, more than the phone sends.</string>

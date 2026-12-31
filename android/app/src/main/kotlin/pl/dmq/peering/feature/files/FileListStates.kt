@@ -19,6 +19,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import pl.dmq.peering.R
+import pl.dmq.peering.session.files.FolderWait
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.ui.kit.TonalButton
 import pl.dmq.peering.ui.theme.EmptyState
@@ -28,7 +29,7 @@ import pl.dmq.peering.ui.theme.EmptyState
 fun FileListMessage(ui: FileListUi, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier = modifier.padding(horizontal = 32.dp), contentAlignment = Alignment.Center) {
         when (ui.status) {
-            FileListStatus.LOADING -> Loading()
+            FileListStatus.LOADING -> Loading(ui.wait)
             FileListStatus.OFFLINE -> EmptyState(
                 icon = AppIcons.wifiOff,
                 title = stringResource(R.string.files_offline_title),
@@ -37,7 +38,7 @@ fun FileListMessage(ui: FileListUi, onRetry: () -> Unit, modifier: Modifier = Mo
             FileListStatus.ERROR -> EmptyState(
                 icon = AppIcons.warning,
                 title = stringResource(failureTitle(ui.failureKind)),
-                body = ui.failure.orEmpty(),
+                body = failureBody(ui),
                 action = { TonalButton(onClick = onRetry) { Text(stringResource(R.string.files_retry)) } },
             )
             else -> Unit
@@ -45,30 +46,37 @@ fun FileListMessage(ui: FileListUi, onRetry: () -> Unit, modifier: Modifier = Mo
     }
 }
 
-/** A slow first listing usually means the computer is asking its owner a question, so after a moment it says so. */
+/** Nothing but the bar at first, and once it has taken a while, a calm word about why. */
 @Composable
-private fun Loading() {
+private fun Loading(wait: FolderWait?) {
     var slow by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(SLOW_LISTING_MILLIS)
         slow = true
     }
     Column(verticalArrangement = Arrangement.spacedBy(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (slow) {
+        if (slow && wait != null) {
             EmptyState(
                 icon = AppIcons.computer,
                 title = stringResource(R.string.files_waiting_title),
-                body = stringResource(R.string.files_waiting_body),
+                body = stringResource(if (wait == FolderWait.SLOW) R.string.files_waiting_slow else R.string.files_waiting_body),
             )
         }
         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     }
 }
 
+@Composable
+private fun failureBody(ui: FileListUi): String = when {
+    ui.failureKind != FileFailureKind.UNANSWERED -> ui.failure.orEmpty()
+    ui.deletesToTrash -> stringResource(R.string.files_unanswered)
+    else -> stringResource(R.string.files_unanswered_server)
+}
+
 private fun failureTitle(kind: FileFailureKind): Int = when (kind) {
     FileFailureKind.PERMISSION_DENIED -> R.string.files_error_permission_title
     FileFailureKind.NOT_FOUND -> R.string.files_error_missing_title
-    FileFailureKind.OTHER -> R.string.files_error_other_title
+    FileFailureKind.UNANSWERED, FileFailureKind.OTHER -> R.string.files_error_other_title
 }
 
 private const val SLOW_LISTING_MILLIS = 2500L

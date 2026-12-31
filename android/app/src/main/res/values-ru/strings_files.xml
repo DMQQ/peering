@@ -36,7 +36,10 @@
     <string name="files_offline_body">Папка вернётся, когда вернётся соединение.</string>
     <string name="files_offline_banner">Нет подключения к компьютеру</string>
     <string name="files_waiting_title">Ожидание вашего компьютера</string>
-    <string name="files_waiting_body">Возможно, он спрашивает, может ли Peering открыть эту папку. Выберите там «Разрешить», и список появится здесь.</string>
+    <string name="files_waiting_body">Возможно, соединение медленное или Mac спрашивает, может ли Peering открыть эту папку. Если на Mac виден этот вопрос, выберите «Разрешить».</string>
+    <string name="files_waiting_slow">Это занимает больше времени, чем обычно. Возможно, соединение с компьютером медленное.</string>
+    <string name="files_unanswered">Компьютер не ответил вовремя. Проверьте, что он не спит и на нём открыт Peering, затем повторите попытку.</string>
+    <string name="files_unanswered_server">Сервер не ответил вовремя.</string>
     <string name="files_uploading">Отправка %1$s, %2$d%%</string>
     <string name="files_upload_done">Отправлено</string>
     <string name="files_upload_too_large">Этот файл больше 64 МБ, а телефон столько не отправляет.</string>

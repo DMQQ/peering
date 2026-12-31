@@ -16,6 +16,7 @@ import pl.dmq.peering.ssh.session.LiveServer
 import pl.dmq.peering.ssh.session.SshPhase
 import pl.dmq.peering.ui.wiring.SessionDownloads
 import pl.dmq.peering.ui.wiring.SessionFileBrowsing
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * The file screens over one server's SFTP: the same browser, downloads and uploads that serve a computer, fed by the
@@ -27,6 +28,8 @@ internal class SshFiles(server: LiveServer, resolver: ContentResolver, parent: C
     private val browser = FileBrowser(
         send = server.session::send,
         writeDownloadRange = downloads::writeRange,
+        scope = scope,
+        listingPatience = 30.seconds,
         downloadBacklog = { downloads.backlog },
         // A file is sent, read back and written over the original, so it crosses the link three times.
         uploadTimeout = { TransferLimits.uploadTimeout(3 * it) },

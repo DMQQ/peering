@@ -36,7 +36,10 @@
     <string name="files_offline_body">接続が戻ると、フォルダも表示されます。</string>
     <string name="files_offline_banner">コンピュータに接続されていません</string>
     <string name="files_waiting_title">コンピュータを待っています</string>
-    <string name="files_waiting_body">Peeringがこのフォルダを開いてよいかを確認している可能性があります。そちらで「許可」を選ぶと、ここに一覧が表示されます。</string>
+    <string name="files_waiting_body">接続が遅いか、Peeringがこのフォルダを開いてよいかMacで確認が表示されている可能性があります。Macにその確認が表示されていたら「許可」を選んでください。</string>
+    <string name="files_waiting_slow">いつもより時間がかかっています。コンピュータとの接続が遅い可能性があります。</string>
+    <string name="files_unanswered">コンピュータが時間内に応答しませんでした。コンピュータが起動していて、Peeringが開いていることを確認してから、もう一度お試しください。</string>
+    <string name="files_unanswered_server">サーバから時間内に応答がありませんでした。</string>
     <string name="files_uploading">%1$sを送信中、%2$d%%</string>
     <string name="files_upload_done">送信しました</string>
     <string name="files_upload_too_large">そのファイルは64 MBを超えており、スマートフォンから送信できる上限を超えています。</string>

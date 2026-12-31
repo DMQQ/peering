@@ -4,6 +4,7 @@ package pl.dmq.peering.feature.files
 enum class FileFailureKind {
     PERMISSION_DENIED,
     NOT_FOUND,
+    UNANSWERED,
     OTHER,
     ;
 

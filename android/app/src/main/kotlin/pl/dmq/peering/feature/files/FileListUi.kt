@@ -5,6 +5,7 @@ import pl.dmq.peering.session.files.FilePath
 import pl.dmq.peering.session.files.FileUpload
 import pl.dmq.peering.session.files.FolderArrangement
 import pl.dmq.peering.session.files.FolderUploadProgress
+import pl.dmq.peering.session.files.FolderWait
 import pl.dmq.peering.wire.RemoteDirectoryEntry
 import pl.dmq.peering.wire.RemoteEntryKind
 
@@ -69,6 +70,8 @@ data class FileListUi(
     val entries: List<FileRowUi>,
     val failure: String?,
     val failureKind: FileFailureKind,
+    /** What to say about a folder that is slow to open, or null to say nothing. */
+    val wait: FolderWait?,
     val isTruncated: Boolean,
     val isRefreshing: Boolean,
     val canGoUp: Boolean,

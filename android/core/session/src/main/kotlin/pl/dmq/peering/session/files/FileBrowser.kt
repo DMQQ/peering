@@ -1,6 +1,8 @@
 package pl.dmq.peering.session.files
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,11 +28,14 @@ class FileBrowser(
     internal val browserID: String = UUID.randomUUID().toString().uppercase(),
     internal val send: (TerminalRequest) -> Unit,
     private val writeDownloadRange: (offset: Long, bytes: ByteArray) -> Unit,
+    private val scope: CoroutineScope,
+    private val listingPatience: Duration,
     private val downloadBacklog: () -> Int = { 0 },
     private val uploadTimeout: (totalBytes: Long) -> Duration = TransferLimits::uploadTimeout,
 ) {
     internal val mutableState = MutableStateFlow(FileBrowserState())
     private val heldReads = ArrayDeque<TerminalRequest>()
+    private var listingWatch: Job? = null
 
     val state: StateFlow<FileBrowserState> = mutableState.asStateFlow()
 
@@ -221,7 +226,19 @@ class FileBrowser(
         mutableState.value = step.state
         if (step.state.transfer !is FileTransfer.Running) heldReads.clear()
         step.piece?.let { writeDownloadRange(it.offset, it.bytes) }
+        if (step.requests.any { it is TerminalRequest.ListDirectory }) watchListing()
         step.requests.forEach(::dispatch)
+    }
+
+    /** Nothing answers a request lost with its connection, and the page waited on it for good. */
+    private fun watchListing() {
+        listingWatch?.cancel()
+        listingWatch = scope.launch {
+            delay(listingPatience)
+            mutableState.update {
+                if (it.listingLoading) it.copy(listing = null, listingLoading = false, browseFailure = FileBrowserState.UNANSWERED) else it
+            }
+        }
     }
 
     /** A read waits while the writer is behind, so a slow destination holds the window shut instead of filling memory. */

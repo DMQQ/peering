@@ -1,6 +1,7 @@
 package pl.dmq.peering.session.files
 
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.TestScope
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -9,6 +10,7 @@ import pl.dmq.peering.wire.RemoteDirectoryEntry
 import pl.dmq.peering.wire.RemoteEntryKind
 import pl.dmq.peering.wire.RemoteFileOperation
 import pl.dmq.peering.wire.TerminalRequest
+import kotlin.time.Duration.Companion.seconds
 
 class FileChangesTest {
     private val sent = mutableListOf<TerminalRequest>()
@@ -29,6 +31,8 @@ class FileChangesTest {
                 host.answer(request).forEach { browser.onEvent(it) }
             },
             writeDownloadRange = { _, _ -> },
+            scope = TestScope(),
+            listingPatience = 20.seconds,
         )
         browser.open(HOME)
         sent.clear()
