@@ -59,7 +59,14 @@ class PictureViewportMachine(scene: ViewportScene = ViewportScene()) {
     val fittedRest: PictureViewport
         get() = PictureViewport(1.0, ViewSize(0.0, 0.0 - scene.lift(PictureViewport())))
 
-    private val liftTarget: Double get() = if (isFollowingCaret) 0.0 else scene.lift(user)
+    /**
+     * How far the cover asks the picture to rise from where the fingers left it, or from where a change of zoom will leave
+     * it. Asked of each zoom on the way back to the fit, it threw a still zoomed picture up clear of the cover first.
+     */
+    private val liftTarget: Double get() = liftAsked(goal?.takeIf { it.zoom != user.zoom } ?: user)
+
+    /** None while the caret is followed: that places the picture itself. */
+    private fun liftAsked(viewport: PictureViewport): Double = if (isFollowingCaret) 0.0 else scene.lift(viewport)
 
     /** Advances by [seconds]. Returns whether anything is still moving, so the caller can stop its clock. */
     fun tick(seconds: Double): Boolean {
@@ -130,7 +137,13 @@ class PictureViewportMachine(scene: ViewportScene = ViewportScene()) {
     fun reset() {
         takeOver()
         chosenUnderCover = false
-        goal = PictureViewport()
+        val fit = PictureViewport()
+        // The lift is at its end from the start and the pan alone travels: two springs of different speeds do not add up to a straight way.
+        val down = drawn.pan.height
+        val rise = liftAsked(fit)
+        liftSpring.jump(rise)
+        downSpring.jump(down + rise)
+        goal = fit
     }
 
     /** Another picture arrives: nothing of the last one's viewport belongs to it. */
