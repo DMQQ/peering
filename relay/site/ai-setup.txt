@@ -14,7 +14,7 @@ Requirements: macOS 15 (Sequoia) or later on the Mac, Apple silicon or Intel. iO
 
 ## 1. Install Peering for Mac
 
-Download https://getpeering.app/download/Peering.dmg. It is signed and notarised and under 20 MB. Open the disk image, drag Peering to Applications, eject the image, and open Peering from Applications. From a shell:
+Download https://getpeering.app/download/Peering.dmg. It is signed and notarised and about 24 MB. Open the disk image, drag Peering to Applications, eject the image, and open Peering from Applications. From a shell:
 
 ```
 curl -L -o ~/Downloads/Peering.dmg https://getpeering.app/download/Peering.dmg
@@ -53,7 +53,7 @@ If the Mac does not appear:
 - Enter the Mac's address and port by hand. They are shown on the Mac.
 - To pair from another network, scan the QR code shown on the Mac from the iPhone app, or type the device ID shown there.
 
-Connecting needs Pro ($2.99 a month, US price, with a 14-day free trial) or Lifetime ($24.99 once). There is no free plan.
+Connecting needs Pro ($2.99 a month, US price, with a 30-day free trial) or Lifetime ($24.99 once). There is no free plan.
 
 ## 5. Keep the Mac reachable while away (optional)
 

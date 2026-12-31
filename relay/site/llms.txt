@@ -14,10 +14,10 @@
 - Android: an app for phones and tablets (Android 10 or later, package pl.dmq.peering) is a test
   build installed by hand from the download page. It is not on Google Play yet:
   https://play.google.com/store/apps/details?id=pl.dmq.peering
-- Windows: an early Peering Host for Windows PCs is in beta. It has not yet been run on a real
-  Windows PC and does less than the Mac host. The download page links its installer.
+- Windows: an early Peering Host for Windows PCs is in early beta. It works, and
+  does less than the Mac host for now. The download page links its installer.
 - The iPhone app is on the App Store: https://apps.apple.com/us/app/peering-remote-desktop-ssh/id6812658408
-- The Mac app is signed and notarised, under 20 MB, and updates itself.
+- The Mac app is signed and notarised, about 24 MB, and updates itself.
 
 ## Pages
 
@@ -42,7 +42,7 @@
 
 ## Pricing
 
-- Pro ($2.99/month, US price): 14-day free trial, once per Apple Account.
+- Pro ($2.99/month, US price): 30-day free trial, once per Apple Account.
 - Lifetime ($24.99 once, US price): everything in Pro, paid once.
 - There is no free plan. Both include every feature, your own network, and unlimited relay time. The App Store sets prices per country and the app shows them
   before you buy. See the pricing table on the home page for the current comparison; it is the
