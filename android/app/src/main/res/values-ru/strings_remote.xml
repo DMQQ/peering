@@ -46,6 +46,7 @@
     <string name="remote_arrow_down">Стрелка вниз</string>
     <string name="remote_arrow_right">Стрелка вправо</string>
     <string name="remote_keyboard_hide">Скрыть клавиатуру</string>
+    <string name="remote_picture">Экран %1$s</string>
     <string name="remote_typing">Ввод…</string>
 
     <string name="remote_shortcuts_set">Сочетания</string>

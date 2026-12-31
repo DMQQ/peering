@@ -42,6 +42,7 @@
     <string name="remote_arrow_down">Pfeil runter</string>
     <string name="remote_arrow_right">Pfeil rechts</string>
     <string name="remote_keyboard_hide">Tastatur ausblenden</string>
+    <string name="remote_picture">Bildschirm von %1$s</string>
     <string name="remote_typing">Tippen…</string>
     <string name="remote_shortcuts_set">Kurzbefehle</string>
     <string name="remote_shortcuts_function_keys">F1-F12</string>

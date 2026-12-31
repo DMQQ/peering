@@ -42,6 +42,7 @@
     <string name="remote_arrow_down">Flèche bas</string>
     <string name="remote_arrow_right">Flèche droite</string>
     <string name="remote_keyboard_hide">Masquer le clavier</string>
+    <string name="remote_picture">Écran de %1$s</string>
     <string name="remote_typing">Saisie…</string>
     <string name="remote_shortcuts_set">Raccourcis</string>
     <string name="remote_shortcuts_function_keys">F1-F12</string>

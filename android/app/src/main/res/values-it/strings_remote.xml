@@ -42,6 +42,7 @@
     <string name="remote_arrow_down">Freccia giù</string>
     <string name="remote_arrow_right">Freccia destra</string>
     <string name="remote_keyboard_hide">Nascondi la tastiera</string>
+    <string name="remote_picture">Schermo di %1$s</string>
     <string name="remote_typing">Digitazione…</string>
     <string name="remote_shortcuts_set">Scorciatoie</string>
     <string name="remote_shortcuts_function_keys">F1-F12</string>

@@ -46,6 +46,7 @@
     <string name="remote_arrow_down">Seta para baixo</string>
     <string name="remote_arrow_right">Seta para a direita</string>
     <string name="remote_keyboard_hide">Ocultar o teclado</string>
+    <string name="remote_picture">Tela de %1$s</string>
     <string name="remote_typing">Digitando…</string>
 
     <string name="remote_shortcuts_set">Atalhos</string>

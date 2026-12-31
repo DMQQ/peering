@@ -42,6 +42,7 @@
     <string name="remote_arrow_down">下矢印</string>
     <string name="remote_arrow_right">右矢印</string>
     <string name="remote_keyboard_hide">キーボードを隠す</string>
+    <string name="remote_picture">%1$sの画面</string>
     <string name="remote_typing">入力中…</string>
     <string name="remote_shortcuts_set">ショートカット</string>
     <string name="remote_shortcuts_function_keys">F1-F12</string>

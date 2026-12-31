@@ -16,6 +16,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlin.math.roundToInt
@@ -26,6 +30,8 @@ fun RemoteCanvas(
     presenter: RemoteCanvasPresenter,
     surface: SurfaceListener,
     pictureView: PictureViewHolder,
+    /** What a screen reader says the picture is. */
+    description: String,
     modifier: Modifier = Modifier,
 ) {
     val state by presenter.state.collectAsState()
@@ -36,7 +42,11 @@ fun RemoteCanvas(
         modifier = modifier
             .clipToBounds()
             .onSizeChanged { presenter.onCanvasSized(it.width / density, it.height / density) }
-            .pictureGestures(presenter) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
+            .pictureGestures(presenter) { haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
+            .semantics {
+                contentDescription = description
+                role = Role.Image
+            },
     ) {
         Box(
             modifier = Modifier

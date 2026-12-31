@@ -46,6 +46,7 @@
     <string name="remote_arrow_down">Down arrow</string>
     <string name="remote_arrow_right">Right arrow</string>
     <string name="remote_keyboard_hide">Hide keyboard</string>
+    <string name="remote_picture">%1$s screen</string>
     <string name="remote_typing">Typing…</string>
 
     <string name="remote_shortcuts_set">Shortcuts</string>

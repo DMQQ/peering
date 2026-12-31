@@ -42,6 +42,7 @@
     <string name="remote_arrow_down">Flecha abajo</string>
     <string name="remote_arrow_right">Flecha derecha</string>
     <string name="remote_keyboard_hide">Ocultar el teclado</string>
+    <string name="remote_picture">Pantalla de %1$s</string>
     <string name="remote_typing">Escribiendo…</string>
     <string name="remote_shortcuts_set">Atajos</string>
     <string name="remote_shortcuts_function_keys">F1-F12</string>

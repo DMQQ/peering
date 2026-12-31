@@ -45,7 +45,7 @@ class RemoteCanvasTouchTest {
     private fun show() {
         rule.setContent {
             Box(Modifier.fillMaxSize()) {
-                RemoteCanvas(presenter, NoSurface, PictureViewHolder(), Modifier.fillMaxSize())
+                RemoteCanvas(presenter, NoSurface, PictureViewHolder(), "Studio screen", Modifier.fillMaxSize())
             }
         }
         rule.runOnIdle { presenter.onPictureChanged(picture) }

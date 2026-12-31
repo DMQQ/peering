@@ -42,6 +42,7 @@
     <string name="remote_arrow_down">아래쪽 화살표</string>
     <string name="remote_arrow_right">오른쪽 화살표</string>
     <string name="remote_keyboard_hide">키보드 숨기기</string>
+    <string name="remote_picture">%1$s 화면</string>
     <string name="remote_typing">입력 중…</string>
     <string name="remote_shortcuts_set">단축키</string>
     <string name="remote_shortcuts_function_keys">F1-F12</string>

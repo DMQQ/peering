@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.files.FileShare
 import pl.dmq.peering.feature.files.ShareRequest
@@ -122,7 +123,8 @@ fun RemoteRoute(model: RemoteModel) {
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
             // The picture keeps the whole screen when the keyboard rises: the viewport lifts it above the bar instead.
             val cutout = Modifier.fillMaxSize().pictureFrame(landscape && !screen.immersive, state.picturePixels)
-            RemoteCanvas(presenter = canvas, surface = model.surface, pictureView = pictureView, modifier = cutout.reportsTypingCanvas())
+            val pictureName = stringResource(R.string.remote_picture, lastHostName ?: stringResource(R.string.remote_computer_fallback))
+            RemoteCanvas(canvas, model.surface, pictureView, pictureName, cutout.reportsTypingCanvas())
             if (tour.tourDue) PictureTourAnchors(canvasState, cutout)
             MosaicChrome(state, canvasState, canvas, presenters.sources, cutout)
             PointerLayer(canvasState, ChromePolicy.cursorShown(state.pictureState, state.showsMosaic), stickShown, cutout)
