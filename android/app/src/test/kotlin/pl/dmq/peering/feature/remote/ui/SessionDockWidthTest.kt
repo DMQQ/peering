@@ -58,17 +58,25 @@ class SessionDockWidthTest {
 
     @Test
     @Config(qualifiers = "w393dp-h852dp-xxhdpi")
-    fun `a phone dock shows five buttons on its first page`() {
+    fun `a phone dock shows six buttons on its first page`() {
         showDock()
 
-        assertEquals(5, shownControls())
+        assertEquals(6, shownControls())
+    }
+
+    @Test
+    @Config(qualifiers = "w600dp-h960dp-xhdpi")
+    fun `a small tablet's dock spreads the controls over two even pages`() {
+        showDock()
+
+        assertEquals(6, shownControls())
     }
 
     @Test
     @Config(qualifiers = "w800dp-h1280dp-xhdpi")
-    fun `a tablet dock spreads the controls over two even pages`() {
+    fun `a tablet dock holds every control on one page`() {
         showDock()
 
-        assertEquals(8, shownControls())
+        assertEquals(12, shownControls())
     }
 }
