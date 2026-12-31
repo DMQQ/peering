@@ -80,6 +80,8 @@ data class ServerHello(
     val skipsUnknownMessages: Boolean? = null,
     /** Whether the host unpairs a phone that sends [MessageKind.Unpair]. Absent means no: an older host does not know the kind. */
     val unpairsOnRequest: Boolean? = null,
+    /** The computer's product name (`MacBook Pro (14-inch, 2023)`), or its model identifier where it has none. The phone draws the host as it. Absent as [hostAppVersion]. */
+    val hostModel: String? = null,
 )
 
 @Serializable

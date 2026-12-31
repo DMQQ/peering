@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import pl.dmq.peering.session.connection.ClientConfig
 import pl.dmq.peering.session.connection.FailureReason
 import pl.dmq.peering.session.connection.HostCapability
+import pl.dmq.peering.session.connection.isFromWindows
 import pl.dmq.peering.session.history.SessionRecord
 import pl.dmq.peering.session.relay.RelayConnect
 import pl.dmq.peering.session.video.SourceSelection
@@ -244,6 +245,8 @@ internal class LinkRunner(
                     path = route.path,
                     macAddresses = hello.macAddresses.orEmpty(),
                     hostId = hello.serverID,
+                    model = hello.hostModel,
+                    isWindows = hello.isFromWindows,
                 ),
             )
         }

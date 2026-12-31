@@ -9,6 +9,7 @@ import pl.dmq.peering.session.history.LastActivityStore
 import pl.dmq.peering.session.history.LaunchResume
 import pl.dmq.peering.session.hosts.HostDirectory
 import pl.dmq.peering.session.hosts.HostMacAddresses
+import pl.dmq.peering.session.hosts.HostPictures
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.session.ports.PinStore
@@ -26,6 +27,7 @@ internal class ComputerRecords(
     private val passwords: MacPasswordStore,
     private val sessions: PersistedSessionRecords,
     private val wallpapers: CachedMacWallpapers,
+    private val pictures: HostPictures,
     private val docks: DockLayoutStore,
     private val folderRecents: PreferencesFolderRecents,
     private val modes: SessionModeMemory,
@@ -57,6 +59,7 @@ internal class ComputerRecords(
         lastActivity.forgetComputer(hostId)
         resume.forget(hostId)
         wallpapers.forget(hostId)
+        pictures.forget(hostId)
         sessions.forget(hostId)
         macAddresses.forget(hostId)
         aliases.set(hostId, "")

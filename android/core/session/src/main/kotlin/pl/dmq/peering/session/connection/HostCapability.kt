@@ -21,6 +21,8 @@ import pl.dmq.peering.wire.SwitchToSpace
 private const val MAC_PLATFORM = "macos"
 private const val WINDOWS_PLATFORM = "windows"
 
+internal val ServerHello.isFromWindows: Boolean get() = hostPlatform == WINDOWS_PLATFORM
+
 /** What a host's platform can do, read from [ServerHello.hostPlatform]; a host that omits it is a Mac. */
 enum class HostCapability {
     /** Locking the computer and darkening its displays, which both the Mac and the Windows host do. */
@@ -45,7 +47,7 @@ enum class HostCapability {
     AcceptsHostSettings;
 
     fun declaredBy(hello: ServerHello): Boolean = when (this) {
-        ScreenControls -> hello.hostPlatform == null || hello.hostPlatform == MAC_PLATFORM || hello.hostPlatform == WINDOWS_PLATFORM
+        ScreenControls -> hello.hostPlatform == null || hello.hostPlatform == MAC_PLATFORM || hello.isFromWindows
         MacControls -> hello.hostPlatform == null || hello.hostPlatform == MAC_PLATFORM
         QuitsApplications -> hello.quitsApplications == true
         ManagesVirtualDisplays -> hello.supportsVirtualDisplayManagement == true

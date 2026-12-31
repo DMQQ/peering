@@ -22,7 +22,9 @@ import pl.dmq.peering.session.history.LastActivity
 import pl.dmq.peering.session.history.LastActivityStore
 import pl.dmq.peering.session.history.LaunchResume
 import pl.dmq.peering.session.history.SessionRecord
+import pl.dmq.peering.session.hosts.ComputerFrame
 import pl.dmq.peering.session.hosts.HostMacAddresses
+import pl.dmq.peering.session.hosts.HostPictures
 import pl.dmq.peering.session.hosts.PersistedHostDirectory
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
 import pl.dmq.peering.session.ports.PeerAddress
@@ -50,6 +52,7 @@ class ComputerRecordsTest {
     private val passwords = MacPasswordStore(FakeSecretStore())
     private val sessions = PersistedSessionRecords.load(preferences, writes)
     private val wallpaperFiles by lazy { WallpaperFiles(cache.root) }
+    private val pictures = HostPictures(store)
     private val docks = DockLayoutStore(store)
     private val folderRecents = PreferencesFolderRecents(preferences)
     private val modes = SessionModeMemory(store)
@@ -61,7 +64,7 @@ class ComputerRecordsTest {
 
     private val records by lazy {
         ComputerRecords(
-            pins, names, aliases, macAddresses, addresses, passwords, sessions, CachedMacWallpapers(wallpaperFiles), docks,
+            pins, names, aliases, macAddresses, addresses, passwords, sessions, CachedMacWallpapers(wallpaperFiles), pictures, docks,
             folderRecents, modes, store, folders, guard, lastActivity, resume,
         ) { routinesCleared += 1 }
     }
@@ -75,6 +78,8 @@ class ComputerRecordsTest {
         sessions.history.begin(hostId, name, SessionRecord.Path.LAN, startedAt)
         sessions.refresh()
         wallpaperFiles.write(hostId, byteArrayOf(1, 2, 3))
+        pictures.remember(hostId, "iMac19,1", isWindows = false)
+        pictures.pick(hostId, ComputerFrame.MacMini)
         docks.change { it.withPins(listOf(DockLayout.PinnedApp("app", "App")), hostId) }
         for (list in listOf(hostId, "$hostId#terminal", "$hostId#chat-tab-order")) folderRecents.save(list, listOf("/work"))
         modes.remember(hostId, SessionMode.entries.first())
@@ -96,7 +101,7 @@ class ComputerRecordsTest {
         lastActivity.save(LastActivity(LastActivity.Kind.Chat, "chat", "mac-gone", "t", 1))
         resume.opened("mac-gone")
         val keptBefore = traces("mac-kept")
-        assertTrue(traces("mac-gone").size >= 16)
+        assertTrue(traces("mac-gone").size >= 17)
 
         records.erase("mac-gone")
 

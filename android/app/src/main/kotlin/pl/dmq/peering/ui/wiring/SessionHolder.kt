@@ -16,6 +16,7 @@ import pl.dmq.peering.session.controller.ConnectTarget
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.hosts.HostDirectory
 import pl.dmq.peering.session.hosts.HostMacAddresses
+import pl.dmq.peering.session.hosts.HostPictures
 import pl.dmq.peering.session.hosts.UnpairDelivery
 
 /**
@@ -30,6 +31,7 @@ internal class SessionHolder(
     private val macAddresses: HostMacAddresses? = null,
     private val resume: LaunchResume? = null,
     private val unpairs: UnpairDelivery? = null,
+    private val pictures: HostPictures? = null,
 ) {
     private val current = MutableStateFlow<ActiveSession?>(null)
     private val opened = MutableStateFlow<List<ActiveSession>>(emptyList())
@@ -139,6 +141,7 @@ internal class SessionHolder(
                 (session.target.hostId ?: ready.hostId)?.let {
                     directory.remember(it, ready.hostName, ready.path)
                     macAddresses?.remember(it, ready.macAddresses)
+                    pictures?.remember(it, ready.model, ready.isWindows)
                     unpairs?.paired(it)
                 }
             }

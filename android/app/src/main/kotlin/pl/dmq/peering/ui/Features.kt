@@ -97,6 +97,7 @@ import pl.dmq.peering.ui.wiring.SurfacePicture
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.clipboard.ClipboardHistoryStore
 import pl.dmq.peering.session.hosts.HostMacAddresses
+import pl.dmq.peering.session.hosts.HostPictures
 import pl.dmq.peering.session.hosts.HostWaiting
 import pl.dmq.peering.session.hosts.PersistedHostDirectory
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
@@ -148,6 +149,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     val hostNames = PersistedHostDirectory(PreferencesKeyValueStore(preferences, writes))
     val trusted = PinTrustedHosts(graph.sessions.pins, hostNames, ::forget)
     val hostMacs = HostMacAddresses(PreferencesKeyValueStore(preferences, writes))
+    val hostPictures = HostPictures(PreferencesKeyValueStore(preferences, writes))
     val lanAddresses = RememberedLanAddresses(PreferencesKeyValueStore(preferences, writes))
     val tailnetAddresses = RememberedLanAddresses.tailnet(PreferencesKeyValueStore(preferences, writes))
     val hotspotAddresses = RememberedLanAddresses.hotspot(PreferencesKeyValueStore(preferences, writes))
@@ -219,10 +221,11 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         hostMacs,
         resume = launchResume,
         unpairs = unpairs,
+        pictures = hostPictures,
     )
     private val records = ComputerRecords(
         graph.sessions.pins, hostNames, aliases, hostMacs, listOf(lanAddresses, tailnetAddresses, hotspotAddresses), macPasswords,
-        sessionRecords, wallpapers, dockLayouts, folderRecents, sessionModes,
+        sessionRecords, wallpapers, hostPictures, dockLayouts, folderRecents, sessionModes,
         applications = applicationFavourites,
         folders = FolderMemory(PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_files", Context.MODE_PRIVATE), writes)),
         guard = AgentGuardStore(PreferencesKeyValueStore(preferences, writes)),

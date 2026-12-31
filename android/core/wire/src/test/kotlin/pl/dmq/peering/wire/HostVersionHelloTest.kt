@@ -13,12 +13,13 @@ class HostVersionHelloTest {
     fun serverHelloReadsTheHostBuildAndSystemVersion() {
         val hello = WireJson.decodeFromString<ServerHello>(
             """{"serverID":"s","hostName":"Mac","protocolVersion":21,"alreadyPaired":true,
-            "hostAppVersion":"1.9.2","hostAppBuild":"412","hostSystemVersion":"15.2.1",
+            "hostAppVersion":"1.9.2","hostModel":"iMac19,1","hostAppBuild":"412","hostSystemVersion":"15.2.1",
             "answersPathPings":true,"acceptsClientCandidates":true,"supportsStreams":false,"supportsDirectInput":true}""",
         )
         assertEquals("1.9.2", hello.hostAppVersion)
         assertEquals("412", hello.hostAppBuild)
         assertEquals("15.2.1", hello.hostSystemVersion)
+        assertEquals("iMac19,1", hello.hostModel)
         assertEquals(true, hello.answersPathPings)
         assertEquals(true, hello.acceptsClientCandidates)
         assertEquals(false, hello.supportsStreams)
@@ -31,6 +32,7 @@ class HostVersionHelloTest {
         assertNull(hello.hostAppVersion)
         assertNull(hello.hostAppBuild)
         assertNull(hello.hostSystemVersion)
+        assertNull(hello.hostModel)
         assertNull(hello.answersPathPings)
         assertNull(hello.acceptsClientCandidates)
     }

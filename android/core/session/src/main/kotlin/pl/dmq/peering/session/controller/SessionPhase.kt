@@ -20,6 +20,9 @@ sealed interface SessionPhase {
         val macAddresses: List<String> = emptyList(),
         /** The computer's own id from its hello, the only one known after connecting by typed address. */
         val hostId: String? = null,
+        /** The product the computer says it is; null from an older host. */
+        val model: String? = null,
+        val isWindows: Boolean = false,
     ) : SessionPhase
 
     data class Reconnecting(val attempt: Int) : SessionPhase
