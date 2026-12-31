@@ -2,6 +2,8 @@ package pl.dmq.peering.feature.connect
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -16,8 +18,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.AppIcons
-import pl.dmq.peering.ui.kit.QuietButton
+import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.kit.ResetPairingsButton
+import pl.dmq.peering.ui.kit.TonalButton
 import pl.dmq.peering.ui.kit.cardBackground
 import pl.dmq.peering.ui.theme.IconTile
 import pl.dmq.peering.ui.theme.PeeringColors
@@ -49,15 +52,27 @@ internal fun NoticeCard(
 }
 
 /** Why the last connection failed, and what can be done about it (HostPickerView+Failure.swift). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FailureCard(failure: HomeFailure, detail: String, home: ConnectHome, onSearchNearby: () -> Unit) {
+internal fun FailureCard(failure: HomeFailure, detail: String, home: ConnectHome, onRetry: (hostId: String) -> Unit, onSearchNearby: () -> Unit) {
     val card = FailureCardSpec.of(failure)
     NoticeCard(message = card.message.text(failure, detail), onDismiss = home.onAcknowledgeFailure, title = card.title.text()) {
-        if (card.takeOver) {
-            QuietButton(onClick = home.onTakeOver) { Text(stringResource(R.string.failure_take_over), style = PeeringText.captionSemibold) }
-        }
-        if (card.searchNearby) {
-            QuietButton(onClick = onSearchNearby) { Text(stringResource(R.string.failure_search_nearby), style = PeeringText.captionSemibold) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            failure.hostId?.takeIf { card.retry }?.let { hostId ->
+                InkButton(
+                    onClick = {
+                        // Read, or the card would stay up beside a computer that can only be waited for.
+                        home.onAcknowledgeFailure()
+                        onRetry(hostId)
+                    },
+                ) { Text(stringResource(R.string.failure_retry), style = PeeringText.captionSemibold) }
+            }
+            if (card.takeOver) {
+                TonalButton(onClick = home.onTakeOver) { Text(stringResource(R.string.failure_take_over), style = PeeringText.captionSemibold) }
+            }
+            if (card.searchNearby) {
+                TonalButton(onClick = onSearchNearby) { Text(stringResource(R.string.failure_search_nearby), style = PeeringText.captionSemibold) }
+            }
         }
     }
 }

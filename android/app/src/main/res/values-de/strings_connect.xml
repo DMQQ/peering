@@ -85,6 +85,7 @@
     <string name="failure_relay_unavailable">Fernverbindung nicht verfügbar</string>
     <string name="failure_relay_unavailable_text">Peering konnte die Verbindung über das Relay nicht herstellen. Dein Mac funktioniert vielleicht normal. Sind beide Geräte in der Nähe, bringe sie ins selbe Netzwerk und verbinde dich über In der Nähe.\n\nDetail: %1$s</string>
     <string name="failure_take_over">Übernehmen</string>
+    <string name="failure_retry">Erneut versuchen</string>
     <string name="failure_search_nearby">In der Nähe suchen</string>
     <string name="failure_dismiss">Fehler schließen</string>
     <string name="protect_credential">Fingerabdruck oder Gesicht</string>

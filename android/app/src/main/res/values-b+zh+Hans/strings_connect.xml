@@ -85,6 +85,7 @@
     <string name="failure_relay_unavailable">远程连接不可用</string>
     <string name="failure_relay_unavailable_text">Peering 无法通过中继完成连接。你的 Mac 可能运行正常。如果两台设备都在附近，请让它们处于同一网络，并从“附近”连接。\n\n详情：%1$s</string>
     <string name="failure_take_over">接管</string>
+    <string name="failure_retry">重试</string>
     <string name="failure_search_nearby">搜索附近</string>
     <string name="failure_dismiss">关闭错误提示</string>
     <string name="protect_credential">指纹或面容</string>

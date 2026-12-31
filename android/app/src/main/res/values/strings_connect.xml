@@ -85,6 +85,7 @@
     <string name="failure_relay_unavailable">Remote connection unavailable</string>
     <string name="failure_relay_unavailable_text">Peering could not complete the connection through the relay. Your Mac may be working normally. If both devices are nearby, put them on the same network and connect from Nearby.\n\nDetail: %1$s</string>
     <string name="failure_take_over">Take over</string>
+    <string name="failure_retry">Retry</string>
     <string name="failure_search_nearby">Search nearby</string>
     <string name="failure_dismiss">Dismiss error</string>
     <string name="protect_credential">fingerprint or face</string>

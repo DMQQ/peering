@@ -85,6 +85,7 @@
     <string name="failure_relay_unavailable">원격 연결을 사용할 수 없음</string>
     <string name="failure_relay_unavailable_text">Peering이 릴레이를 통한 연결을 완료하지 못했습니다. Mac은 정상일 수 있습니다. 두 기기가 가까이 있다면 같은 네트워크에 두고 근처에서 연결하세요.\n\n세부 정보: %1$s</string>
     <string name="failure_take_over">이어받기</string>
+    <string name="failure_retry">다시 시도</string>
     <string name="failure_search_nearby">근처 검색</string>
     <string name="failure_dismiss">오류 닫기</string>
     <string name="protect_credential">지문 또는 얼굴</string>

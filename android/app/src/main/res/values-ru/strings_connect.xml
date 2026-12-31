@@ -85,6 +85,7 @@
     <string name="failure_relay_unavailable">Удалённое подключение недоступно</string>
     <string name="failure_relay_unavailable_text">Peering не смог завершить подключение через релей. Возможно, ваш Mac работает нормально. Если оба устройства рядом, поместите их в одну сеть и подключитесь через «Поблизости».\n\nПодробности: %1$s</string>
     <string name="failure_take_over">Перехватить</string>
+    <string name="failure_retry">Повторить</string>
     <string name="failure_search_nearby">Поиск поблизости</string>
     <string name="failure_dismiss">Закрыть ошибку</string>
     <string name="protect_credential">отпечаток или лицо</string>

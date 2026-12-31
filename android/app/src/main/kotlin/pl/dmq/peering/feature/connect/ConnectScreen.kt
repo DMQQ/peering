@@ -78,7 +78,7 @@ internal fun ConnectScreen(
 private fun Notices(state: ConnectUiState, actions: ConnectActions, home: ConnectHome) {
     val notices = buildList<@Composable () -> Unit> {
         home.failure?.let { failure ->
-            add { FailureCard(failure, home.failureText.orEmpty(), home, onSearchNearby = actions.onSearchAgain) }
+            add { FailureCard(failure, home.failureText.orEmpty(), home, onRetry = actions.onConnect, onSearchNearby = actions.onSearchAgain) }
         }
         if (home.identityMissing) add { IdentityMissingCard() }
         if (home.pairingsUnreadable) add { PairingsUnreadableCard(home) }

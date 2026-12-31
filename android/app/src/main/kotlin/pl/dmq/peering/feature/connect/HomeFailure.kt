@@ -10,16 +10,29 @@ data class HomeFailure(
     val path: SessionRecord.Path?,
     val hostId: String?,
     val pairingId: String? = null,
-)
+) {
+    /** Whether the same computer can be dialled again. An address typed by hand and a first pairing leave no paired computer to dial. */
+    val offersRetry: Boolean get() = hostId != null && pairingId == null && canEndDifferently
+
+    /** False where the same dial can only fail the same way: something has to be updated or paired again first, and the sentence says what. */
+    private val canEndDifferently: Boolean
+        get() = when (failure) {
+            is SessionFailure.Handshake -> failure.canRetry
+            SessionFailure.VersionMismatch -> false
+            else -> true
+        }
+}
 
 /** The failure card's title, whether its own sentence replaces the failure's, and the buttons it offers. */
-data class FailureCardSpec(val title: Title, val message: Message = Message.Detail, val takeOver: Boolean = false, val searchNearby: Boolean = false) {
+data class FailureCardSpec(val title: Title, val message: Message = Message.Detail, val retry: Boolean = false, val takeOver: Boolean = false, val searchNearby: Boolean = false) {
     enum class Title { InUse, CouldNotConnect, NoMacAnswered, NotAvailable, IdentityChanged, WrongMac, UpdateThisApp, UpdateTheMac, RelayUnavailable }
 
     enum class Message { Detail, NothingRegistered, NotConnectedToRelay, AppOutdated, MacOutdated, RelayDetail }
 
     companion object {
-        fun of(failure: HomeFailure): FailureCardSpec {
+        fun of(failure: HomeFailure): FailureCardSpec = card(failure).copy(retry = failure.offersRetry)
+
+        private fun card(failure: HomeFailure): FailureCardSpec {
             val reason = (failure.failure as? SessionFailure.Handshake)?.reason
             if (reason == FailureReason.AnotherDevice) return FailureCardSpec(Title.InUse, takeOver = true)
             if (reason == FailureReason.PinsUnreadable) return FailureCardSpec(Title.CouldNotConnect)

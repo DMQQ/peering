@@ -85,6 +85,7 @@
     <string name="failure_relay_unavailable">リモート接続を利用できません</string>
     <string name="failure_relay_unavailable_text">Peeringはリレー経由の接続を完了できませんでした。Macは正常に動いているかもしれません。両方のデバイスが近くにある場合は、同じネットワークに入れて「近く」から接続してください。\n\n詳細: %1$s</string>
     <string name="failure_take_over">引き継ぐ</string>
+    <string name="failure_retry">再試行</string>
     <string name="failure_search_nearby">近くを検索</string>
     <string name="failure_dismiss">エラーを閉じる</string>
     <string name="protect_credential">指紋認証または顔認証</string>

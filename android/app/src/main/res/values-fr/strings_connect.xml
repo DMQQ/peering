@@ -85,6 +85,7 @@
     <string name="failure_relay_unavailable">Connexion à distance indisponible</string>
     <string name="failure_relay_unavailable_text">Peering n\'a pas pu établir la connexion via le relais. Votre Mac fonctionne peut-être normalement. Si les deux appareils sont proches, mettez-les sur le même réseau et connectez-vous depuis À proximité.\n\nDétail : %1$s</string>
     <string name="failure_take_over">Prendre la main</string>
+    <string name="failure_retry">Réessayer</string>
     <string name="failure_search_nearby">Rechercher à proximité</string>
     <string name="failure_dismiss">Fermer l\'erreur</string>
     <string name="protect_credential">empreinte ou visage</string>
