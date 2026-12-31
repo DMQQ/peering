@@ -42,6 +42,15 @@ object CarryOverPolicy {
         return min(LONGEST_SILENCE_BEFORE_CARRYING_SECONDS, max(SILENCE_BEFORE_CARRYING_SECONDS, 1 + 4 * roundTrip))
     }
 
+    /** How long each of two pings after the app's return may go unanswered: four round trips and a little, never under what a computer next door is given. */
+    fun answerAfterReturn(roundTripMillis: Double?): Double {
+        if (roundTripMillis == null) return ANSWER_AFTER_RETURN_SECONDS
+        return min(LONGEST_ANSWER_AFTER_RETURN_SECONDS, max(ANSWER_AFTER_RETURN_SECONDS, roundTripMillis * 4 / 1000 + 0.2))
+    }
+
+    private const val ANSWER_AFTER_RETURN_SECONDS = 0.5
+    private const val LONGEST_ANSWER_AFTER_RETURN_SECONDS = 1.5
+
     enum class CarryReason {
         /** Nothing arrives on the path at all. */
         GONE,

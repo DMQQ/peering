@@ -19,6 +19,7 @@ import pl.dmq.peering.session.path.PathKind
 import pl.dmq.peering.session.ports.PathInUse
 import pl.dmq.peering.session.ports.PathReading
 import pl.dmq.peering.session.ports.PeerAddress
+import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.RelayClientMessage
 import pl.dmq.peering.wire.RelayServerMessage
 
@@ -231,11 +232,27 @@ class CarryOverSessionTest {
         rig.mac.answersPings = false
         pass(5.0)
         rig.controller.clientBackgrounded(false)
-        pass(5.5)
+        pass(1.5)
 
         assertEquals(0, rig.routeRequests)
-        pass(1.5)
-        assertTrue(rig.mac.connections.first().closed)
+        assertTrue("replaced without waiting out the silence limit", rig.mac.connections.first().closed)
+    }
+
+    @Test
+    fun everyReturnAsksTheMacAtOnceAndAnAnswerKeepsTheSession() = runTest {
+        val rig = directRig()
+        connected(rig)
+        rig.controller.clientBackgrounded(true)
+        pass(5.5)
+        val asked = { rig.mac.connections.single().phoneFrames.count { it.kind == MessageKind.Ping } }
+        val before = asked()
+        rig.controller.clientBackgrounded(false)
+        runCurrent()
+
+        assertEquals("the next ping by the clock is half a second away", before + 1, asked())
+        pass(10.0)
+        assertEquals(1, rig.mac.connections.size)
+        assertFalse(rig.mac.connections.single().closed)
     }
 
     @Test

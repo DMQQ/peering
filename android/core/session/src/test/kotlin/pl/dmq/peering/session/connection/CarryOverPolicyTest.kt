@@ -114,4 +114,10 @@ class CarryOverPolicyTest {
 
     private fun reason(silentFor: Double, quietFor: Double, roundTrip: Double, settledFor: Double) =
         CarryOverPolicy.carryReason(silentFor, PathEvidence(quietFor, roundTrip, settledFor))
+
+    @Test
+    fun theAnswerToACheckIsWaitedForAsLongAsThePathNeeds() {
+        val waits = listOf(null, 4.0, 200.0, 420.0).map { CarryOverPolicy.answerAfterReturn(roundTripMillis = it) }
+        assertEquals(listOf(0.5, 0.5, 1.0, 1.5), waits)
+    }
 }

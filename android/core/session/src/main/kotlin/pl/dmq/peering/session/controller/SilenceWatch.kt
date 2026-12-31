@@ -19,7 +19,7 @@ internal class SilenceWatch(
     private val readyAtSeconds: Double,
     private val pathReading: () -> PathReading? = { null },
 ) {
-    enum class Outcome { Healthy, Quiet, MoveUnanswered }
+    enum class Outcome { Healthy, AskAgain, Quiet, MoveUnanswered }
 
     private val foreground = ControlSilence(SilencePolicy.limitSeconds(backgrounded = false))
     private val background = ControlSilence(SilencePolicy.limitSeconds(backgrounded = true))
@@ -29,6 +29,7 @@ internal class SilenceWatch(
 
     @Volatile
     private var returnedAtSeconds: Double? = null
+    private val returnCheck = ReturnCheck(liveness)
 
     private class FollowedMove(val ontoRelay: Boolean, val sinceSeconds: Double)
 
@@ -49,11 +50,15 @@ internal class SilenceWatch(
         lastPictureAtSeconds = clock.monotonicSeconds()
     }
 
-    /** The app came back from the background, where it could hear nothing: the silence counts from now. */
+    /** The app came back from the background, where it could hear nothing: the silence counts from now, and the caller pings the host at once. */
     fun appReturned() {
         liveness.resetSilence()
-        returnedAtSeconds = clock.monotonicSeconds()
+        val now = clock.monotonicSeconds()
+        returnedAtSeconds = now
+        returnCheck.begin(now)
     }
+
+    fun appLeft() = returnCheck.cancel()
 
     /** The session is being carried onto the relay: the screen says so at once, since the silence starts over with the move. */
     fun moveStarts() {
@@ -152,8 +157,11 @@ internal class SilenceWatch(
         previousCheckAtSeconds = now
         isStalled = judgeStall(now)
         val moveUnanswered = moves.get().wentUnanswered(liveness.restartedAtSeconds, liveness.lastPongAtSeconds, evidence(now), now)
+        val returned = returnCheck.judge(now)
         return when {
             moveUnanswered -> Outcome.MoveUnanswered
+            returned == ReturnCheck.Verdict.UNANSWERED -> Outcome.Quiet
+            returned == ReturnCheck.Verdict.ASK_AGAIN -> Outcome.AskAgain
             verdict == ControlSilence.Verdict.Expired -> Outcome.Quiet
             else -> {
                 if (verdict == ControlSilence.Verdict.ResumedFromFreeze) liveness.resetSilence()

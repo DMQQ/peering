@@ -55,7 +55,6 @@ class SessionController(
     private var pictureEnabled = true
     private var backgrounded = false
     private var isLeaving = false
-    private val returnProbe = ReturnProbe()
     private val recorder = SessionRecorder(ports, history)
     private val prompt = PairingPrompt(target, ::update)
     private val services: SessionServices = SessionServices(ports) { runner.link }
@@ -176,7 +175,7 @@ class SessionController(
      */
     fun clientBackgrounded(background: Boolean) {
         backgrounded = background
-        link?.reportBackground(background, probeNow = !background && returnProbe.onReturn())
+        link?.reportBackground(background)
     }
 
     /** Sound was muted or unmuted, or the app left or returned to the screen: the computer is told whether to send it. */
@@ -205,7 +204,6 @@ class SessionController(
 
     /** The network moved: the ladder starts again from its shortest step and a dial in flight starts over on the new network. */
     fun networkChanged() {
-        returnProbe.networkMoved(backgrounded)
         reconnect.networkChanged()
         ports.relay?.signalling?.drop()
         runner.networkMoved()

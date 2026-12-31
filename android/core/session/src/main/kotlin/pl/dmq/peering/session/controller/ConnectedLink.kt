@@ -180,6 +180,7 @@ internal class ConnectedLink(
         when (silence.check(backgrounded, direct.isMovingToRelay)) {
             // Away from the screen Android holds back the pings themselves, so their silence says little.
             SilenceWatch.Outcome.Healthy -> if (!backgrounded) direct.leaveSilentPath()
+            SilenceWatch.Outcome.AskAgain -> writer.enqueue(liveness.nextPing())
             SilenceWatch.Outcome.Quiet -> ended.complete(LinkEnd.Lost(LostLink.Silent))
             SilenceWatch.Outcome.MoveUnanswered -> {
                 mark("the computer never answered after the connection moved, replacing it")
@@ -213,13 +214,13 @@ internal class ConnectedLink(
         picture.restart(automatic)
     }
 
-    /**
-     * Tells the host the phone left or returned to the foreground. [probeNow] pings the host at once (see [ReturnProbe]); the
-     * silence counted from the return then ends the link after the foreground limit.
-     */
-    fun reportBackground(background: Boolean, probeNow: Boolean = false) {
-        if (backgrounded && !background) silence.appReturned()
-        if (probeNow) writer.enqueue(liveness.nextPing())
+    /** Tells the host the phone left or returned to the foreground. On a return the host is asked at once whether it is still there (see [ReturnCheck]). */
+    fun reportBackground(background: Boolean) {
+        if (background) silence.appLeft()
+        if (backgrounded && !background) {
+            silence.appReturned()
+            writer.enqueue(liveness.nextPing())
+        }
         backgrounded = background
         val payload = WireJson.encodeToString(ClientStatePayload.serializer(), ClientStatePayload(background))
         writer.enqueue(Frame(MessageKind.ClientState, payload.toByteArray(Charsets.UTF_8)))
