@@ -14,8 +14,8 @@ does not cross compile from macOS. The Windows-only parts are compiled and run o
 2. Install Visual Studio Build Tools with the **Desktop development with C++** workload and a Windows SDK. Rust links with
    the MSVC toolchain, which needs both.
 3. Install [CMake](https://cmake.org/download/) and [NASM](https://www.nasm.us/) and put both on `PATH`. Phones connect over QUIC
-   (`quiche`), which builds BoringSSL from source, and BoringSSL needs them on Windows. This has not been run on a Windows
-   machine yet: if the build stops inside `boring-sys`, this step is where to look first.
+   (`quiche`), which builds BoringSSL from source, and BoringSSL needs them on Windows. If the build
+   stops inside `boring-sys`, this step is where to look first.
 
 4. From the `windows` folder, build the release binary:
 
@@ -90,6 +90,7 @@ device name and `cursorInPicture` are changed in the file, and take effect at th
 
 ## What a phone gets besides the picture
 
+- One phone at a time. A second device is refused while the first is present, and a paired one may take over.
 - Clipboard, both directions: Unicode text, and pictures as `CF_DIBV5` converted to PNG (8 MiB). Anything larger than one
   frame travels as 16 KiB `videoChunk` pieces, up to 12 MiB. A request is always answered, with empty text when the clipboard
   is empty, busy or holds something the phone cannot take.
@@ -125,10 +126,10 @@ device name and `cursorInPicture` are changed in the file, and take effect at th
   mode, a mosaic, a source it cannot capture) and a web preview request gets a `failure` event. An `error` frame is never used
   for this, because it ends an iPhone session.
 
-Not built: application capture (WGC captures one window or one screen, not the windows of a program together), source icons, the web preview proxy, Live Activity pushes (`notifyActivity`), a real privacy curtain, Spaces, a mosaic, HEVC, the keep
+Not built: application capture (WGC captures one window or one screen, not the windows of a program together), source icons, Live Activity pushes (`notifyActivity`), Spaces, a mosaic, HEVC, the keep
 awake and wake schedules, and signing. The Windows-only code behind this section (WASAPI, UI Automation, Windows.Graphics.Capture, the
-duplication's pointer, the HTTPS request) is written against the `windows` crate 0.58 and type-checked for the Windows target;
-none of it has run on a Windows machine.
+duplication's pointer, the HTTPS request) is written against the `windows` crate 0.58 and compiled and linted on a Windows
+runner in CI; none of it has been seen working on a PC with a phone.
 
 ## Claude Code terminal hooks
 
@@ -144,8 +145,8 @@ seen with a real phone, the relay or Claude Code.
 
 ## Status
 
-The Windows-only code has not yet been run on a Windows machine. The build steps and the installer script are written
-but have not been run either. Until a real run has been recorded, treat them as untested.
+CI (`.github/workflows/windows.yml`) builds the host and its installer and runs the tests on a Windows runner. No run on a real
+PC with a phone has been recorded: treat capture, encoding, input, sound and the tray as untested until one is.
 
 ## What is verified
 
@@ -230,5 +231,5 @@ state), and `peering-wire/src/agent/routine.rs` the wire types, shaped as the Sw
 by the requesting client, and `notifiesWhenDone` decides whether its result is pushed. File transfers carry an MD5
 (`peering-core/src/files/checksum.rs`): a download sends the whole file's hash on the first piece, and an upload is
 hashed as it reaches the staging file, which is discarded on a mismatch. The Windows-only host wiring (`WindowsZone`,
-the on-disk store) has not been compiled on Windows, and a run planned across a daylight-saving change can land an
+the on-disk store) is compiled on Windows only in CI, and a run planned across a daylight-saving change can land an
 hour off until the next check.

@@ -173,3 +173,41 @@ Still not verified: all of the above on a real Windows machine, in particular th
 - FrontmostApp frame, done: a phone whose hello set `supportsFrontmostApp` is sent the program in front once it is authorised and again whenever it, or its window title, changes. `peering_core::ports::foreground::ForegroundSource` is the port and `peering_core::frontmost::FrontmostTracker` decides (only a change; never the host's own window, nothing for no window or one that names nothing). The adapter is `peering_platform::foreground::WindowsForeground` (`GetForegroundWindow`, then the owner's image path and the caption through the same two helpers the window list uses). The pump (`host/src/runtime/frontmost_pump.rs`) polls once a second, like the Mac's watcher, and only while a following phone is connected; it reads off the serving thread. `bundleIdentifier` is the lower-case executable name, `name` the window list's display name, `windowTitle` the caption. The Mac's 250 ms settle after an activation is not ported: a one second poll already folds a quick run of switches into one read. The wire type and the hello flag were already in `peering-wire`; the host now remembers the flag per session. Tests: core tracker, handshake flag, pump rules, and `host/tests/frontmost_app.rs` (connect, change, no repeat, late joiner, phone that did not ask, own window, host that cannot read). The Windows adapter is checked only by `cargo check -p peering-platform --target x86_64-pc-windows-msvc`.
 - promptText for a UAC prompt, still not done, now with the reason. The earlier "unreadable from the user's session" is narrowed. A user process can open `consent.exe` and read its command line, but the public analyses of how AppInfo starts it give `consent.exe <pid of the AppInfo svchost> <size> <address>`: the PID is the service's, not the requester's, and the program name and publisher the dialog shows are in a block in the service's memory, reached through that address. Reading that block needs `PROCESS_VM_READ` on a SYSTEM service from a host that runs `asInvoker`, and its layout is undocumented. The foreground program at the moment the prompt appears would be a guess, which a security prompt must not show. So the notice is unchanged and no reader or port was added (it would have no source). Not run on Windows: the command line format comes from published write-ups, not from an experiment on a PC.
 - Remaining on Windows from the items this round was asked to do: promptText as above.
+
+## Status, 2026-12-31: critical fixes on both platforms
+
+Apple as of `ae68d3c3`. Written and tested on a Mac: 3645 Android and 2363 Windows tests pass. Nothing here has run on a phone or a PC.
+
+Android, done:
+
+- A computer that is slow to send its screen gets 45 s, and three silent drops in a row end the redialling.
+- Paths: a direct path has to earn a move, a silence is judged by its round trip, and a LAN or Tailscale session is carried onto the relay.
+- Copied secrets are hidden and never kept. The clipboard history is sealed.
+- Forgetting a computer asks it to unpair, now or when it is next on this network, and erases everything kept about it.
+- Pairings, server keys and settings that cannot be read are never treated as empty or written over.
+- Files on a server are saved through a second file. A frame is held to 64 KiB until the computer has proved itself.
+- One plan standing, with an unknown state, drives the tour, the offers and the relay limits.
+
+Windows host, done: chat queue and plan approval, the direct path echo, refusing phones while the paired list cannot be read, unpairing
+from the phone, one phone at a time with takeover, the mark on copied secrets, a clean quit, repair data from measured loss, the current rate
+governor, and spaced keyframes.
+
+Known differences from Apple:
+
+- Android asks for the relay route when the move starts, not ahead of it, so a carry costs one signalling round trip more.
+- Handover reports are not sent, since Android has no analytics yet.
+- After a carry the quality ceiling shown is the relay's, but the rate asked for changes only at the next quality change.
+- Windows does not yet know spending caps, holding the queue at a cap, or the alert preference.
+
+### To check on devices
+
+- [ ] Android to the Mac: leave the Wi-Fi during a session. The picture returns over the relay without a new connection.
+- [ ] Android: copy a password in a password manager on the Mac. The phone shows it as hidden and the history does not list it.
+- [ ] Android: Forget a connected Mac, then an offline one. Each Mac stops listing the phone, the second once both are on one network.
+- [ ] Android: finish the tour in aeroplane mode. It does not end on a paywall.
+- [ ] Android: save a file on an SSH server and cut the network halfway. The old file is still whole.
+- [ ] Windows: send two chat messages in a row from an iPhone. The second waits, then runs.
+- [ ] Windows: start on the relay with the phone on the same network. The session moves to a direct path.
+- [ ] Windows: connect a second paired phone. It is refused, and Take over moves the session to it.
+- [ ] Windows: hold a key from the phone and choose Quit in the tray. The key is released and the phone redials at once.
+- [ ] Windows: copy a password in a password manager. The phone shows it as hidden.
