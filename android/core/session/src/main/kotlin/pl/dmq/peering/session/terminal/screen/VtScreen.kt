@@ -119,7 +119,8 @@ class VtScreen(columns: Int = 80, rows: Int = 24) : TerminalEmulator {
                 clear(0, column, row)
                 for (above in 0 until row) clear(0, columns - 1, above)
             }
-            2 -> clearScreen()
+            // The cursor stays: a program that wants it home sends `CSI H` as well.
+            2 -> grid = Array(rows) { blankRow() }
             3 -> {
                 history.clear()
                 styledHistory.clear()

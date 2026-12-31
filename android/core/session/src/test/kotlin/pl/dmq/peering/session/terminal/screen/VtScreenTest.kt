@@ -66,11 +66,10 @@ class VtScreenTest {
     }
 
     @Test
-    fun eraseDisplayClearsEverythingAndHomesTheCursor() {
+    fun clearingTheWholeScreenLeavesTheCursorWhereItWas() {
         val screen = VtScreen(10, 3)
-        screen.write("one\r\ntwo\u001B[2J")
-        assertEquals(0, screen.snapshot().cursorLine)
-        assertTrue(screen.snapshot().lines.all { it.runs.isEmpty() })
+        screen.write("one\r\ntwo\r\nab\u001B[2Jc")
+        assertEquals(listOf("", "", "  c"), screen.texts())
     }
 
     @Test
