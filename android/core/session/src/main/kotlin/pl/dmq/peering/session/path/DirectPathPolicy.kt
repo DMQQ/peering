@@ -7,12 +7,15 @@ import pl.dmq.peering.session.relay.DirectPathState
 /**
  * Decides what a relayed QUIC session does about a path straight to the computer: when to ask the relay where it is, what to
  * knock on or probe, when to move onto a validated path and when to fall back. Pure; times are monotonic seconds.
- * [startsOnRelay] is false for a mover whose [relay] route is new and not yet moved onto.
+ * [startsOnRelay] is false for a mover whose [relay] route is new and not yet moved onto; [leftSilent] says the path it leaves
+ * had stopped answering, so the relay is held and that path rests.
  */
 internal class DirectPathPolicy(
     val relay: PeerAddress,
     startsOnRelay: Boolean = true,
+    private val leftSilent: Boolean = false,
     private val onTailnet: Boolean = false,
+    private val standing: PathStanding = PathStanding(),
     now: Double,
 ) {
     private val schedule = DirectPathSchedule(now)
@@ -29,6 +32,12 @@ internal class DirectPathPolicy(
     private var relayPending = !startsOnRelay
     private var fellBackAt: Double? = null
     private var lastRenewAt: Double? = null
+    /** The round trip of the path the connection is on, null while unmeasured. */
+    private var inUseRoundTrip: Double? = null
+
+    /** The path the connection was on when a new relay route was asked for. */
+    private var carriedFrom: PeerAddress? = null
+
     /** Whether the fast rounds were restarted for a newly named address; once, since a NAT may name a new port on every ask. */
     private var hurried = false
     private val startedAt = now
@@ -50,6 +59,15 @@ internal class DirectPathPolicy(
         return announced.map { it.address }.filter { it != current && beats(it, current) }
     }
 
+    /** What the connection measures on the path it is on, told before each look at the candidates. */
+    fun pathInUse(peer: PeerAddress, roundTrip: Double?) {
+        // Zero is a path not measured yet, not a fast one.
+        inUseRoundTrip = roundTrip?.takeIf { it > 0 }
+        if (relayPending && peer != relay) carriedFrom = peer
+    }
+
+    fun blocker(address: PeerAddress, now: Double): PathStanding.Blocker? = standing.blocker(address, kindOf(address), inUseRoundTrip, now)
+
     /** The move back to the relay is under way, so the silence it causes is not a dead computer. */
     fun isMovingToRelay(now: Double): Boolean {
         if (relayPending) return now - startedAt < MOVE_ALLOWANCE
@@ -61,7 +79,7 @@ internal class DirectPathPolicy(
     fun checkPath(now: Double, silence: Double?): List<PathAction> {
         if (relayPending) return emptyList()
         val actions = mutableListOf<PathAction>()
-        if (direct != null && silence != null && silence > SILENCE_BEFORE_FALLBACK) actions += fallBack(now)
+        if (direct != null && silence != null && silence > CarryOverPolicy.silenceBeforeCarrying(inUseRoundTrip)) actions += fallBack(now)
         val fellBack = fellBackAt
         if (direct == null && fellBack != null && silence != null &&
             silence > RELAY_STILL_SILENT_AFTER_FALLBACK && now - fellBack >= RELAY_STILL_SILENT_AFTER_FALLBACK
@@ -89,7 +107,7 @@ internal class DirectPathPolicy(
         if (direct == null && schedule.asksRelayForPeerAddress(knowsPeer = lastKnownPeer != null)) actions += PathAction.AskRelay
         // The computer's NAT is opened toward the phone's public address only: a local one needs no knock.
         lastKnownPeer?.takeIf { direct == null }?.let { actions += PathAction.Knock(it) }
-        actions += probes.next(targets, now)
+        actions += probesOrQuestions(targets, now)
         schedule.probeSent()
         if (direct == null && !verdictGiven && schedule.verdictIsDue(now)) {
             verdictGiven = true
@@ -98,10 +116,28 @@ internal class DirectPathPolicy(
         return actions
     }
 
-    /** An answer from [address]: the first one for it starts the real validation. */
-    fun echoAnswered(address: PeerAddress, now: Double): List<PathAction> {
+    /** Only an address that has earned the move is probed: a silent one would stall the live path. */
+    private fun probesOrQuestions(targets: List<PeerAddress>, now: Double): List<PathAction> =
+        targets.filter { probes.isFree(it, now) }.map { address ->
+            if (blocker(address, now) == null) {
+                probe(address)
+            } else {
+                standing.asked(address, now)
+                PathAction.Echo(address)
+            }
+        }
+
+    private fun probe(address: PeerAddress): PathAction {
+        probes.started(address)
+        return PathAction.Probe(address)
+    }
+
+    /** An answer from [address], [roundTrip] after its question: validation starts once the address has earned the move, which outside a hold-down is its first answer. */
+    fun echoAnswered(address: PeerAddress, now: Double, roundTrip: Double? = null): List<PathAction> {
         if (relayPending) return emptyList()
-        return probes.answered(address, now, wanted = address in worthProbing())
+        standing.answered(address, roundTrip, now)
+        val wanted = address in worthProbing() && !probes.failedRecently(address, now) && probes.isFree(address, now)
+        return if (wanted && blocker(address, now) == null) listOf(probe(address)) else emptyList()
     }
 
     /** quiche would not start validating [address], so it goes back to waiting for its turn. */
@@ -131,16 +167,18 @@ internal class DirectPathPolicy(
         announced = next
     }
 
-    fun validated(peer: PeerAddress): List<PathAction> {
+    fun validated(peer: PeerAddress, now: Double): List<PathAction> {
         if (relayPending) {
             if (peer != relay) return emptyList()
             relayPending = false
+            if (leftSilent) standing.wentSilent(carriedFrom, now)
             return listOf(PathAction.Migrate(relay), PathAction.OnPath(PathKind.RELAY))
         }
         if (peer == relay) return emptyList()
         probes.settled(peer)
-        if (!beats(peer, direct)) return emptyList()
+        if (!beats(peer, direct) || standing.restriction(peer, kindOf(peer), now) != null) return emptyList()
         direct = peer
+        standing.movedOntoDirectPath(now)
         return listOf(PathAction.Migrate(peer), PathAction.Report(DirectPathState.Open(peer)), PathAction.OnPath(kindOf(peer)))
     }
 
@@ -156,7 +194,10 @@ internal class DirectPathPolicy(
     }
 
     fun closed(peer: PeerAddress, now: Double): List<PathAction> {
-        if (peer != direct && peer != relay) probes.failed(peer, now)
+        if (peer != direct && peer != relay) {
+            probes.failed(peer, now)
+            standing.forget(peer)
+        }
         return if (peer == direct) fallBack(now) else emptyList()
     }
 
@@ -164,6 +205,7 @@ internal class DirectPathPolicy(
     fun networkChanged(now: Double): List<PathAction> {
         schedule.restart(now)
         probes.clear()
+        standing.networkChanged()
         hurried = false
         fellBackAt = null
         verdictGiven = false
@@ -177,7 +219,8 @@ internal class DirectPathPolicy(
     private fun fallBack(now: Double): List<PathAction> {
         val left = direct ?: return emptyList()
         direct = null
-        probes.forget(left)
+        probes.settled(left)
+        standing.wentSilent(left, now)
         fellBackAt = now
         lastRefresh = now
         return listOf(PathAction.RefreshRelayBinding, PathAction.Migrate(relay), PathAction.OnPath(PathKind.RELAY))
@@ -190,7 +233,6 @@ internal class DirectPathPolicy(
     }
 
     companion object {
-        const val SILENCE_BEFORE_FALLBACK = 1.5
         const val RELAY_REFRESH_INTERVAL = 10.0
         const val DIRECT_CHECK_INTERVAL = 0.25
         const val RELAY_STILL_SILENT_AFTER_FALLBACK = 1.5

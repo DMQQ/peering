@@ -76,7 +76,7 @@ internal class ConnectedLink(
     private val liveness = LivenessMonitor(clock)
     private val pictureCount = AtomicLong()
     private val readyAtSeconds = clock.monotonicSeconds()
-    private val silence = SilenceWatch(clock, liveness, readyAtSeconds)
+    private val silence = SilenceWatch(clock, liveness, readyAtSeconds) { route.transport.pathReading }
     private val descriptionAsk = DescriptionAsk(clock, mark, ::requestKeyframe)
     val commands = SessionCommands(hello)
     val hostSound = HostSoundRequest(commands::offer)

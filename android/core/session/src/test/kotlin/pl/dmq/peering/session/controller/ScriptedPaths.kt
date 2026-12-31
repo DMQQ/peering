@@ -1,8 +1,10 @@
 package pl.dmq.peering.session.controller
 
 import pl.dmq.peering.session.ports.DirectPaths
+import pl.dmq.peering.session.ports.EchoReply
 import pl.dmq.peering.session.ports.PathChange
 import pl.dmq.peering.session.ports.PathDriver
+import pl.dmq.peering.session.ports.PathInUse
 import pl.dmq.peering.session.ports.PathSockets
 import pl.dmq.peering.session.ports.PeerAddress
 
@@ -10,7 +12,7 @@ import pl.dmq.peering.session.ports.PeerAddress
 class ScriptedPaths : DirectPaths, PathSockets {
     private val posted = mutableListOf<() -> Unit>()
     private var driver: PathDriver? = null
-    private val replies = mutableListOf<PeerAddress>()
+    private val replies = mutableListOf<EchoReply>()
 
     /** What was sent and done on the sockets, in order. */
     val done = mutableListOf<String>()
@@ -19,6 +21,7 @@ class ScriptedPaths : DirectPaths, PathSockets {
     override var silence: Double? = 0.0
     override var localPort = 40_000
     var hasNetwork = true
+    override var pathInUse: PathInUse? = null
 
     override var relay: PeerAddress? = PeerAddress("198.51.100.1", 4500)
     var relayToken: ByteArray? = null
@@ -48,9 +51,9 @@ class ScriptedPaths : DirectPaths, PathSockets {
         driver?.drive(this, now)
     }
 
-    /** [address] answers the echo. */
-    fun answers(address: PeerAddress, now: Double) {
-        replies += address
+    /** [address] answers the echo, [roundTrip] seconds after the question. */
+    fun answers(address: PeerAddress, now: Double, roundTrip: Double = 0.02) {
+        replies += EchoReply(address, roundTrip)
         turn(now)
     }
 
@@ -64,7 +67,7 @@ class ScriptedPaths : DirectPaths, PathSockets {
         done += "echo ${address.host}"
     }
 
-    override fun takeEchoReplies(): List<PeerAddress> = replies.toList().also { replies.clear() }
+    override fun takeEchoReplies(): List<EchoReply> = replies.toList().also { replies.clear() }
 
     override fun knock(address: PeerAddress) {
         done += "knock ${address.host}"

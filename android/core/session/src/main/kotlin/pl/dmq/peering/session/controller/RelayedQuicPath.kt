@@ -10,6 +10,7 @@ import pl.dmq.peering.session.history.SessionRecord
 import pl.dmq.peering.session.path.DirectPathMover
 import pl.dmq.peering.session.path.HostCandidates
 import pl.dmq.peering.session.path.PathKind
+import pl.dmq.peering.session.path.PathStanding
 import pl.dmq.peering.session.path.PathUpdate
 import pl.dmq.peering.session.ports.DirectPaths
 import pl.dmq.peering.session.ports.PeerAddress
@@ -80,7 +81,7 @@ internal class RelayedQuicPath(
     private suspend fun startMover(startsOnRelay: Boolean) {
         val onTailnet = HostCandidates.onTailnet(ports.phoneAddresses().interfaces)
         lateinit var next: DirectPathMover
-        next = DirectPathMover(startsOnRelay, onTailnet) { updates.trySend(next to it) }
+        next = DirectPathMover(startsOnRelay, onTailnet, mover?.standing ?: PathStanding()) { updates.trySend(next to it) }
         // Told before the connection's thread has it.
         next.announced(announced)
         mover?.lastKnownPeer?.let(next::remember)

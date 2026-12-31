@@ -14,6 +14,7 @@ import kotlinx.coroutines.withTimeout
 import pl.dmq.peering.session.ports.ControlTransport
 import pl.dmq.peering.session.ports.DirectPaths
 import pl.dmq.peering.session.ports.PathDriver
+import pl.dmq.peering.session.ports.PathReading
 import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.FrameDecoder
@@ -65,6 +66,8 @@ class QuicControlTransport private constructor(
 
     /** The link's measurements, for the session to adapt to and report. */
     fun pathSample(): PathSample? = link.pathSample()
+
+    override val pathReading: PathReading get() = link.pathReading()
 
     /** What to call when the path a move went onto validates. */
     @Volatile

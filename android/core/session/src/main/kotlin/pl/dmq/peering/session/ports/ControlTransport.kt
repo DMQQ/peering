@@ -2,6 +2,9 @@ package pl.dmq.peering.session.ports
 
 import kotlinx.coroutines.flow.Flow
 
+/** Seconds since any packet arrived and the measured round trip, each null before the first. */
+class PathReading(val quietForSeconds: Double?, val roundTripSeconds: Double?)
+
 /** The TLS byte stream carrying the control connection. Frames are cut by the caller, not by the transport. */
 interface ControlTransport {
     /** Writes [bytes] to the connection. Throws when the connection is gone. */
@@ -39,6 +42,9 @@ interface ControlTransport {
 
     /** Puts a packet the peer must acknowledge on the wire, which its code never sees. Only a QUIC connection can. */
     fun keepAlive() {}
+
+    /** What the connection measures of the path it is on; null for one that counts no packets. */
+    val pathReading: PathReading? get() = null
 
     /** Moving between the relay and a straight path; null for a connection that cannot. */
     val directPaths: DirectPaths? get() = null

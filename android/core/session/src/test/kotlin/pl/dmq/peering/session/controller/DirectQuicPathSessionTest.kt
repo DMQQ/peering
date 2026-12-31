@@ -31,8 +31,6 @@ import pl.dmq.peering.wire.WireJson
 
 /** A relayed QUIC session against the scripted Mac, moved onto a straight path and back without a second dial. */
 class DirectQuicPathSessionTest {
-    private val macLan = PeerAddress("192.168.1.20", 51515)
-
     @Test
     fun theHelloOffersToProbeAndThePhoneAnnouncesItsIpv6Addresses() = runTest {
         val rig = relayRig()
@@ -113,7 +111,7 @@ class DirectQuicPathSessionTest {
         val rig = relayRig()
         connect(rig)
         val paths = moveToLan(rig)
-        grant(rig, token = 9)
+        rig.grantRoute(token = 9)
 
         rig.controller.networkChanged()
         paths.turn(1.0)
@@ -139,7 +137,7 @@ class DirectQuicPathSessionTest {
             mac = ScriptedMac(quic = true, movable = true),
             nobodyDiscovered = true,
         )
-        grant(rig, token = 1)
+        rig.grantRoute(token = 1)
         rig.controller.connect()
         advanceTimeBy(4_000)
         runCurrent()
@@ -170,50 +168,5 @@ class DirectQuicPathSessionTest {
         settle()
         assertEquals(1, rig.mac.connections.single().networkFollows)
         assertFalse("new socket" in paths.done)
-    }
-
-    /** Past the link's next tick, which publishes what changed. */
-    private fun TestScope.publish() {
-        advanceTimeBy(300)
-        runCurrent()
-    }
-
-    private fun TestScope.relayRig(): ControllerRig = ControllerRig(
-        backgroundScope,
-        testScheduler,
-        ConnectTarget.Relay(ScriptedPairingHost.HOST_ID),
-        mac = ScriptedMac(declare = { it.copy(acceptsClientCandidates = true) }, quic = true, movable = true),
-    )
-
-    private suspend fun TestScope.connect(rig: ControllerRig) {
-        if (rig.target is ConnectTarget.Relay) grant(rig, token = 1)
-        rig.controller.connect()
-        settle()
-    }
-
-    private suspend fun TestScope.moveToLan(rig: ControllerRig): ScriptedPaths {
-        val connection = rig.mac.connections.single()
-        val paths = checkNotNull(connection.directPaths)
-        val announced = WireJson.encodeToString(DirectCandidates.serializer(), DirectCandidates(listOf("192.168.1.20:51515")))
-        connection.deliver(Frame(MessageKind.DirectCandidates, announced.toByteArray()))
-        settle()
-        paths.turn(0.0)
-        paths.answers(macLan, 0.1)
-        paths.validates(macLan)
-        publish()
-        return paths
-    }
-
-    private fun grant(rig: ControllerRig, token: Int) {
-        rig.signalling.reply(
-            RelayServerMessage.SessionReady(
-                controlHost = "control.example",
-                controlPort = 4431,
-                videoHost = "video.example",
-                videoPort = 4500,
-                controlToken = pl.dmq.peering.wire.Token(ByteArray(16) { 1 }),
-                videoToken = pl.dmq.peering.wire.Token(ByteArray(16) { token.toByte() }),
-            ),
-        )
     }
 }

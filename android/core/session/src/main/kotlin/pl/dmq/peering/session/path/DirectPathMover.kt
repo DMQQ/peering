@@ -14,6 +14,8 @@ import kotlin.math.min
 class DirectPathMover(
     private val startsOnRelay: Boolean,
     private val onTailnet: Boolean,
+    /** What was learnt about the computer's addresses, shared with the mover that replaces this one: a new route must not wipe a path's rest. */
+    internal val standing: PathStanding = PathStanding(),
     private val onUpdate: (PathUpdate) -> Unit,
 ) : PathDriver {
     private var policy: DirectPathPolicy? = null
@@ -66,7 +68,7 @@ class DirectPathMover(
         val policy = policy ?: return
         val address = canonical(peer)
         val actions = when (change) {
-            PathChange.VALIDATED -> policy.validated(address)
+            PathChange.VALIDATED -> policy.validated(address, now)
             PathChange.FAILED_VALIDATION -> policy.failedValidation(address, now)
             PathChange.CLOSED -> policy.closed(address, now)
         }
@@ -82,7 +84,11 @@ class DirectPathMover(
             nextTickAt = now
             perform(policy.networkChanged(now), sockets, policy)
         }
-        for (address in sockets.takeEchoReplies()) perform(policy.echoAnswered(canonical(address), now), sockets, policy)
+        val replies = sockets.takeEchoReplies()
+        if (replies.isNotEmpty() || now >= min(nextTickAt, nextWatchAt)) {
+            sockets.pathInUse?.let { policy.pathInUse(canonical(it.peer), it.roundTripSeconds) }
+        }
+        for (reply in replies) perform(policy.echoAnswered(canonical(reply.address), now, reply.roundTripSeconds), sockets, policy)
         if (now >= nextTickAt) {
             perform(policy.tick(now, sockets.silence), sockets, policy)
             nextTickAt = now + policy.interval
@@ -97,7 +103,7 @@ class DirectPathMover(
 
     private fun start(sockets: PathSockets, now: Double): DirectPathPolicy? {
         val relay = sockets.relay ?: return null
-        return DirectPathPolicy(canonical(relay), startsOnRelay, onTailnet, now).also {
+        return DirectPathPolicy(canonical(relay), startsOnRelay, onTailnet = onTailnet, standing = standing, now = now).also {
             it.announcedAddresses(announced)
             remembered?.let(it::remember)
             policy = it
@@ -129,7 +135,7 @@ class DirectPathMover(
     private fun probe(address: PeerAddress, sockets: PathSockets, policy: DirectPathPolicy) {
         // quiche raises Validated once, so probing a path it already validated would never answer.
         if (sockets.isValidated(address)) {
-            perform(policy.validated(address), sockets, policy)
+            perform(policy.validated(address, now), sockets, policy)
         } else if (!sockets.probe(address)) {
             policy.probeRefused(address, now)
             if (!reportedRefusal) onUpdate(PathUpdate.ProbeRefused(sockets.spareIds))

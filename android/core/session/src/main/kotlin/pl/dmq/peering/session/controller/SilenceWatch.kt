@@ -1,10 +1,12 @@
 package pl.dmq.peering.session.controller
 
 import java.util.concurrent.atomic.AtomicReference
-import pl.dmq.peering.session.connection.CarryOverPolicy
 import pl.dmq.peering.session.connection.ControlSilence
 import pl.dmq.peering.session.connection.LivenessMonitor
+import pl.dmq.peering.session.connection.MoveWatch
+import pl.dmq.peering.session.connection.PathEvidence
 import pl.dmq.peering.session.ports.Clock
+import pl.dmq.peering.session.ports.PathReading
 
 /**
  * Judges the quiet of one link's control channel. [noteMove] and [notePicture] are called from other threads than
@@ -14,6 +16,7 @@ internal class SilenceWatch(
     private val clock: Clock,
     private val liveness: LivenessMonitor,
     private val readyAtSeconds: Double,
+    private val pathReading: () -> PathReading? = { null },
 ) {
     enum class Outcome { Healthy, Quiet, MoveUnanswered }
 
@@ -23,20 +26,16 @@ internal class SilenceWatch(
     @Volatile
     private var previousCheckAtSeconds: Double? = null
 
-    /** The answer window of a move that has not started its clock yet: the clock starts at the next check, once the new socket is up. */
-    @Volatile
-    private var pendingMoveWindowSeconds: Double? = null
+    private class FollowedMove(val ontoRelay: Boolean, val sinceSeconds: Double)
 
-    private class AwaitingValidation(val windowSeconds: Double, val sinceSeconds: Double)
+    /** A move that has not started its clock yet: the clock starts at the next check, once the new socket is up. */
+    @Volatile
+    private var pendingMove: FollowedMove? = null
 
     /** A move whose clock waits for the transport to say the new path validated; the link thread and the tick both take it. */
-    private val awaitingValidation = AtomicReference<AwaitingValidation?>(null)
+    private val awaitingValidation = AtomicReference<FollowedMove?>(null)
 
-    @Volatile
-    private var movedAtSeconds: Double? = null
-
-    @Volatile
-    private var moveWindowSeconds = CarryOverPolicy.ANSWER_AFTER_MOVE_SECONDS
+    private val moves = AtomicReference(MoveWatch())
 
     @Volatile
     var lastPictureAtSeconds: Double? = null
@@ -48,14 +47,25 @@ internal class SilenceWatch(
 
     /** The connection moved onto the phone's new network. The window depends on whether it went onto the relay or a direct path. */
     fun noteMove(ontoRelay: Boolean, awaitsValidation: Boolean) {
-        val window = CarryOverPolicy.answerWindowSeconds(ontoDirectPath = !ontoRelay)
-        if (awaitsValidation) awaitingValidation.set(AwaitingValidation(window, clock.monotonicSeconds())) else pendingMoveWindowSeconds = window
+        val move = FollowedMove(ontoRelay, clock.monotonicSeconds())
+        if (awaitsValidation) awaitingValidation.set(move) else pendingMove = move
+    }
+
+    /**
+     * The connection moved between the relay and a direct path. A move back to the relay is a new path to judge, and so is one
+     * made before the last was answered: the silence that caused it must not end the session before the move has had its turn.
+     */
+    fun moved(ontoRelay: Boolean, arms: Boolean) {
+        val reply = liveness.lastPongAtSeconds
+        val now = clock.monotonicSeconds()
+        val before = moves.getAndUpdate { it.moved(ontoRelay, arms, reply, now) }
+        if (ontoRelay || before.isAwaitingReply(reply)) liveness.resetSilence()
     }
 
     /** The move did not happen after all (the connection refused it), so no answer is owed. */
     fun cancelMove() {
         awaitingValidation.set(null)
-        pendingMoveWindowSeconds = null
+        pendingMove = null
     }
 
     /** The moved path validated: the answer clock starts now, since a path that has not validated cannot be asked anything. */
@@ -63,9 +73,20 @@ internal class SilenceWatch(
         startClock(awaitingValidation.getAndSet(null) ?: return, clock.monotonicSeconds())
     }
 
-    private fun startClock(move: AwaitingValidation, now: Double) {
-        moveWindowSeconds = move.windowSeconds
-        movedAtSeconds = now
+    private fun startClock(move: FollowedMove, now: Double) {
+        val reply = liveness.lastPongAtSeconds
+        moves.updateAndGet { it.moved(move.ontoRelay, arms = true, reply, now) }
+    }
+
+    /** The slower of the two round trips: a pong that needed a retransmission is how long this path takes to answer. */
+    private fun evidence(now: Double): PathEvidence {
+        val reading = pathReading()
+        val answered = liveness.smoothedLatencyMillis()?.let { it / MILLIS_PER_SECOND }
+        return PathEvidence(
+            transportQuietFor = reading?.quietForSeconds,
+            roundTrip = listOfNotNull(answered, reading?.roundTripSeconds).maxOrNull(),
+            settledFor = now - readyAtSeconds,
+        )
     }
 
     /** Whether the control channel has been quiet long enough that taps may be going nowhere, though a moving picture can hide a short gap. */
@@ -94,13 +115,7 @@ internal class SilenceWatch(
             now = now,
         )
         previousCheckAtSeconds = now
-        val moveUnanswered = CarryOverPolicy.moveWentUnanswered(
-            movedAt = movedAtSeconds,
-            restartedAt = liveness.restartedAtSeconds,
-            lastReplyAt = liveness.lastPongAtSeconds,
-            now = now,
-            windowSeconds = moveWindowSeconds,
-        )
+        val moveUnanswered = moves.get().wentUnanswered(liveness.restartedAtSeconds, liveness.lastPongAtSeconds, evidence(now), now)
         return when {
             moveUnanswered -> Outcome.MoveUnanswered
             verdict == ControlSilence.Verdict.Expired -> Outcome.Quiet
@@ -116,17 +131,17 @@ internal class SilenceWatch(
 
     private fun startMoveClock(now: Double) {
         // A path that never validates (quiche's failed validation is not reported) must not leave the move unjudged.
-        awaitingValidation.get()?.let { move ->
-            if (now - move.sinceSeconds >= VALIDATION_GRACE_SECONDS && awaitingValidation.compareAndSet(move, null)) startClock(move, now)
+        awaitingValidation.get()?.let { waiting ->
+            if (now - waiting.sinceSeconds >= VALIDATION_GRACE_SECONDS && awaitingValidation.compareAndSet(waiting, null)) startClock(waiting, now)
         }
-        val window = pendingMoveWindowSeconds ?: return
-        pendingMoveWindowSeconds = null
-        moveWindowSeconds = window
-        movedAtSeconds = now
+        val move = pendingMove ?: return
+        pendingMove = null
+        startClock(move, now)
     }
 
     private companion object {
         /** How long a move may wait to see its path validated before it is judged as if it had. */
         const val VALIDATION_GRACE_SECONDS = 3.0
+        const val MILLIS_PER_SECOND = 1000
     }
 }

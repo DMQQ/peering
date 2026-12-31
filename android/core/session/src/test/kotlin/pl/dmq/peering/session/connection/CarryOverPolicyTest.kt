@@ -39,16 +39,45 @@ class CarryOverPolicyTest {
 
     @Test
     fun aMoveOffTheRelayThatTheHostNeverAnswersIsGivenUpAfterTwoSeconds() {
-        val window = CarryOverPolicy.answerWindowSeconds(ontoDirectPath = true)
+        val floor = CarryOverPolicy.ANSWER_AFTER_DIRECT_MOVE_SECONDS
 
-        assertEquals(CarryOverPolicy.ANSWER_AFTER_DIRECT_MOVE_SECONDS, window, 0.0)
-        assertFalse(CarryOverPolicy.moveWentUnanswered(10.4, null, 10.2, now = 12.3, windowSeconds = window))
-        assertTrue(CarryOverPolicy.moveWentUnanswered(10.4, null, 10.2, now = 12.5, windowSeconds = window))
-        assertFalse(CarryOverPolicy.moveWentUnanswered(10.4, null, 11.0, now = 30.0, windowSeconds = window))
+        assertFalse(CarryOverPolicy.moveWentUnanswered(10.4, null, 10.2, now = 12.3, floorSeconds = floor))
+        assertTrue(CarryOverPolicy.moveWentUnanswered(10.4, null, 10.2, now = 12.5, floorSeconds = floor))
+        assertFalse(CarryOverPolicy.moveWentUnanswered(10.4, null, 11.0, now = 30.0, floorSeconds = floor))
     }
 
     @Test
-    fun aMoveOntoTheRelayUsesTheShorterWait() {
-        assertEquals(CarryOverPolicy.ANSWER_AFTER_MOVE_SECONDS, CarryOverPolicy.answerWindowSeconds(ontoDirectPath = false), 0.0)
+    fun theWaitIsThePathsFloorOrTheNextPingAndTwoRoundTripsAndNeverOverFourSeconds() {
+        assertEquals(1.2, CarryOverPolicy.answerWindow(1.2, null), 0.0)
+        assertEquals(1.2, CarryOverPolicy.answerWindow(1.2, 0.05), 0.0)
+        assertEquals(1.8, CarryOverPolicy.answerWindow(1.2, 0.4), 0.001)
+        assertEquals(2.0, CarryOverPolicy.answerWindow(2.0, 0.4), 0.0)
+        assertEquals(4.0, CarryOverPolicy.answerWindow(2.0, 2.5), 0.0)
+    }
+
+    @Test
+    fun aPathThatDeliversPacketsButNoReplyIsGivenFourSecondsOneThatDeliversNothingOnlyItsWindow() {
+        fun unanswered(now: Double, quietFor: Double) = CarryOverPolicy.moveWentUnanswered(
+            100.0, null, 99.0, now, floorSeconds = 2.0, evidence = PathEvidence(transportQuietFor = quietFor, roundTrip = 0.1),
+        )
+        assertFalse(unanswered(102.5, quietFor = 0.2))
+        assertTrue(unanswered(102.5, quietFor = 2.5))
+        assertFalse(unanswered(103.9, quietFor = 0.2))
+        assertTrue(unanswered(104.0, quietFor = 0.2))
+    }
+
+    @Test
+    fun aReplySinceTheFirstOfSeveralMovesAnswersThemAll() {
+        assertFalse(CarryOverPolicy.moveWentUnanswered(100.5, null, 100.2, now = 130.0, floorSeconds = 2.0, beganAt = 100.0))
+        assertTrue(CarryOverPolicy.moveWentUnanswered(100.5, null, 99.9, now = 130.0, floorSeconds = 2.0, beganAt = 100.0))
+    }
+
+    @Test
+    fun theSilenceAllowedGrowsWithTheRoundTripFromTheLansOneAndAHalfSecondsToFour() {
+        assertEquals(1.5, CarryOverPolicy.silenceBeforeCarrying(null), 0.0)
+        assertEquals(1.5, CarryOverPolicy.silenceBeforeCarrying(0.005), 0.0)
+        assertEquals(1.5, CarryOverPolicy.silenceBeforeCarrying(0.125), 0.0)
+        assertEquals(2.68, CarryOverPolicy.silenceBeforeCarrying(0.42), 0.001)
+        assertEquals(4.0, CarryOverPolicy.silenceBeforeCarrying(3.5), 0.0)
     }
 }

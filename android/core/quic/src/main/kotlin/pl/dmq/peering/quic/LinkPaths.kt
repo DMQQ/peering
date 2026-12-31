@@ -3,8 +3,10 @@ package pl.dmq.peering.quic
 import java.net.InetSocketAddress
 import java.security.SecureRandom
 import pl.dmq.peering.session.path.DirectProbe
+import pl.dmq.peering.session.ports.EchoReply
 import pl.dmq.peering.session.ports.PathChange
 import pl.dmq.peering.session.ports.PathDriver
+import pl.dmq.peering.session.ports.PathInUse
 import pl.dmq.peering.session.ports.PathSockets
 import pl.dmq.peering.session.ports.PeerAddress
 
@@ -12,11 +14,13 @@ import pl.dmq.peering.session.ports.PeerAddress
 internal class LinkPaths(private val sockets: LinkSockets, private val handle: () -> Long) : PathSockets {
     var driver: PathDriver? = null
     private val random = SecureRandom()
-    private var lastHeardNanos: Long? = null
-    private val replies = mutableSetOf<PeerAddress>()
+    @Volatile private var lastHeardNanos: Long? = null
+    private val replies = mutableListOf<EchoReply>()
+
+    private class Question(val bytes: ByteArray, val sentNanos: Long)
 
     /** The last few questions per address: one goes every quarter second and a slow round trip answers an earlier one. */
-    private val questions = mutableMapOf<InetSocketAddress, ArrayDeque<ByteArray>>()
+    private val questions = mutableMapOf<InetSocketAddress, ArrayDeque<Question>>()
 
     fun heard() {
         lastHeardNanos = System.nanoTime()
@@ -27,7 +31,10 @@ internal class LinkPaths(private val sockets: LinkSockets, private val handle: (
         if (length == 0 || packet[0] != 0.toByte()) return false
         val answer = packet.copyOf(length)
         if (!DirectProbe.isReply(answer)) return false
-        if (questions[from]?.any { DirectProbe.answers(answer, it) } == true) replies += from.peer()
+        val asked = questions[from] ?: return true
+        val question = asked.firstOrNull { DirectProbe.answers(answer, it.bytes) } ?: return true
+        asked -= question
+        replies += EchoReply(from.peer(), (System.nanoTime() - question.sentNanos) / NANOS)
         return true
     }
 
@@ -44,6 +51,14 @@ internal class LinkPaths(private val sockets: LinkSockets, private val handle: (
 
     override val relay: PeerAddress? get() = sockets.relay?.address?.peer()
 
+    override val pathInUse: PathInUse?
+        get() {
+            val peer = QuicNative.pathPeer(handle())?.let(::parse) ?: return null
+            val roundTripNanos = QuicNative.pathSample(handle())?.first() ?: return null
+            return PathInUse(peer.peer(), roundTripNanos / NANOS)
+        }
+
+    /** Read from the session's thread too. */
     override val silence: Double? get() = lastHeardNanos?.let { (System.nanoTime() - it) / NANOS }
 
     override val spareIds: Int get() = QuicNative.spareIds(handle())
@@ -52,12 +67,12 @@ internal class LinkPaths(private val sockets: LinkSockets, private val handle: (
         val to = address.socket() ?: return
         val question = DirectProbe.request { size -> ByteArray(size).also(random::nextBytes) }
         val asked = questions.getOrPut(to) { ArrayDeque() }
-        asked += question
+        asked += Question(question, System.nanoTime())
         if (asked.size > KEPT_QUESTIONS) asked.removeFirst()
         sockets.send(question, to)
     }
 
-    override fun takeEchoReplies(): List<PeerAddress> = replies.toList().also { replies.clear() }
+    override fun takeEchoReplies(): List<EchoReply> = replies.toList().also { replies.clear() }
 
     override fun knock(address: PeerAddress) {
         address.socket()?.let { sockets.send(ByteArray(1), it) }

@@ -203,6 +203,15 @@ pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_pathSample(env: JNIEn
     array.into_raw()
 }
 
+/// The `host:port` the path in use leads to, or null before it has been measured.
+#[no_mangle]
+pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_pathPeer<'a>(env: JNIEnv<'a>, _class: JClass, handle: jlong) -> JString<'a> {
+    match link(handle).and_then(|link| link.path_peer()) {
+        Some(peer) => env.new_string(peer).unwrap_or_default(),
+        None => JString::from(JObject::null()),
+    }
+}
+
 /// Moves sending to a new local address, for a phone that changed network. False when no connection id is left to move with.
 #[no_mangle]
 pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_migrateSource(mut env: JNIEnv, _class: JClass, handle: jlong, local: JString) -> jboolean {

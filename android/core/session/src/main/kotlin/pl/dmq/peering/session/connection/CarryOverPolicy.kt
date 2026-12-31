@@ -1,7 +1,16 @@
 package pl.dmq.peering.session.connection
 
-/** How long a move of the session onto another path may go unanswered before the session is replaced. Times are monotonic seconds. */
+import kotlin.math.max
+import kotlin.math.min
+
+/** When a session leaves the path it is on, and how long a move may go unanswered before the session is replaced. Times are monotonic seconds. */
 object CarryOverPolicy {
+    /** One missed answer and half of the next, with pings every second: the least any path is given. */
+    const val SILENCE_BEFORE_CARRYING_SECONDS = 1.5
+
+    /** The most any path is given, so a dead one is left well inside the session's own limit. */
+    const val LONGEST_SILENCE_BEFORE_CARRYING_SECONDS = 4.0
+
     /** How long a move may take before the silence it causes is judged as the computer's again. */
     const val MOVE_WINDOW_SECONDS = 6.0
 
@@ -18,22 +27,45 @@ object CarryOverPolicy {
      */
     const val ANSWER_AFTER_DIRECT_MOVE_SECONDS = 2.0
 
-    fun answerWindowSeconds(ontoDirectPath: Boolean): Double =
-        if (ontoDirectPath) ANSWER_AFTER_DIRECT_MOVE_SECONDS else ANSWER_AFTER_MOVE_SECONDS
+    /** However slow the path: four pings unanswered after a move is a control channel only a redial has cured. */
+    const val LONGEST_ANSWER_AFTER_MOVE_SECONDS = 4.0
+
+    /**
+     * How long a path whose answers take [roundTrip] may leave pings unanswered: the second between two pings and four round
+     * trips, which is one lost ping and its retransmission.
+     */
+    fun silenceBeforeCarrying(roundTrip: Double?): Double {
+        if (roundTrip == null) return SILENCE_BEFORE_CARRYING_SECONDS
+        return min(LONGEST_SILENCE_BEFORE_CARRYING_SECONDS, max(SILENCE_BEFORE_CARRYING_SECONDS, 1 + 4 * roundTrip))
+    }
+
+    /** The wait for the first reply after a move: the next ping leaves within a second and its answer takes a round trip, doubled for a path that has measured little. */
+    fun answerWindow(floorSeconds: Double, roundTrip: Double?): Double {
+        if (roundTrip == null) return floorSeconds
+        return min(LONGEST_ANSWER_AFTER_MOVE_SECONDS, max(floorSeconds, 1 + 2 * roundTrip))
+    }
 
     /**
      * Whether a move reached its new path but the host has not answered since, for long enough to give up and redial. Only a
-     * reply counts: a keyframe queued before the move can still arrive while its pongs never do, and such a session takes no
-     * input either. The wait runs from [restartedAt] when that is later: time the app spent frozen is not the host's silence.
+     * reply counts, one since [beganAt] when the move was the last of several: a keyframe queued before the move can still
+     * arrive while its pongs never do, and such a session takes no input either. Packets still arriving at the end of the wait
+     * are a path that answers late, so it runs on to [LONGEST_ANSWER_AFTER_MOVE_SECONDS]. The wait runs from [restartedAt] when
+     * that is later: time the app spent frozen is not the host's silence.
      */
     fun moveWentUnanswered(
         movedAt: Double?,
         restartedAt: Double?,
         lastReplyAt: Double?,
         now: Double,
-        windowSeconds: Double = ANSWER_AFTER_MOVE_SECONDS,
+        floorSeconds: Double = ANSWER_AFTER_MOVE_SECONDS,
+        beganAt: Double? = null,
+        evidence: PathEvidence = PathEvidence(),
     ): Boolean {
-        if (movedAt == null || (lastReplyAt ?: 0.0) >= movedAt) return false
-        return now - maxOf(movedAt, restartedAt ?: movedAt) >= windowSeconds
+        if (movedAt == null || (lastReplyAt ?: 0.0) >= (beganAt ?: movedAt)) return false
+        val waited = now - max(movedAt, restartedAt ?: movedAt)
+        val window = answerWindow(floorSeconds, evidence.roundTrip)
+        if (waited < window) return false
+        val delivering = evidence.transportQuietFor?.let { it < window } == true
+        return !delivering || waited >= LONGEST_ANSWER_AFTER_MOVE_SECONDS
     }
 }

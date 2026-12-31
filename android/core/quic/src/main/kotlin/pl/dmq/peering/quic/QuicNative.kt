@@ -37,6 +37,9 @@ internal object QuicNative {
     external fun close(handle: Long, reason: String)
     external fun closeReason(handle: Long): String?
     external fun pathSample(handle: Long): LongArray?
+
+    /** Where the path in use leads; null before it has been measured. */
+    external fun pathPeer(handle: Long): String?
     external fun migrateSource(handle: Long, local: String): Boolean
     external fun isPathValidated(handle: Long, local: String, peer: String): Boolean
     external fun probePath(handle: Long, local: String, peer: String): Boolean

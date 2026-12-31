@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
 import pl.dmq.peering.session.flows.ScriptedPairingHost
 import pl.dmq.peering.session.ports.ControlTransport
+import pl.dmq.peering.session.ports.PathReading
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.FrameDecoder
 import pl.dmq.peering.wire.FrameEncoder
@@ -75,6 +76,9 @@ class ScriptedMac(
         override val isQuic: Boolean = quic
 
         override val directPaths: ScriptedPaths? = if (movable) ScriptedPaths() else null
+
+        /** What its transport measures; a test sets it. */
+        override var pathReading: PathReading? = null
 
         var keepAlives = 0
             private set

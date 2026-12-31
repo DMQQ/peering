@@ -6,6 +6,7 @@ import java.nio.channels.Selector
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.TimeUnit
 import pl.dmq.peering.session.ports.PathDriver
+import pl.dmq.peering.session.ports.PathReading
 import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.wire.Frame
 
@@ -103,18 +104,10 @@ class QuicLink internal constructor(
     fun frameJudged(provesHost: Boolean) = post(Command.FrameJudged(provesHost))
 
     /** Puts a packet the peer must acknowledge on the wire; nothing reaches its code. */
-    fun keepAlive() {
-        if (finished) return
-        commands += Command.KeepAlive
-        selector.wakeup()
-    }
+    fun keepAlive() = post(Command.KeepAlive)
 
     /** Sends what is already queued, then ends the connection with [reason]. */
-    fun close(reason: String = "closed") {
-        if (finished) return
-        commands += Command.Close(reason)
-        selector.wakeup()
-    }
+    fun close(reason: String = "closed") = post(Command.Close(reason))
 
     /**
      * Moves the connection onto [channel], a socket on the phone's new network. The connection, its streams and its keys stay; only
@@ -151,6 +144,8 @@ class QuicLink internal constructor(
 
     /** The last measurement, taken a few times a second; null before the path has been measured. */
     fun pathSample(): PathSample? = sample
+
+    fun pathReading() = PathReading(paths.silence, sample?.roundTripNanos?.takeIf { it > 0 }?.let { it / 1e9 })
 
     val isFinished: Boolean get() = finished
 

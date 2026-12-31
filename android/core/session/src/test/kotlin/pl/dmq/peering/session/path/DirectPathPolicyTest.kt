@@ -19,7 +19,7 @@ class DirectPathPolicyTest {
         assertEquals(listOf(PathAction.Probe(PEER)), policy.echoAnswered(PEER, 0.0))
         assertEquals(
             listOf(PathAction.Migrate(PEER), PathAction.Report(DirectPathState.Open(PEER)), PathAction.OnPath(PathKind.PUNCHED)),
-            policy.validated(PEER),
+            policy.validated(PEER, 0.0),
         )
         assertEquals(PEER, policy.direct)
     }
@@ -27,14 +27,14 @@ class DirectPathPolicyTest {
     @Test
     fun theRelaysOwnPathValidatingIsNotADirectPath() {
         val policy = dialer()
-        assertTrue(policy.validated(RELAY).isEmpty())
+        assertTrue(policy.validated(RELAY, 0.0).isEmpty())
         assertNull(policy.direct)
     }
 
     @Test
     fun aDirectPathThatGoesSilentFallsBackToTheRelayAndTellsItWhereThePhoneIsFirst() {
         val policy = dialer()
-        policy.validated(PEER)
+        policy.validated(PEER, 0.0)
         assertTrue(policy.tick(0.0, 0.5).isEmpty())
         assertEquals(relayAgain, policy.tick(0.0, 3.0).take(3))
         assertNull(policy.direct)
@@ -44,7 +44,7 @@ class DirectPathPolicyTest {
     fun silenceIsWatchedBetweenProbeRounds() {
         val policy = dialer()
         policy.announcedAddresses(listOf(LAN_MAC))
-        policy.validated(PEER)
+        policy.validated(PEER, 0.0)
         repeat(DirectPathSchedule.FAST_ATTEMPTS + 1) { policy.tick(0.0, 0.0) }
         assertEquals(DirectPathSchedule.SLOW_INTERVAL, policy.interval, 0.0)
         assertEquals(relayAgain, policy.checkPath(0.0, 3.0).take(3))
@@ -54,7 +54,7 @@ class DirectPathPolicyTest {
     fun anAddressThatFailedValidationIsNotProbedAgainForAMinute() {
         val policy = dialer()
         policy.announcedAddresses(listOf(LAN_MAC))
-        policy.validated(PEER)
+        policy.validated(PEER, 0.0)
         assertEquals(listOf(PathAction.Echo(LAN_MAC)), policy.tick(0.0, 0.0))
         assertEquals(listOf(PathAction.Probe(LAN_MAC)), policy.echoAnswered(LAN_MAC, 0.0))
         policy.failedValidation(LAN_MAC, 0.0)
@@ -77,7 +77,7 @@ class DirectPathPolicyTest {
         val policy = dialer(startsOnRelay = false)
         policy.tick(0.0, null)
         assertTrue(policy.isMovingToRelay(1.0))
-        assertEquals(listOf(PathAction.Migrate(RELAY), PathAction.OnPath(PathKind.RELAY)), policy.validated(RELAY))
+        assertEquals(listOf(PathAction.Migrate(RELAY), PathAction.OnPath(PathKind.RELAY)), policy.validated(RELAY, 0.0))
         assertFalse(policy.isMovingToRelay(1.0))
         assertEquals(listOf(PathAction.AskRelay), policy.tick(0.0, null))
     }
@@ -85,7 +85,7 @@ class DirectPathPolicyTest {
     @Test
     fun aRelayStillSilentAfterTheFallBackIsGivenANewRouteOnce() {
         val policy = dialer()
-        policy.validated(PEER)
+        policy.validated(PEER, 0.0)
         policy.tick(0.0, 3.0)
         assertFalse(PathAction.RenewRelay in policy.tick(1.0, 4.0))
         assertTrue(PathAction.RenewRelay in policy.tick(4.0, 7.0))
@@ -95,7 +95,7 @@ class DirectPathPolicyTest {
     @Test
     fun aRelayThatAnswersAfterTheFallBackIsLeftAlone() {
         val policy = dialer()
-        policy.validated(PEER)
+        policy.validated(PEER, 0.0)
         policy.tick(0.0, 3.0)
         assertFalse(PathAction.RenewRelay in policy.tick(4.0, 0.2))
     }
@@ -103,7 +103,7 @@ class DirectPathPolicyTest {
     @Test
     fun theMoveBackFailingToValidateAsksForANewRouteOncePerCooldown() {
         val policy = dialer()
-        policy.validated(PEER)
+        policy.validated(PEER, 0.0)
         policy.tick(0.0, 3.0)
         assertEquals(listOf(PathAction.RenewRelay), policy.failedValidation(RELAY, 1.0))
         assertTrue(policy.failedValidation(RELAY, 2.0).isEmpty())
@@ -114,7 +114,7 @@ class DirectPathPolicyTest {
         val policy = dialer()
         policy.peerAddressAnswered(PEER)
         policy.announcedAddresses(listOf(LAN_MAC))
-        policy.validated(PEER)
+        policy.validated(PEER, 0.0)
         policy.failedValidation(LAN_MAC, 0.0)
         assertEquals(listOf(PathAction.RenewRelay, PathAction.Report(DirectPathState.NotTried)), policy.networkChanged(1.0))
         assertNull(policy.direct)
@@ -134,12 +134,12 @@ class DirectPathPolicyTest {
     @Test
     fun theRelayRouteStaysWarmWhileDirectButNotOnTheLan() {
         val punched = dialer()
-        punched.validated(PEER)
+        punched.validated(PEER, 0.0)
         assertEquals(listOf(PathAction.RefreshRelayBinding), punched.tick(11.0, 0.0))
 
         val lan = dialer()
         lan.announcedAddresses(listOf(LAN_MAC))
-        lan.validated(LAN_MAC)
+        lan.validated(LAN_MAC, 0.0)
         assertTrue(lan.tick(11.0, 0.0).isEmpty())
     }
 
@@ -154,23 +154,23 @@ class DirectPathPolicyTest {
     fun aWorkingLanAddressIsALanPathAndBeatsAPublicOneNotTheReverse() {
         val policy = dialer()
         policy.announcedAddresses(listOf(LAN_MAC))
-        policy.validated(PEER)
+        policy.validated(PEER, 0.0)
         assertEquals(listOf(PathAction.Echo(LAN_MAC)), policy.tick(0.0, 0.0))
-        assertEquals(PathAction.OnPath(PathKind.LAN), policy.validated(LAN_MAC).last())
-        assertTrue(policy.validated(PEER).isEmpty())
+        assertEquals(PathAction.OnPath(PathKind.LAN), policy.validated(LAN_MAC, 0.0).last())
+        assertTrue(policy.validated(PEER, 0.0).isEmpty())
         assertTrue(policy.tick(0.0, 0.0).isEmpty())
     }
 
     @Test
     fun ipv6ReplacesAPunchedMappingButNotTheLan() {
         val policy = dialer()
-        policy.validated(PEER)
+        policy.validated(PEER, 0.0)
         policy.announcedAddresses(listOf(MAC_IPV6))
         assertTrue(PathAction.Echo(MAC_IPV6) in policy.tick(0.0, 0.0))
-        assertEquals(PathAction.OnPath(PathKind.IPV6), policy.validated(MAC_IPV6).last())
+        assertEquals(PathAction.OnPath(PathKind.IPV6), policy.validated(MAC_IPV6, 10.0).last())
         policy.announcedAddresses(listOf(LAN_MAC, MAC_IPV6))
-        assertEquals(PathAction.Migrate(LAN_MAC), policy.validated(LAN_MAC).first())
-        assertTrue(policy.validated(MAC_IPV6).isEmpty())
+        assertEquals(PathAction.Migrate(LAN_MAC), policy.validated(LAN_MAC, 10.0).first())
+        assertTrue(policy.validated(MAC_IPV6, 20.0).isEmpty())
     }
 
     @Test
@@ -178,7 +178,7 @@ class DirectPathPolicyTest {
         val policy = dialer()
         policy.announcedAddresses(listOf(LAN_MAC))
         policy.echoAnswered(LAN_MAC, 0.0)
-        policy.validated(LAN_MAC)
+        policy.validated(LAN_MAC, 0.0)
         policy.checkPath(0.0, 3.0)
         val next = policy.tick(0.0, 0.0)
         assertTrue(PathAction.Echo(LAN_MAC) in next)

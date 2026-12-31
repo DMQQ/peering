@@ -48,8 +48,7 @@ internal class LinkDirectPaths(
     }
 
     private fun followMovedPath(kind: PathKind, previous: PathKind) {
-        if (kind == PathKind.RELAY) liveness.resetSilence()
-        if (previous == PathKind.RELAY) silence.noteMove(ontoRelay = false, awaitsValidation = false)
+        silence.moved(ontoRelay = kind == PathKind.RELAY, arms = previous == PathKind.RELAY)
         // Asked now rather than at the next second's ping: the move is judged by the answer.
         send(liveness.nextPing())
     }

@@ -4,13 +4,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.session.ports.EchoReply
 import pl.dmq.peering.session.ports.PathChange
 
 class DirectPathMoverTest {
     private val updates = mutableListOf<PathUpdate>()
     private val sockets = FakePathSockets()
 
-    private fun mover(startsOnRelay: Boolean = true) = DirectPathMover(startsOnRelay, onTailnet = false, updates::add)
+    private fun mover(startsOnRelay: Boolean = true) = DirectPathMover(startsOnRelay, onTailnet = false, onUpdate = updates::add)
 
     @Test
     fun anAddressToldBeforeTheFirstTurnIsTriedAndMovedOntoWhenItAnswers() {
@@ -19,7 +20,7 @@ class DirectPathMoverTest {
         mover.drive(sockets, 0.0)
         assertEquals(listOf("echo 192.168.1.20"), sockets.sent)
 
-        sockets.replies += LAN_MAC
+        sockets.replies += EchoReply(LAN_MAC, 0.004)
         mover.drive(sockets, 0.1)
         mover.onPathChange(PathChange.VALIDATED, LAN_MAC, sockets)
 
@@ -47,7 +48,7 @@ class DirectPathMoverTest {
         mover.announced(listOf("192.168.1.20:51515"))
         mover.drive(sockets, 0.0)
         for (turn in 1..3) {
-            sockets.replies += LAN_MAC
+            sockets.replies += EchoReply(LAN_MAC, 0.004)
             mover.drive(sockets, turn * 2.0)
         }
 

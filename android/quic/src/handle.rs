@@ -125,6 +125,11 @@ impl Link {
         ])
     }
 
+    /// Where the path in use leads, or `None` before it has been measured.
+    pub fn path_peer(&self) -> Option<String> {
+        self.session.connection.path_sample().map(|sample| sample.peer.to_string())
+    }
+
     /// Moves sending to `local` and starts validating that path too: a move alone leaves this end's own check of the path
     /// unanswered, so a caller could not tell that the new route carries traffic both ways.
     pub fn migrate_source(&mut self, local: &str) -> bool {
