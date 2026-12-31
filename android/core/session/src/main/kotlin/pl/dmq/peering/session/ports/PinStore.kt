@@ -2,6 +2,9 @@ package pl.dmq.peering.session.ports
 
 /** The host keys this device has paired with, by host id. */
 interface PinStore {
+    /** True while the stored pins cannot be read. Pins then look absent, which is not the same as a host being unpaired. */
+    val isUnreadable: Boolean
+
     /** The 65-byte key pinned for [hostId], or null when the host is not paired. */
     fun pin(hostId: String): ByteArray?
 

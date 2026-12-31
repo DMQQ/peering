@@ -12,4 +12,5 @@
     <string name="identity_missing_retry">이 문제가 해결될 때까지 아무것도 페어링할 수 없습니다. Peering은 다음에 시작할 때 다시 시도합니다.</string>
     <string name="pairings_damaged_row">손상된 페어링</string>
     <string name="pairings_section">페어링된 Mac</string>
+    <string name="session_failed_pins_unreadable">이 휴대전화가 보안 저장소에서 저장된 페어링을 읽지 못했습니다. 휴대전화 잠금을 해제하고 다시 시도하세요. 변경된 것은 없습니다.</string>
 </resources>

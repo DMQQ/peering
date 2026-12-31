@@ -17,6 +17,9 @@ sealed interface FailureReason {
     /** The host claims it is already paired, but this device holds no pin for it, so the claim proves nothing. */
     data class NoPinOnFile(val hostId: String) : FailureReason
 
+    /** The pins stored on this phone cannot be read, so whether the host is paired is not known. Nothing was sent or changed. */
+    data object PinsUnreadable : FailureReason
+
     data object CommitmentMismatch : FailureReason
 
     /** [reason] is the host's own explanation, or null when it gave none. */

@@ -12,4 +12,5 @@
     <string name="identity_missing_retry">在此问题解决之前无法配对任何设备。Peering 会在下次启动时重试。</string>
     <string name="pairings_damaged_row">已损坏的配对</string>
     <string name="pairings_section">已配对的 Mac</string>
+    <string name="session_failed_pins_unreadable">这台手机无法从安全存储中读取已保存的配对。请解锁手机后重试。没有任何内容被更改。</string>
 </resources>

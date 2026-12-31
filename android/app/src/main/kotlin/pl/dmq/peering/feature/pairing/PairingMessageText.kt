@@ -13,6 +13,7 @@ internal fun PairingMessage.text(): String = when (this) {
     PairingMessage.PinMismatch -> stringResource(R.string.pairing_failed_pin)
     PairingMessage.AnotherPhone -> stringResource(R.string.session_failed_another_phone)
     PairingMessage.NoPinOnFile -> stringResource(R.string.pairing_failed_no_pin)
+    PairingMessage.PinsUnreadable -> stringResource(R.string.session_failed_pins_unreadable)
     PairingMessage.CommitmentMismatch -> stringResource(R.string.pairing_failed_commitment)
     is PairingMessage.Refused -> hostReason
         ?.let { stringResource(R.string.pairing_failed_refused_reason, it) }

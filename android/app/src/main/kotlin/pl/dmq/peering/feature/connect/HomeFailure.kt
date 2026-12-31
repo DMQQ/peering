@@ -22,6 +22,7 @@ data class FailureCardSpec(val title: Title, val message: Message = Message.Deta
         fun of(failure: HomeFailure): FailureCardSpec {
             val reason = (failure.failure as? SessionFailure.Handshake)?.reason
             if (reason == FailureReason.AnotherDevice) return FailureCardSpec(Title.InUse, takeOver = true)
+            if (reason == FailureReason.PinsUnreadable) return FailureCardSpec(Title.CouldNotConnect)
             val overRelay = failure.path == SessionRecord.Path.RELAY || failure.failure is SessionFailure.HostOffline
             if (!overRelay) return FailureCardSpec(Title.CouldNotConnect)
             return relayed(failure, reason)

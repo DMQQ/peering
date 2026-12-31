@@ -20,6 +20,12 @@ class PinStoreImpl(private val blobs: BlobStore) : PinStore {
     private var damaged = false
     private var failureNoticePending = false
 
+    override val isUnreadable: Boolean
+        get() = synchronized(lock) {
+            load()
+            transientFailure || damaged
+        }
+
     override fun pin(hostId: String): ByteArray? = synchronized(lock) {
         load()
         pins[hostId]?.copyOf()

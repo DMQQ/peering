@@ -34,6 +34,7 @@ internal fun FailureReason.messageRes(): Int = when (this) {
     is FailureReason.PinMismatch -> R.string.session_failed_key_changed
     is FailureReason.HostIdMismatch -> R.string.session_failed_wrong_computer
     is FailureReason.NoPinOnFile -> R.string.session_failed_no_pin
+    FailureReason.PinsUnreadable -> R.string.session_failed_pins_unreadable
     FailureReason.AnotherDevice -> R.string.session_failed_another_phone
     else -> R.string.session_failed_handshake
 }

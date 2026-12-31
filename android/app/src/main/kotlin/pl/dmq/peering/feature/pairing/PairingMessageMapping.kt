@@ -10,6 +10,7 @@ internal fun FailureReason.toPairingMessage(): PairingMessage = when (this) {
     is FailureReason.HostIdMismatch -> PairingMessage.HostIdMismatch
     is FailureReason.PinMismatch -> PairingMessage.PinMismatch
     is FailureReason.NoPinOnFile -> PairingMessage.NoPinOnFile
+    FailureReason.PinsUnreadable -> PairingMessage.PinsUnreadable
     FailureReason.CommitmentMismatch -> PairingMessage.CommitmentMismatch
     is FailureReason.PairingRefused -> PairingMessage.Refused(reason)
     FailureReason.PairingDeclined -> PairingMessage.Declined

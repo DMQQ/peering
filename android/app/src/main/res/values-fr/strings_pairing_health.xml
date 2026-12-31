@@ -12,4 +12,5 @@
     <string name="identity_missing_retry">Rien ne peut être associé tant que ce n\'est pas corrigé. Peering réessaiera au prochain démarrage.</string>
     <string name="pairings_damaged_row">Associations endommagées</string>
     <string name="pairings_section">Mac associés</string>
+    <string name="session_failed_pins_unreadable">Ce téléphone n\'a pas pu lire ses associations enregistrées dans le stockage sécurisé. Déverrouillez le téléphone et réessayez. Rien n\'a été modifié.</string>
 </resources>

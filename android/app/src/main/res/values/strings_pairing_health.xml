@@ -12,4 +12,5 @@
     <string name="identity_missing_retry">Nothing can be paired until this is fixed. Peering will try again the next time it starts.</string>
     <string name="pairings_damaged_row">Damaged pairings</string>
     <string name="pairings_section">Paired Macs</string>
+    <string name="session_failed_pins_unreadable">This phone could not read its saved pairings from its secure storage. Unlock the phone and try again. Nothing was changed.</string>
 </resources>

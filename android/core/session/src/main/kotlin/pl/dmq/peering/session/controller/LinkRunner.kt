@@ -15,6 +15,7 @@ import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import pl.dmq.peering.session.connection.ClientConfig
+import pl.dmq.peering.session.connection.FailureReason
 import pl.dmq.peering.session.connection.HostCapability
 import pl.dmq.peering.session.history.SessionRecord
 import pl.dmq.peering.session.relay.RelayConnect
@@ -84,6 +85,7 @@ internal class LinkRunner(
     suspend fun run(): LinkOutcome = coroutineScope {
         takesOver = takesOverNextDial
         takesOverNextDial = false
+        if (pinIsHidden()) return@coroutineScope LinkOutcome.Unreachable(SessionFailure.Handshake(FailureReason.PinsUnreadable))
         val route = try {
             dial()
         } catch (failure: CancellationException) {
@@ -114,6 +116,12 @@ internal class LinkRunner(
             services.fileBrowser?.onLinkLost()
             route.transport.close()
         }
+    }
+
+    /** Read as "no pin", an unreadable store would dial unpinned and tell the host this phone lost its pairing. */
+    private fun pinIsHidden(): Boolean {
+        val hostId = target.hostId ?: return false
+        return ports.pins.pin(hostId) == null && ports.pins.isUnreadable
     }
 
     /** A failure of the dial must not cancel the caller, so it runs under a supervisor and is awaited. */

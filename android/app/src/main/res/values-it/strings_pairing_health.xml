@@ -12,4 +12,5 @@
     <string name="identity_missing_retry">Non si può associare nulla finché non viene risolto. Peering riproverà al prossimo avvio.</string>
     <string name="pairings_damaged_row">Abbinamenti danneggiati</string>
     <string name="pairings_section">Mac associati</string>
+    <string name="session_failed_pins_unreadable">Questo telefono non è riuscito a leggere dall\'archivio protetto gli abbinamenti salvati. Sblocca il telefono e riprova. Non è stato modificato nulla.</string>
 </resources>

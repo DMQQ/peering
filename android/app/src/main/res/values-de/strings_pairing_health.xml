@@ -12,4 +12,5 @@
     <string name="identity_missing_retry">Solange das nicht behoben ist, kann nichts gekoppelt werden. Peering versucht es beim nächsten Start erneut.</string>
     <string name="pairings_damaged_row">Beschädigte Kopplungen</string>
     <string name="pairings_section">Gekoppelte Macs</string>
+    <string name="session_failed_pins_unreadable">Dieses Telefon konnte seine gespeicherten Kopplungen nicht aus dem sicheren Speicher lesen. Entsperre das Telefon und versuche es erneut. Nichts wurde geändert.</string>
 </resources>

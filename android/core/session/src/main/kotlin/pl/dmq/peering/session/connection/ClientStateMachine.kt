@@ -123,6 +123,7 @@ class ClientStateMachine(
         if (pin != null && !MessageDigest.isEqual(pin, config.serverKey)) {
             return fail(FailureReason.PinMismatch(hello.serverID))
         }
+        if (pin == null && pins.isUnreadable) return fail(FailureReason.PinsUnreadable)
         if (pin == null && hello.alreadyPaired) {
             return fail(FailureReason.NoPinOnFile(hello.serverID))
         }
@@ -202,7 +203,9 @@ class ClientStateMachine(
         if (!result.accepted) return fail(FailureReason.PairingRefused(result.reason))
 
         val hello = checkNotNull(serverHello)
-        if (!pins.record(hello.serverID, config.serverKey)) return fail(FailureReason.PairingNotSaved)
+        if (!pins.record(hello.serverID, config.serverKey)) {
+            return fail(if (pins.isUnreadable) FailureReason.PinsUnreadable else FailureReason.PairingNotSaved)
+        }
         return becomeReady(hello, pinRecorded = true)
     }
 

@@ -135,9 +135,11 @@ class PinStoreImplTest {
         blobs.unreadable = StoredRead.Unreadable(permanent = false)
         val store = PinStoreImpl(blobs)
         assertNull(store.pin("HOST-A"))
+        assertTrue(store.isUnreadable)
 
         blobs.unreadable = null
 
+        assertFalse(store.isUnreadable)
         assertArrayEquals(key(1), store.pin("HOST-A"))
         assertTrue(store.record("HOST-B", key(2)))
         assertArrayEquals(key(1), PinStoreImpl(blobs).pin("HOST-A"))
@@ -148,10 +150,12 @@ class PinStoreImplTest {
         val blobs = MemoryBlobStore().apply { unreadable = StoredRead.Unreadable(permanent = true) }
         val store = PinStoreImpl(blobs)
         assertTrue(store.isDamaged)
+        assertTrue(store.isUnreadable)
 
         blobs.unreadable = null
 
         assertTrue(store.resetDamaged())
+        assertFalse(store.isUnreadable)
         assertTrue(store.record("HOST-A", key(1)))
     }
 

@@ -12,4 +12,5 @@
     <string name="identity_missing_retry">Пока это не исправлено, ничего связать нельзя. Peering повторит попытку при следующем запуске.</string>
     <string name="pairings_damaged_row">Повреждённые связывания</string>
     <string name="pairings_section">Связанные Mac</string>
+    <string name="session_failed_pins_unreadable">Этот телефон не смог прочитать сохранённые связывания из защищённого хранилища. Разблокируйте телефон и повторите попытку. Ничего не изменено.</string>
 </resources>

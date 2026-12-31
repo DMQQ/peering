@@ -12,4 +12,5 @@
     <string name="identity_missing_retry">Nada pode ser pareado até que isso seja corrigido. O Peering tentará de novo na próxima vez que iniciar.</string>
     <string name="pairings_damaged_row">Pareamentos danificados</string>
     <string name="pairings_section">Macs pareados</string>
+    <string name="session_failed_pins_unreadable">Este telefone não conseguiu ler os pareamentos salvos no armazenamento seguro. Desbloqueie o telefone e tente de novo. Nada foi alterado.</string>
 </resources>

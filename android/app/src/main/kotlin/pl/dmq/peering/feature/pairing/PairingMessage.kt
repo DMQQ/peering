@@ -16,6 +16,8 @@ sealed interface PairingMessage {
 
     data object NoPinOnFile : PairingMessage
 
+    data object PinsUnreadable : PairingMessage
+
     data object CommitmentMismatch : PairingMessage
 
     data class Refused(val hostReason: String?) : PairingMessage

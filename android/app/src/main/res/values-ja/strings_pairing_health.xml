@@ -12,4 +12,5 @@
     <string name="identity_missing_retry">これが解決するまで、何もペアリングできません。Peeringは次回起動時にもう一度試します。</string>
     <string name="pairings_damaged_row">破損したペアリング</string>
     <string name="pairings_section">ペアリング済みのMac</string>
+    <string name="session_failed_pins_unreadable">このスマートフォンは、保存されているペアリングを安全なストレージから読み取れませんでした。スマートフォンのロックを解除して、もう一度お試しください。何も変更されていません。</string>
 </resources>

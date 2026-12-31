@@ -59,6 +59,49 @@ class FailureCauseTest {
     }
 
     @Test
+    fun pinsThatCannotBeReadRefuseTheDialBeforeAnythingIsSentAndMayBeRetried() = runTest {
+        val rig = rig(ConnectTarget.Lan(ControllerRig.LAN_ADDRESS, ScriptedPairingHost.HOST_ID))
+        rig.pins.isUnreadable = true
+        rig.controller.connect()
+        advanceTimeBy(1_000)
+        runCurrent()
+
+        val phase = rig.controller.state.value.phase as SessionPhase.Failed
+        assertEquals(SessionFailure.Handshake(FailureReason.PinsUnreadable), phase.reason)
+        assertTrue(phase.canRetry)
+        assertTrue(rig.routes.isEmpty())
+
+        rig.pins.isUnreadable = false
+        rig.controller.connect()
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertTrue(rig.controller.state.value.phase is SessionPhase.Ready)
+    }
+
+    @Test
+    fun aPairingIsNotStartedWhileThePinsCannotBeRead() = runTest {
+        val rig = rig(ConnectTarget.Pairing(ScriptedPairingHost.HOST_ID), ScriptedMac(alreadyPaired = false))
+        rig.pins.isUnreadable = true
+        rig.controller.connect()
+        advanceTimeBy(1_000)
+        runCurrent()
+
+        assertEquals(SessionFailure.Handshake(FailureReason.PinsUnreadable), failure(rig))
+        assertTrue(rig.routes.isEmpty())
+    }
+
+    @Test
+    fun aHostDialledByAddressIsNotCalledUnpairedWhileThePinsCannotBeRead() = runTest {
+        val rig = rig(ConnectTarget.Lan(ControllerRig.LAN_ADDRESS))
+        rig.pins.isUnreadable = true
+        rig.controller.connect()
+        advanceTimeBy(1_000)
+        runCurrent()
+
+        assertEquals(SessionFailure.Handshake(FailureReason.PinsUnreadable), failure(rig))
+    }
+
+    @Test
     fun aHostThatClosesDuringTheHandshakeSaysWhereItClosed() = runTest {
         val rig = rig(ConnectTarget.Lan(ControllerRig.LAN_ADDRESS, ScriptedPairingHost.HOST_ID))
         rig.mac.dropsOn = MessageKind.ClientHello
