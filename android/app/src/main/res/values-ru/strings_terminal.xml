@@ -24,7 +24,6 @@
     <string name="terminal_empty_body">Настоящая оболочка на вашем компьютере, которой вы управляете отсюда. Она продолжает работать, когда вы отключаетесь.</string>
     <string name="terminal_starting">Запуск оболочки входа</string>
     <string name="terminal_nothing_printed">Ничего не было выведено.</string>
-    <string name="terminal_hide_keyboard">Скрыть клавиатуру</string>
     <string name="terminal_quick_commands">Быстрые команды</string>
     <string name="terminal_quick_add">Добавить</string>
     <string name="terminal_quick_edit">Изменить</string>
@@ -54,10 +53,6 @@
     <string name="terminal_key_escape">Escape</string>
     <string name="terminal_key_tab">Tab</string>
     <string name="terminal_key_interrupt">Прервать</string>
-    <string name="terminal_key_left">Влево</string>
-    <string name="terminal_key_up">Вверх</string>
-    <string name="terminal_key_down">Вниз</string>
-    <string name="terminal_key_right">Вправо</string>
     <string name="terminal_key_word_left">Слово влево</string>
     <string name="terminal_key_word_right">Слово вправо</string>
     <string name="terminal_key_line_start">Начало строки</string>
@@ -142,8 +137,6 @@
     <string name="terminal_dock_ports">Порты</string>
     <string name="terminal_dock_new">Новый shell</string>
     <string name="terminal_key_done">Готово</string>
-    <string name="terminal_key_return">Ввод</string>
-    <string name="terminal_key_arrows">Стрелки</string>
     <string name="terminal_close_panel">Закрыть панель</string>
     <string name="terminal_ended_title">Этот терминал завершил работу.</string>
     <string name="terminal_ended_body">Откройте новый из терминалов Mac.</string>

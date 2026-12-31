@@ -40,6 +40,7 @@
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>
     <string name="remote_key_delete">삭제</string>
+    <string name="remote_arrows">화살표</string>
     <string name="remote_arrow_left">왼쪽 화살표</string>
     <string name="remote_arrow_up">위쪽 화살표</string>
     <string name="remote_arrow_down">아래쪽 화살표</string>

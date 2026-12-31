@@ -2,6 +2,7 @@ package pl.dmq.peering.feature.terminal
 
 import androidx.annotation.StringRes
 import pl.dmq.peering.R
+import pl.dmq.peering.feature.remote.ArrowKey
 
 /** A key written in the notation a shell prints, with what it sends. */
 data class TerminalKeySpec(val title: String, @StringRes val label: Int, val bytes: String)
@@ -14,13 +15,12 @@ object TerminalKeySpecs {
     val tab = TerminalKeySpec("tab", R.string.terminal_key_tab, "\t")
     val interrupt = TerminalKeySpec("⌃C", R.string.terminal_key_interrupt, "\u0003")
 
-    /** Left, up, down, right: the keys of [ArrowPad]. */
-    val arrows = listOf(
-        TerminalKeySpec("←", R.string.terminal_key_left, "\u001B[D"),
-        TerminalKeySpec("↑", R.string.terminal_key_up, "\u001B[A"),
-        TerminalKeySpec("↓", R.string.terminal_key_down, "\u001B[B"),
-        TerminalKeySpec("→", R.string.terminal_key_right, "\u001B[C"),
-    )
+    internal fun bytes(arrow: ArrowKey): String = when (arrow) {
+        ArrowKey.UP -> "\u001B[A"
+        ArrowKey.DOWN -> "\u001B[B"
+        ArrowKey.RIGHT -> "\u001B[C"
+        ArrowKey.LEFT -> "\u001B[D"
+    }
 
     val groups = listOf(
         TerminalKeyGroup(

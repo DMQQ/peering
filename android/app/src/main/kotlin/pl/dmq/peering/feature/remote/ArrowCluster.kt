@@ -43,15 +43,19 @@ internal fun ArrowCluster(actions: ShortcutsActions) {
         }
         Spacer(Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            PanelKey(SessionIcons.up, stringResource(R.string.remote_arrow_up)) { actions.onKey(UP, 0L) }
+            Arrow(ArrowKey.UP, actions)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                PanelKey(SessionIcons.left, stringResource(R.string.remote_arrow_left)) { actions.onKey(LEFT, 0L) }
-                PanelKey(SessionIcons.down, stringResource(R.string.remote_arrow_down)) { actions.onKey(DOWN, 0L) }
-                PanelKey(SessionIcons.right, stringResource(R.string.remote_arrow_right)) { actions.onKey(RIGHT, 0L) }
+                Arrow(ArrowKey.LEFT, actions)
+                Arrow(ArrowKey.DOWN, actions)
+                Arrow(ArrowKey.RIGHT, actions)
             }
         }
     }
 }
+
+@Composable
+private fun Arrow(key: ArrowKey, actions: ShortcutsActions) =
+    PanelKey(key.icon, stringResource(key.label)) { actions.onKey(key.keyCode, 0L) }
 
 @Composable
 private fun PanelKey(icon: ImageVector, label: String, caption: String? = null, onClick: () -> Unit) {

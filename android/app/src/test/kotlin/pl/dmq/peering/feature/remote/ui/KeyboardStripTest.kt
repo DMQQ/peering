@@ -6,7 +6,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
@@ -34,7 +37,7 @@ class KeyboardStripTest {
     private var hidden = 0
     private var returns = 0
 
-    private fun show(latches: Map<StickyModifier, ModifierLatch> = emptyMap()) {
+    private fun show(latches: Map<StickyModifier, ModifierLatch> = emptyMap(), windowsHost: Boolean = false) {
         val dictation = VoiceDictation(ApplicationProvider.getApplicationContext(), hasMicrophone = { false }, askMicrophone = {})
         rule.setContent {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
@@ -47,6 +50,7 @@ class KeyboardStripTest {
                         onEnter = { returns++ },
                         dictation = dictation,
                         onDictated = {},
+                        windowsHost = windowsHost,
                     ),
                 )
             }
@@ -61,7 +65,7 @@ class KeyboardStripTest {
     fun `the row opens on the Mac's keys`() {
         show()
 
-        listOf("esc", "⌘", "⇧", "⌥", "⌃", "home", "end", "pg up", "pg dn").forEach { rule.onNodeWithText(it).assertExists() }
+        listOf("Esc", "Tab", "Cmd", "Shift", "Option", "Ctrl", "Arrows", "Home", "End", "Page up", "Page down").forEach { rule.onNodeWithText(it).assertExists() }
         rule.onNodeWithText("Copy").assertDoesNotExist()
         rule.onNodeWithText("F1").assertDoesNotExist()
     }
@@ -72,14 +76,14 @@ class KeyboardStripTest {
 
         pressNamed("Shortcuts")
         rule.onNodeWithText("Copy").assertExists()
-        rule.onNodeWithText("esc").assertDoesNotExist()
+        rule.onNodeWithText("Esc").assertDoesNotExist()
 
         pressNamed("Function keys")
         rule.onNodeWithText("F12").assertExists()
         rule.onNodeWithText("Copy").assertDoesNotExist()
 
         pressNamed("Keys")
-        rule.onNodeWithText("esc").assertExists()
+        rule.onNodeWithText("Esc").assertExists()
     }
 
     @Test
@@ -108,8 +112,8 @@ class KeyboardStripTest {
     fun `home and page down send the Mac's keycodes`() {
         show()
 
-        press("home")
-        press("pg dn")
+        press("Home")
+        press("Page down")
 
         assertEquals(listOf(115 to 0L, 121 to 0L), keys)
     }
@@ -118,8 +122,8 @@ class KeyboardStripTest {
     fun `a modifier key latches through the presenter and hide closes the keyboard`() {
         show()
 
-        press("⌘")
-        pressNamed("Hide keyboard")
+        press("Cmd")
+        rule.onNodeWithContentDescription("Hide keyboard").performClick()
 
         assertEquals(listOf(StickyModifier.COMMAND), modifiers)
         assertEquals(1, hidden)
@@ -129,7 +133,7 @@ class KeyboardStripTest {
     fun `a locked modifier carries a dot`() {
         show(latches = mapOf(StickyModifier.SHIFT to ModifierLatch.LOCKED))
 
-        rule.onNodeWithText("⇧•").assertExists()
+        rule.onNodeWithText("Shift•").assertExists()
     }
 
     @Test
@@ -141,5 +145,29 @@ class KeyboardStripTest {
         rule.onNodeWithContentDescription("Return").performClick()
 
         assertEquals(1, returns)
+    }
+
+    @Test
+    fun `the arrows come up from one key and send the Mac's keycodes`() {
+        show()
+        rule.onNodeWithContentDescription("Up arrow").assertDoesNotExist()
+
+        press("Arrows")
+        listOf("Up arrow", "Left arrow", "Down arrow", "Right arrow").forEach { name ->
+            rule.onNodeWithContentDescription(name).performTouchInput { down(center); up() }
+        }
+
+        assertEquals(listOf(126 to 0L, 123 to 0L, 125 to 0L, 124 to 0L), keys)
+    }
+
+    @Test
+    fun `a Windows keyboard has Ctrl, Shift and Alt and no key of the Mac's`() {
+        show(windowsHost = true)
+
+        listOf("Ctrl", "Shift", "Alt").forEach { rule.onAllNodesWithText(it).assertCountEquals(1) }
+        listOf("Cmd", "⌘", "⌥").forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+        press("Ctrl")
+
+        assertEquals(listOf(StickyModifier.COMMAND), modifiers)
     }
 }

@@ -24,7 +24,6 @@
     <string name="terminal_empty_body">你电脑上的真实 shell，在这里操作。断开连接后它仍会继续运行。</string>
     <string name="terminal_starting">正在启动登录 shell</string>
     <string name="terminal_nothing_printed">没有输出任何内容。</string>
-    <string name="terminal_hide_keyboard">隐藏键盘</string>
     <string name="terminal_quick_commands">快捷命令</string>
     <string name="terminal_quick_add">添加</string>
     <string name="terminal_quick_edit">编辑</string>
@@ -54,10 +53,6 @@
     <string name="terminal_key_escape">Escape</string>
     <string name="terminal_key_tab">Tab</string>
     <string name="terminal_key_interrupt">中断</string>
-    <string name="terminal_key_left">左</string>
-    <string name="terminal_key_up">上</string>
-    <string name="terminal_key_down">下</string>
-    <string name="terminal_key_right">右</string>
     <string name="terminal_key_word_left">左移一词</string>
     <string name="terminal_key_word_right">右移一词</string>
     <string name="terminal_key_line_start">行首</string>
@@ -127,8 +122,6 @@
     <string name="terminal_dock_ports">端口</string>
     <string name="terminal_dock_new">新建 Shell</string>
     <string name="terminal_key_done">完成</string>
-    <string name="terminal_key_return">回车</string>
-    <string name="terminal_key_arrows">方向键</string>
     <string name="terminal_close_panel">关闭面板</string>
     <string name="terminal_ended_title">此终端已结束。</string>
     <string name="terminal_ended_body">请从 Mac 终端中新建一个。</string>

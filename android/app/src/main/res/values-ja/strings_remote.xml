@@ -40,6 +40,7 @@
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>
     <string name="remote_key_delete">削除</string>
+    <string name="remote_arrows">矢印</string>
     <string name="remote_arrow_left">左矢印</string>
     <string name="remote_arrow_up">上矢印</string>
     <string name="remote_arrow_down">下矢印</string>

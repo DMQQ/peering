@@ -2,6 +2,7 @@ package pl.dmq.peering.feature.terminal
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import pl.dmq.peering.feature.remote.ArrowKey
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.session.terminal.TerminalTab
 import pl.dmq.peering.wire.TerminalAttentionKind
@@ -27,7 +28,7 @@ class TerminalDeckModelTest {
     @Test
     fun theKeysSendTheSequencesAShellReads() {
         assertEquals("\u0003", TerminalKeySpecs.interrupt.bytes)
-        assertEquals(listOf("\u001B[D", "\u001B[A", "\u001B[B", "\u001B[C"), TerminalKeySpecs.arrows.map { it.bytes })
+        assertEquals(listOf("\u001B[D", "\u001B[A", "\u001B[B", "\u001B[C"), listOf(ArrowKey.LEFT, ArrowKey.UP, ArrowKey.DOWN, ArrowKey.RIGHT).map(TerminalKeySpecs::bytes))
         assertEquals(4, TerminalKeySpecs.groups.size)
         assertEquals("\u001B[3~", TerminalKeySpecs.groups[1].keys[1].bytes)
     }

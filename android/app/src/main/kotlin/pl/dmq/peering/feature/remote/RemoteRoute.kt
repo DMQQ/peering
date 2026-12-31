@@ -91,7 +91,12 @@ fun RemoteRoute(model: RemoteModel) {
         if (closes) screen.closePanel()
         closes
     }
-    LaunchedEffect(pill.expanded) { if (pill.expanded) model.refreshHostSettings() }
+    LaunchedEffect(pill.expanded) {
+        if (!pill.expanded) return@LaunchedEffect
+        // One thing at a time: with the keyboard up too, there was hardly any picture left between them.
+        screen.hideKeyboard()
+        model.refreshHostSettings()
+    }
     SessionEffects(state, prefs, screen, presenters)
     SessionWindow()
     RemoteBridge(screen, pill, actions, model.clipboard)

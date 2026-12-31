@@ -40,6 +40,7 @@
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>
     <string name="remote_key_delete">Elimina</string>
+    <string name="remote_arrows">Frecce</string>
     <string name="remote_arrow_left">Freccia sinistra</string>
     <string name="remote_arrow_up">Freccia su</string>
     <string name="remote_arrow_down">Freccia giù</string>

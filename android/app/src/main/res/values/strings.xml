@@ -138,7 +138,7 @@
 
     <string name="remote_modifier_shift">Shift</string>
     <string name="remote_modifier_control">Ctrl</string>
-    <string name="remote_modifier_option">Alt</string>
+    <string name="remote_modifier_option">Option</string>
     <string name="remote_modifier_command">Cmd</string>
     <string name="remote_modifier_latched">Held for the next key</string>
     <string name="remote_modifier_locked">Locked</string>

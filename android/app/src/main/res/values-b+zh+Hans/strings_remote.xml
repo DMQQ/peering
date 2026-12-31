@@ -44,6 +44,7 @@
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>
     <string name="remote_key_delete">删除</string>
+    <string name="remote_arrows">方向键</string>
     <string name="remote_arrow_left">左箭头</string>
     <string name="remote_arrow_up">上箭头</string>
     <string name="remote_arrow_down">下箭头</string>

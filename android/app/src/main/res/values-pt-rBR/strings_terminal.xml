@@ -24,7 +24,6 @@
     <string name="terminal_empty_body">Um shell de verdade no seu computador, controlado daqui. Continua em execução quando você se desconecta.</string>
     <string name="terminal_starting">Iniciando shell de login</string>
     <string name="terminal_nothing_printed">Nada foi impresso.</string>
-    <string name="terminal_hide_keyboard">Ocultar o teclado</string>
     <string name="terminal_quick_commands">Comandos rápidos</string>
     <string name="terminal_quick_add">Adicionar</string>
     <string name="terminal_quick_edit">Editar</string>
@@ -54,10 +53,6 @@
     <string name="terminal_key_escape">Esc</string>
     <string name="terminal_key_tab">Tab</string>
     <string name="terminal_key_interrupt">Interromper</string>
-    <string name="terminal_key_left">Esquerda</string>
-    <string name="terminal_key_up">Cima</string>
-    <string name="terminal_key_down">Baixo</string>
-    <string name="terminal_key_right">Direita</string>
     <string name="terminal_key_word_left">Palavra à esquerda</string>
     <string name="terminal_key_word_right">Palavra à direita</string>
     <string name="terminal_key_line_start">Início da linha</string>
@@ -137,8 +132,6 @@
     <string name="terminal_dock_ports">Portas</string>
     <string name="terminal_dock_new">Novo shell</string>
     <string name="terminal_key_done">Concluído</string>
-    <string name="terminal_key_return">Return</string>
-    <string name="terminal_key_arrows">Setas</string>
     <string name="terminal_close_panel">Fechar painel</string>
     <string name="terminal_ended_title">Este terminal foi encerrado.</string>
     <string name="terminal_ended_body">Abra um novo pelos terminais do Mac.</string>

@@ -24,7 +24,6 @@
     <string name="terminal_empty_body">コンピュータ上の本物のシェルを、ここから操作できます。接続を切っても動き続けます。</string>
     <string name="terminal_starting">ログインシェルを起動中</string>
     <string name="terminal_nothing_printed">何も出力されませんでした。</string>
-    <string name="terminal_hide_keyboard">キーボードを隠す</string>
     <string name="terminal_quick_commands">クイックコマンド</string>
     <string name="terminal_quick_add">追加</string>
     <string name="terminal_quick_edit">編集</string>
@@ -54,10 +53,6 @@
     <string name="terminal_key_escape">Esc</string>
     <string name="terminal_key_tab">Tab</string>
     <string name="terminal_key_interrupt">中断</string>
-    <string name="terminal_key_left">左</string>
-    <string name="terminal_key_up">上へ</string>
-    <string name="terminal_key_down">下</string>
-    <string name="terminal_key_right">右</string>
     <string name="terminal_key_word_left">1単語左</string>
     <string name="terminal_key_word_right">1単語右</string>
     <string name="terminal_key_line_start">行頭</string>
@@ -127,8 +122,6 @@
     <string name="terminal_dock_ports">ポート</string>
     <string name="terminal_dock_new">新規シェル</string>
     <string name="terminal_key_done">完了</string>
-    <string name="terminal_key_return">リターン</string>
-    <string name="terminal_key_arrows">矢印</string>
     <string name="terminal_close_panel">パネルを閉じる</string>
     <string name="terminal_ended_title">このターミナルは終了しました。</string>
     <string name="terminal_ended_body">Macのターミナルから新しく開いてください。</string>

@@ -44,6 +44,7 @@
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>
     <string name="remote_key_delete">Delete</string>
+    <string name="remote_arrows">Arrows</string>
     <string name="remote_arrow_left">Left arrow</string>
     <string name="remote_arrow_up">Up arrow</string>
     <string name="remote_arrow_down">Down arrow</string>

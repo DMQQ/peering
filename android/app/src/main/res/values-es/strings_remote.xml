@@ -40,6 +40,7 @@
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>
     <string name="remote_key_delete">Eliminar</string>
+    <string name="remote_arrows">Flechas</string>
     <string name="remote_arrow_left">Flecha izquierda</string>
     <string name="remote_arrow_up">Flecha arriba</string>
     <string name="remote_arrow_down">Flecha abajo</string>

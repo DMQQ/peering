@@ -40,24 +40,24 @@ class ShellKeyBarTest {
 
     @Test
     fun `the pad opens from one key, stays up while it is used and shuts from the same key`() {
-        key("Up").assertDoesNotExist()
+        key("Up arrow").assertDoesNotExist()
 
         key("Arrows").performClick()
-        repeat(2) { key("Up").performTouchInput { down(center); up() } }
-        key("Left").performTouchInput { down(center); up() }
+        repeat(2) { key("Up arrow").performTouchInput { down(center); up() } }
+        key("Left arrow").performTouchInput { down(center); up() }
         assertEquals(listOf("\u001B[A", "\u001B[A", "\u001B[D"), sent)
 
         key("Arrows").performClick()
-        key("Up").assertDoesNotExist()
+        key("Up arrow").assertDoesNotExist()
     }
 
     @Test
     fun `a held arrow repeats until it is let go`() {
         key("Arrows").performClick()
 
-        key("Down").performTouchInput { down(center) }
+        key("Down arrow").performTouchInput { down(center) }
         rule.mainClock.advanceTimeBy(700)
-        key("Down").performTouchInput { up() }
+        key("Down arrow").performTouchInput { up() }
         val whileHeld = sent.size
         rule.mainClock.advanceTimeBy(700)
 
@@ -72,7 +72,7 @@ class ShellKeyBarTest {
 
         rule.runOnIdle { rule.activity.onBackPressedDispatcher.onBackPressed() }
 
-        key("Up").assertDoesNotExist()
+        key("Up arrow").assertDoesNotExist()
         assertEquals(false, rule.activity.isFinishing)
     }
 }

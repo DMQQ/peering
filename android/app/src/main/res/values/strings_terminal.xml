@@ -24,7 +24,6 @@
     <string name="terminal_empty_body">A real shell on your computer, driven from here. It keeps running when you disconnect.</string>
     <string name="terminal_starting">Starting login shell</string>
     <string name="terminal_nothing_printed">Nothing was printed.</string>
-    <string name="terminal_hide_keyboard">Hide keyboard</string>
     <string name="terminal_quick_commands">Quick commands</string>
     <string name="terminal_quick_add">Add</string>
     <string name="terminal_quick_edit">Edit</string>
@@ -54,10 +53,6 @@
     <string name="terminal_key_escape">Escape</string>
     <string name="terminal_key_tab">Tab</string>
     <string name="terminal_key_interrupt">Interrupt</string>
-    <string name="terminal_key_left">Left</string>
-    <string name="terminal_key_up">Up</string>
-    <string name="terminal_key_down">Down</string>
-    <string name="terminal_key_right">Right</string>
     <string name="terminal_key_word_left">Word left</string>
     <string name="terminal_key_word_right">Word right</string>
     <string name="terminal_key_line_start">Start of line</string>
@@ -132,8 +127,6 @@
     <string name="terminal_dock_ports">Ports</string>
     <string name="terminal_dock_new">New shell</string>
     <string name="terminal_key_done">Done</string>
-    <string name="terminal_key_return">Return</string>
-    <string name="terminal_key_arrows">Arrows</string>
     <string name="terminal_close_panel">Close panel</string>
     <string name="terminal_ended_title">This terminal has ended.</string>
     <string name="terminal_ended_body">Open a new one from Mac terminals.</string>

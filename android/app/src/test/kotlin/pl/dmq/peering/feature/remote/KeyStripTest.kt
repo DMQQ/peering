@@ -3,6 +3,7 @@ package pl.dmq.peering.feature.remote
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.session.screen.search.SearchSymbol
 import pl.dmq.peering.wire.Modifiers
 
 class KeyStripTest {
@@ -16,8 +17,11 @@ class KeyStripTest {
     @Test
     fun `the shortcuts are the iPhone's eleven general ones in its order`() {
         assertEquals(
-            listOf("copy", "paste", "cut", "undo", "redo", "selectall", "save", "find", "newtab", "reopentab", "reload"),
-            KeyStrip.shortcuts.map { it.id },
+            listOf(
+                SearchSymbol.COPY, SearchSymbol.PASTE, SearchSymbol.CUT, SearchSymbol.UNDO, SearchSymbol.REDO, SearchSymbol.SELECT_ALL,
+                SearchSymbol.SAVE, SearchSymbol.FIND, SearchSymbol.NEW_TAB, SearchSymbol.REOPEN_TAB, SearchSymbol.RELOAD,
+            ),
+            KeyStrip.shortcuts.map { it.symbol },
         )
     }
 
@@ -25,9 +29,9 @@ class KeyStripTest {
     fun `redo and reopen tab add shift to command`() {
         val both = Modifiers.COMMAND or Modifiers.SHIFT
 
-        assertEquals(both, KeyStrip.shortcuts.first { it.id == "redo" }.modifiers)
-        assertEquals(both, KeyStrip.shortcuts.first { it.id == "reopentab" }.modifiers)
-        assertTrue(KeyStrip.shortcuts.filter { it.id !in setOf("redo", "reopentab") }.all { it.modifiers == Modifiers.COMMAND })
+        assertEquals(both, KeyStrip.shortcuts.first { it.symbol == SearchSymbol.REDO }.modifiers)
+        assertEquals(both, KeyStrip.shortcuts.first { it.symbol == SearchSymbol.REOPEN_TAB }.modifiers)
+        assertTrue(KeyStrip.shortcuts.filter { it.symbol !in setOf(SearchSymbol.REDO, SearchSymbol.REOPEN_TAB) }.all { it.modifiers == Modifiers.COMMAND })
     }
 
     @Test

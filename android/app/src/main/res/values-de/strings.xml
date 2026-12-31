@@ -135,7 +135,7 @@
     </plurals>
     <string name="remote_modifier_shift">Shift</string>
     <string name="remote_modifier_control">Strg</string>
-    <string name="remote_modifier_option">Alt</string>
+    <string name="remote_modifier_option">Option</string>
     <string name="remote_modifier_command">Cmd</string>
     <string name="remote_modifier_latched">Für die nächste Taste gehalten</string>
     <string name="remote_modifier_locked">Gesperrt</string>

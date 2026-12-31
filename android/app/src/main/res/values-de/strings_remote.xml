@@ -40,6 +40,7 @@
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>
     <string name="remote_key_delete">Löschen</string>
+    <string name="remote_arrows">Pfeile</string>
     <string name="remote_arrow_left">Pfeil links</string>
     <string name="remote_arrow_up">Pfeil hoch</string>
     <string name="remote_arrow_down">Pfeil runter</string>

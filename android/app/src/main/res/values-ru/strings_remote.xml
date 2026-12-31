@@ -44,6 +44,7 @@
     <string name="remote_key_escape_short">Esc</string>
     <string name="remote_key_tab">Tab</string>
     <string name="remote_key_delete">Delete</string>
+    <string name="remote_arrows">Стрелки</string>
     <string name="remote_arrow_left">Стрелка влево</string>
     <string name="remote_arrow_up">Стрелка вверх</string>
     <string name="remote_arrow_down">Стрелка вниз</string>

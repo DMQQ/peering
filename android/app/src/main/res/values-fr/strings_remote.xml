@@ -40,6 +40,7 @@
     <string name="remote_key_escape_short">Échap</string>
     <string name="remote_key_tab">Tab</string>
     <string name="remote_key_delete">Supprimer</string>
+    <string name="remote_arrows">Flèches</string>
     <string name="remote_arrow_left">Flèche gauche</string>
     <string name="remote_arrow_up">Flèche haut</string>
     <string name="remote_arrow_down">Flèche bas</string>

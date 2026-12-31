@@ -66,6 +66,10 @@ private fun StickyModifier.windowsName(): String? = when (this) {
     StickyModifier.CONTROL -> null
 }
 
+/** What the key is called on that keyboard, or null where it has no such key. */
+@Composable
+internal fun StickyModifier.nameOn(windowsHost: Boolean): String? = if (windowsHost) windowsName() else stringResource(labelRes())
+
 /** The modifiers as large keys: tap one to latch it, or hold it with one finger while another presses keys. */
 @Composable
 internal fun ModifierBar(
@@ -89,7 +93,7 @@ private fun RowScope.ModifierKey(key: StickyModifier, latch: ModifierLatch, wind
         ModifierLatch.LATCHED -> stringResource(R.string.remote_modifier_latched)
         ModifierLatch.LOCKED -> stringResource(R.string.remote_modifier_locked)
     }
-    val name = if (windowsHost) key.windowsName().orEmpty() else stringResource(key.labelRes())
+    val name = key.nameOn(windowsHost).orEmpty()
     var isPressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(if (isPressed) 0.92f else 1f, tween(100), label = "modifier")
     Column(
