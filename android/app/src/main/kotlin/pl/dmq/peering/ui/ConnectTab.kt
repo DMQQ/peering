@@ -35,6 +35,7 @@ import pl.dmq.peering.feature.whatsnew.WhatsNewHost
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.testing.ConnectBridge
+import pl.dmq.peering.ui.kit.computer.ShowingComputer
 import pl.dmq.peering.ui.kit.motionTransition
 import pl.dmq.peering.ui.kit.rememberMotionDistances
 import pl.dmq.peering.ui.kit.stageMotion
@@ -127,8 +128,10 @@ private fun ConnectFlow.openCard(wiring: FeatureWiring, hostId: String) {
 private fun CardLiftOverlay(lift: CardLift, wiring: FeatureWiring) {
     val current = lift.current ?: return
     val wallpaper = remember(current.hostId) { wiring.wallpapers.cached(current.hostId) }
-    MacGrowFromCard(current, wallpaper, onDone = lift::done) {
-        MacCard(current.hostId, current.name, stringResource(R.string.mac_connecting), MacPresence.Online, footerHeight = SHORTCUTS_HEIGHT, showsMac = false)
+    ShowingComputer(current.hostId) {
+        MacGrowFromCard(current, wallpaper, onDone = lift::done) {
+            MacCard(current.hostId, current.name, stringResource(R.string.mac_connecting), MacPresence.Online, footerHeight = SHORTCUTS_HEIGHT, showsMac = false)
+        }
     }
 }
 

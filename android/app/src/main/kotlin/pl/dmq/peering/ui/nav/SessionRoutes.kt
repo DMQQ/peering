@@ -81,6 +81,7 @@ import pl.dmq.peering.ui.wiring.findActivity
 import pl.dmq.peering.testing.SessionBridge
 import pl.dmq.peering.feature.remote.HubEntry
 import pl.dmq.peering.feature.remote.LocalFilesPanel
+import pl.dmq.peering.ui.kit.computer.ShowingComputer
 import pl.dmq.peering.ui.theme.FailureNotice
 import pl.dmq.peering.ui.wiring.messageRes
 
@@ -140,7 +141,7 @@ internal fun SessionScreens(
     ) { shown ->
         when (shown) {
             SessionRoute.REMOTE -> Box(Modifier.fillMaxSize()) {
-                RemoteWithCover(remote, active, session.phase, hostName, onDisconnect)
+                ShowingComputer(active.target.hostId ?: (session.phase as? SessionPhase.Ready)?.hostId) { RemoteWithCover(remote, active, session.phase, hostName, onDisconnect) }
                 BackToChat(active, modes, openHub)
             }
             SessionRoute.PAYWALL -> SessionPaywall(billing, relayAllowance, spentPaywall, modes::back)

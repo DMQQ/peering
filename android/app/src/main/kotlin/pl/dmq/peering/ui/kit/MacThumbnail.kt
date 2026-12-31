@@ -19,6 +19,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import pl.dmq.peering.feature.stage.LocalMacWallpapers
+import pl.dmq.peering.session.hosts.ComputerFrame
+import pl.dmq.peering.ui.kit.computer.ComputerPicture
+import pl.dmq.peering.ui.kit.computer.computerFrameOf
 
 /** The wallpaper [hostId] last sent, read off the main thread; null until then and for a computer that never sent one. */
 @Composable
@@ -32,12 +35,16 @@ internal fun rememberMacWallpaper(hostId: String): ImageBitmap? {
 
 internal fun greyscale(): ColorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
-/** A computer as a small MacBook showing its own wallpaper; an unreachable one is dimmed to grey (MacThumbnail.swift). */
+/** A host as the small computer it is, showing its own wallpaper; an unreachable one is dimmed to grey (MacThumbnail.swift). */
 @Composable
-internal fun MacThumbnail(hostId: String, offline: Boolean, displayWidth: Dp, modifier: Modifier = Modifier) {
+internal fun MacThumbnail(hostId: String, offline: Boolean, displayWidth: Dp, modifier: Modifier = Modifier, frame: ComputerFrame = computerFrameOf(hostId)) {
     val wallpaper = rememberMacWallpaper(hostId)
-    MacDrawing(displayWidth, modifier, shadowed = false) {
-        Box(Modifier.fillMaxSize().alpha(if (offline) 0.45f else 1f)) {
+    val dimmed = Modifier.alpha(if (offline) 0.45f else 1f)
+    // The MacBook's black lid stays black over the card; the others are bright metal and dim as a whole.
+    val isMacBook = frame == ComputerFrame.MacBook
+    ComputerPicture(frame, displayWidth, if (isMacBook) modifier else modifier.then(dimmed), shadowed = false) {
+        if (!frame.hasScreen) return@ComputerPicture
+        Box(Modifier.fillMaxSize().then(if (isMacBook) dimmed else Modifier)) {
             Crossfade(wallpaper, animationSpec = tween(200), label = "thumbnail") { picture ->
                 if (picture != null) {
                     Image(picture, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, colorFilter = if (offline) greyscale() else null)

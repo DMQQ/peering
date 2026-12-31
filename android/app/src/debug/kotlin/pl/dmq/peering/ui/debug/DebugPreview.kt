@@ -141,6 +141,7 @@ private fun previewHome() = ConnectHome(
     onDismissUnreadable = note("add a computer"),
     onTourSeen = note("add a computer"),
     onStopWaiting = note("stop waiting"),
+    onPickPicture = { hostId, frame -> Log.i(TAG, "draw $hostId as $frame") },
 )
 
 private const val TAG = "PeeringPreview"

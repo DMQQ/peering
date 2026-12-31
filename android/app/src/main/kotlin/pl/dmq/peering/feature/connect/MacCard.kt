@@ -36,7 +36,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.stage.LocalCardLift
-import pl.dmq.peering.ui.kit.MacMetrics
+import pl.dmq.peering.session.hosts.ComputerFrame
+import pl.dmq.peering.ui.kit.computer.ComputerLayout
+import pl.dmq.peering.ui.kit.computer.computerFrameOf
 import pl.dmq.peering.ui.kit.MacThumbnail
 import pl.dmq.peering.ui.kit.PeeringSpinner
 import pl.dmq.peering.ui.kit.greyscale
@@ -76,8 +78,9 @@ internal fun MacCard(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val density = LocalDensity.current
+            val frame = computerFrameOf(hostId)
             val screen = Modifier.padding(top = 8.dp).onGloballyPositioned { placed ->
-                bounds.screen = with(density) { screenOf(placed.boundsInWindow(), THUMBNAIL_WIDTH.toPx()) }
+                bounds.screen = with(density) { screenOf(placed.boundsInWindow(), THUMBNAIL_WIDTH.toPx(), frame) }
                 note()
             }
             MacThumbnail(hostId, presence == MacPresence.Offline, THUMBNAIL_WIDTH, screen.alpha(if (showsMac) 1f else 0f))
@@ -105,10 +108,10 @@ private class CardBounds {
     var screen: Rect? = null
 }
 
-/** The screen inside a drawn Mac's [frame]: centred, under the lid's bezel. */
-private fun screenOf(frame: Rect, width: Float): Rect {
-    val top = frame.top + width * MacMetrics.BEZEL
-    return Rect(frame.center.x - width / 2, top, frame.center.x + width / 2, top + width / MacMetrics.ASPECT)
+/** The screen inside a computer drawn across [drawn], centred. */
+private fun screenOf(drawn: Rect, displayWidth: Float, frame: ComputerFrame): Rect {
+    val layout = ComputerLayout.of(frame, displayWidth)
+    return layout.focus.translate(drawn.center.x - layout.size.width / 2, drawn.top)
 }
 
 private val THUMBNAIL_WIDTH = 216.dp

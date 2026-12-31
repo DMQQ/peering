@@ -3,6 +3,7 @@ package pl.dmq.peering.feature.connect
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import pl.dmq.peering.session.history.LastActivity
+import pl.dmq.peering.session.hosts.ComputerFrame
 import pl.dmq.peering.ui.theme.PeeringTheme
 import pl.dmq.peering.ui.theme.peeringBackdrop
 import androidx.compose.foundation.layout.Box
@@ -47,6 +48,7 @@ private val previewHome = ConnectHome(
     onDismissUnreadable = ::ignore,
     onTourSeen = ::ignore,
     onStopWaiting = ::ignore,
+    onPickPicture = ::ignorePicture,
 )
 
 @Suppress("UNUSED_PARAMETER")
@@ -54,6 +56,9 @@ private fun ignoreTool(hostId: String, tool: MacTool) = Unit
 
 @Suppress("UNUSED_PARAMETER")
 private fun ignoreActivity(activity: LastActivity) = Unit
+
+@Suppress("UNUSED_PARAMETER")
+private fun ignorePicture(hostId: String, frame: ComputerFrame?) = Unit
 
 private val pairedRows = listOf(
     HostRow("B1", "Studio computer", HostStatus.Connected, HostRoute.Local),

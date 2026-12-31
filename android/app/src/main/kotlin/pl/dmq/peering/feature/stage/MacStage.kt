@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
@@ -29,8 +28,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
-import pl.dmq.peering.ui.kit.MacDrawing
-import pl.dmq.peering.ui.kit.MacMetrics
+import pl.dmq.peering.session.hosts.ComputerFrame
+import pl.dmq.peering.ui.kit.computer.ComputerLayout
+import pl.dmq.peering.ui.kit.computer.ComputerPicture
+import pl.dmq.peering.ui.kit.computer.LocalComputerFrame
 import pl.dmq.peering.ui.theme.PeeringColors
 
 /** Where the stage's Mac is on its way from a card: [source] is the card's little screen in window coordinates, [progress] 0 in the card and 1 landed. */
@@ -63,9 +64,15 @@ internal fun MacStage(
             val displayWidth = MacStageLayout.displayWidthDp(maxWidth.value, maxHeight.value, compact)
             if (displayWidth > 0f) {
                 val shift = maxWidth * (MacStageLayout.centreShare(compact) - 0.5f)
-                Box(Modifier.align(Alignment.Center).offset(x = shift).travellingFrom(arrival)) {
-                    MacDrawing(displayWidth = displayWidth.dp) {
-                        Image(bitmap = wallpaper, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                val frame = LocalComputerFrame.current
+                Box(Modifier.align(Alignment.Center).offset(x = shift).travellingFrom(arrival, frame)) {
+                    ComputerPicture(frame, displayWidth.dp) {
+                        if (frame.hasScreen) {
+                            Image(bitmap = wallpaper, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                        } else {
+                            // Lets the mark be read on bright metal.
+                            Box(Modifier.fillMaxSize().alpha(landed).background(PeeringColors.onInk.copy(alpha = 0.5f)))
+                        }
                         Box(Modifier.fillMaxSize().background(PeeringColors.onInk.copy(alpha = screenDim)))
                         Box(Modifier.fillMaxSize().background(PeeringColors.ink.copy(alpha = flash)))
                         Box(Modifier.fillMaxSize().alpha(landed), contentAlignment = Alignment.Center) { mark?.invoke() }
@@ -93,18 +100,16 @@ private fun StageBackdrop(wallpaper: ImageBitmap, modifier: Modifier) {
 
 /** Scales and moves the drawn Mac so that its screen starts exactly on the card's, so that one Mac travels and two never cross-fade. */
 @Composable
-private fun Modifier.travellingFrom(arrival: StageArrival?): Modifier {
+private fun Modifier.travellingFrom(arrival: StageArrival?, frame: ComputerFrame): Modifier {
     if (arrival == null) return this
     var bounds by remember { mutableStateOf<Rect?>(null) }
     return onGloballyPositioned { bounds = it.boundsInWindow() }.graphicsLayer {
         val placed = bounds ?: return@graphicsLayer
-        val width = placed.width / MacMetrics.BASE_OVERHANG / (1 + 2 * MacMetrics.BEZEL)
-        val bezel = width * MacMetrics.BEZEL
-        val screenCentreDown = bezel + width / MacMetrics.ASPECT / 2
+        val screen = ComputerLayout.of(frame, placed.width / ComputerLayout.of(frame, 1f).size.width).focus
         val away = 1 - arrival.progress
-        val scale = 1 + (arrival.source.width / width - 1) * away
-        val move = (arrival.source.center - Offset(placed.center.x, placed.top + screenCentreDown)) * away
-        transformOrigin = TransformOrigin(0.5f, screenCentreDown / placed.height)
+        val scale = 1 + (arrival.source.width / screen.width - 1) * away
+        val move = (arrival.source.center - (placed.topLeft + screen.center)) * away
+        transformOrigin = TransformOrigin(screen.center.x / placed.width, screen.center.y / placed.height)
         scaleX = scale
         scaleY = scale
         translationX = move.x

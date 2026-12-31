@@ -25,7 +25,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
-import pl.dmq.peering.ui.kit.MacDrawing
+import pl.dmq.peering.ui.kit.computer.ComputerPicture
+import pl.dmq.peering.ui.kit.computer.LocalComputerFrame
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PillShape
 
@@ -50,7 +51,9 @@ internal fun ComputerAvatar(wallpaper: ImageBitmap?, overlay: SessionOverlayStat
             contentAlignment = Alignment.Center,
         ) {
             if (wallpaper != null) Backdrop(wallpaper)
-            MacDrawing(displayWidth = size * DRAWING_WIDTH) {
+            val frame = LocalComputerFrame.current
+            ComputerPicture(frame, displayWidth = size * DRAWING_WIDTH) {
+                if (!frame.hasScreen) return@ComputerPicture
                 if (wallpaper == null) {
                     Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.14f)))
                 } else {

@@ -63,6 +63,7 @@ internal fun rememberConnectHome(wiring: FeatureWiring, flow: ConnectFlow): Conn
         onTourSeen = wiring.tips::connectSeen,
         wait = wait,
         onStopWaiting = wiring.waiting::stop,
+        onPickPicture = wiring.hostPictures::pick,
     )
 }
 

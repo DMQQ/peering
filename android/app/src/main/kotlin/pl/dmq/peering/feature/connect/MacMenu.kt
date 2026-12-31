@@ -30,6 +30,7 @@ internal data class MacMenuActions(
     val onConnectVia: (ConnectVia) -> Unit,
     val onWake: () -> Unit,
     val onRename: () -> Unit,
+    val onChoosePicture: () -> Unit,
     val onForgetPassword: () -> Unit,
     val onForget: () -> Unit,
 )
@@ -57,6 +58,7 @@ internal fun MacMenu(row: HostRow, facts: () -> MacFacts, busy: Boolean, actions
             )
             PeeringMenuDivider()
             PeeringMenuItem(title = stringResource(R.string.mac_rename), onClick = { choose(actions.onRename) }, icon = AppIcons.edit)
+            PeeringMenuItem(title = stringResource(R.string.mac_picture), onClick = { choose(actions.onChoosePicture) }, icon = AppIcons.display)
             if (remember(open) { actions.hasSavedPassword() }) {
                 PeeringMenuItem(title = stringResource(R.string.mac_forget_password), onClick = { choose(actions.onForgetPassword) })
             }

@@ -26,6 +26,7 @@ import pl.dmq.peering.feature.share.sharedFiles
 import pl.dmq.peering.ui.hasLiveShells
 import pl.dmq.peering.ui.connectPaired
 import pl.dmq.peering.ui.displayName
+import pl.dmq.peering.ui.kit.computer.LocalHostPictures
 import pl.dmq.peering.ui.lastComputer
 import pl.dmq.peering.ui.LockScreen
 import pl.dmq.peering.ui.nav.SessionOverlays
@@ -102,7 +103,10 @@ class MainActivity : FragmentActivity(), PermissionHost {
         val wiring = (application as PeeringApplication).wiring
         setContent {
             PeeringTheme {
-                CompositionLocalProvider(LocalMacWallpapers provides (wiring?.wallpapers ?: NoWallpapers)) {
+                CompositionLocalProvider(
+                    LocalMacWallpapers provides (wiring?.wallpapers ?: NoWallpapers),
+                    LocalHostPictures provides wiring?.hostPictures?.known?.collectAsState()?.value.orEmpty(),
+                ) {
                     when {
                         preview != null -> DebugPreview(preview)
                         locked -> LockScreen(onUnlock = ::requestUnlock)

@@ -25,6 +25,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -144,6 +145,10 @@ private fun PairedCard(row: HostRow, state: ConnectUiState, actions: ConnectActi
     val wait = home.wait?.takeIf { it.hostId == row.id }?.status
     val open = row.status == HostStatus.Connected
     val busy = state.isBusy && !open
+    var choosingPicture by rememberSaveable { mutableStateOf(false) }
+    if (choosingPicture) {
+        ComputerPictureSheet(row.id, onPick = { home.onPickPicture(row.id, it) }, onDismiss = { choosingPicture = false })
+    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Box {
             MacCard(
@@ -172,6 +177,7 @@ private fun PairedCard(row: HostRow, state: ConnectUiState, actions: ConnectActi
                     onConnectVia = { actions.onConnectVia(row.id, it) },
                     onWake = { actions.onWake(row.id) },
                     onRename = { onRename(row) },
+                    onChoosePicture = { choosingPicture = true },
                     onForgetPassword = { home.onForgetPassword(row.id) },
                     onForget = { actions.onForget(row.id) },
                 ),
