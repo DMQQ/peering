@@ -91,11 +91,17 @@ fun SourcesPanel(
         }
     }
     Column(modifier.fillMaxWidth()) {
+        SearchField(
+            query,
+            { query = it },
+            stringResource(R.string.sources_search),
+            Modifier.padding(start = CONTENT_PADDING, end = CONTENT_PADDING, top = 12.dp),
+            filled = true,
+            height = 46.dp,
+        )
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val width = maxWidth - CONTENT_PADDING * 2
-            val iconSize = (width - TILE_GAP * (ICON_COLUMNS - 1)) / ICON_COLUMNS - 8.dp
-            LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(CONTENT_PADDING), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                item(key = "search") { SearchField(query, { query = it }, stringResource(R.string.sources_search), filled = true, height = 46.dp) }
+            LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = CONTENT_PADDING, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (building == null) {
                     item(key = "banners") {
                         Banners(mosaic, add.takeIf { features.virtualDisplays && managed.isEmpty() }, presenter, onBuild = { building = it }, onPicked)
@@ -113,7 +119,7 @@ fun SourcesPanel(
                 val groups = SourceGrouping.filtered(SourceGrouping.applicationGroups(catalog.applications, catalog.windows), query)
                 windowCloud(groups, width, marking, presenter, features, pick)
                 if (building == null) {
-                    installedGrid(SourceGrouping.installedNotRunning(catalog, query), presenter, shownApplicationOf(catalog, chosen), iconSize, onPicked)
+                    installedGrid(SourceGrouping.installedNotRunning(catalog, query), presenter, shownApplicationOf(catalog, chosen), IconGrid.fitting(width), onPicked)
                 }
             }
         }
