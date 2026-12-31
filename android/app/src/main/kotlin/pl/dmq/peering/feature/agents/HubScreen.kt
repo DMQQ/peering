@@ -1,6 +1,7 @@
 package pl.dmq.peering.feature.agents
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -12,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.agents.review.ReviewInbox
@@ -87,17 +89,19 @@ private fun HubBody(
             onChatStarted = onChatStarted,
             tabOrder = tabOrder,
         )
+        val choosingAgent = ui.newChat == NewChatStep.ChoosingAgent
+        // The list opens over the button, whose tighter corner would show past the card's.
+        val addAlpha by animateFloatAsState(if (choosingAgent) 0f else 1f, label = "add")
         if (ui.agents.isNotEmpty()) {
             HubAddButton(
                 picksOnHold = ui.agents.size > 1,
                 board = board,
                 onOpen = presenter::beginNewChat,
                 onPick = presenter::chooseAgent,
-                modifier = Modifier.align(Alignment.BottomEnd),
+                modifier = Modifier.align(Alignment.BottomEnd).alpha(addAlpha),
             )
         }
         HubGuideOverlay(guide) { close -> HubGuideCard(onDismiss = close) }
-        val choosingAgent = ui.newChat == NewChatStep.ChoosingAgent
         if (choosingAgent) BackHandler(onBack = presenter::cancelNewChat)
         AgentPicker(choosingAgent, ui.agents, ui.agentUsage, board, presenter::chooseAgent, presenter::cancelNewChat)
     }
