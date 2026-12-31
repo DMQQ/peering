@@ -14,6 +14,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import pl.dmq.peering.session.hosts.ComputerFrame
 
 /** The text form of the snapshots in SharedPreferences. A value that does not parse reads as an empty snapshot, never a crash on the home screen. */
 object WidgetCodec {
@@ -39,6 +40,7 @@ object WidgetCodec {
         put("lastConnectedAt", computer.lastConnectedAtMillis)
         put("reported", computer.reported?.name)
         put("reportedAt", computer.reportedAtMillis)
+        put("frame", computer.frame.name)
     }
 
     private fun decodeComputer(item: JsonObject): KnownComputer? {
@@ -49,6 +51,7 @@ object WidgetCodec {
             lastConnectedAtMillis = item.optionalLong("lastConnectedAt"),
             reported = MacReported.entries.firstOrNull { it.name == item.string("reported") },
             reportedAtMillis = item.optionalLong("reportedAt"),
+            frame = ComputerFrame.entries.firstOrNull { it.name == item.string("frame") } ?: ComputerFrame.MacBook,
         )
     }
 

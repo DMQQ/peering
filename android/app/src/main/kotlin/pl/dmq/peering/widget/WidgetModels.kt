@@ -1,11 +1,15 @@
 package pl.dmq.peering.widget
 
+import pl.dmq.peering.session.hosts.ComputerFrame
+
 data class KnownComputer(
     val id: String,
     val name: String,
     val lastConnectedAtMillis: Long? = null,
     val reported: MacReported? = null,
     val reportedAtMillis: Long? = null,
+    /** What the app draws it as. */
+    val frame: ComputerFrame = ComputerFrame.MacBook,
 )
 
 /** The paired computers as the widgets draw them: the one the session is on, and the ones open. */

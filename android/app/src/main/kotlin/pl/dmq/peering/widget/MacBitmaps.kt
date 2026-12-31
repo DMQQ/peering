@@ -14,6 +14,9 @@ import android.graphics.RectF
 import android.graphics.Shader
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.stage.WallpaperFiles
+import pl.dmq.peering.session.hosts.ComputerFrame
+import pl.dmq.peering.ui.kit.computer.ComputerLayout
+import pl.dmq.peering.ui.kit.computer.ComputerPainter
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -41,9 +44,28 @@ internal object MacBitmaps {
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
-    /** A small MacBook showing [wallpaper], its lid [widthDp] wide; grey while the Mac sleeps. */
-    fun figure(context: Context, wallpaper: Bitmap?, widthDp: Float, asleep: Boolean): Bitmap {
+    /** A small [frame] showing [wallpaper], as wide as a MacBook whose lid is [widthDp] wide; grey while the computer sleeps. */
+    fun figure(context: Context, wallpaper: Bitmap?, widthDp: Float, asleep: Boolean, frame: ComputerFrame): Bitmap {
         val density = density(context)
+        return if (frame == ComputerFrame.MacBook) macBook(density, wallpaper, widthDp, asleep) else otherComputer(frame, density, wallpaper, widthDp, asleep)
+    }
+
+    private fun otherComputer(frame: ComputerFrame, density: Float, wallpaper: Bitmap?, widthDp: Float, asleep: Boolean): Bitmap {
+        val width = widthDp * density * BASE_WIDTH
+        val unit = width / ComputerLayout.CANVAS_WIDTH
+        val bitmap = Bitmap.createBitmap(width.roundToInt(), (ComputerLayout.CANVAS_HEIGHT * unit).roundToInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val body = canvas.saveLayerAlpha(null, alpha(if (asleep) 0.5f else 1f))
+        ComputerPainter(canvas).paint(frame, width)
+        canvas.restoreToCount(body)
+        if (frame.hasScreen) {
+            val focus = ComputerLayout.of(frame, ComputerLayout.MACBOOK_SCREEN_WIDTH * unit).focus
+            screen(canvas, RectF(focus.left, focus.top, focus.right, focus.bottom), 1.2f * unit, wallpaper, asleep)
+        }
+        return bitmap
+    }
+
+    private fun macBook(density: Float, wallpaper: Bitmap?, widthDp: Float, asleep: Boolean): Bitmap {
         val lid = widthDp * density
         val bezel = max(2 * density, lid * 0.025f)
         val screenWidth = lid - bezel * 2

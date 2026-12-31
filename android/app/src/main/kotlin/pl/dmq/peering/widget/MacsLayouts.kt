@@ -21,12 +21,13 @@ import androidx.glance.layout.height
 import androidx.glance.layout.width
 import androidx.glance.text.Text
 import pl.dmq.peering.R
+import pl.dmq.peering.session.hosts.ComputerFrame
 
-/** A Mac drawn at [width] dp of lid, shrunk when the space is narrower. */
+/** A computer drawn at [width] dp of a MacBook's lid, shrunk when the space is narrower. */
 @Composable
 internal fun Figure(row: MacRow?, width: Int, modifier: GlanceModifier = GlanceModifier) {
     val context = LocalContext.current
-    val bitmap = MacBitmaps.figure(context, row?.wallpaper, width.toFloat(), row?.status?.isAsleep == true)
+    val bitmap = MacBitmaps.figure(context, row?.wallpaper, width.toFloat(), row?.status?.isAsleep == true, row?.mac?.frame ?: ComputerFrame.MacBook)
     val density = MacBitmaps.density(context)
     Image(
         provider = ImageProvider(bitmap),

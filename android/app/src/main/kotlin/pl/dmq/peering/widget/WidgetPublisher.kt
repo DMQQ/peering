@@ -20,6 +20,8 @@ import kotlinx.coroutines.launch
 import androidx.glance.appwidget.updateAll
 import pl.dmq.peering.feature.settings.TrustedHost
 import pl.dmq.peering.session.agent.AgentChatSession
+import pl.dmq.peering.session.hosts.ComputerFrame
+import pl.dmq.peering.session.hosts.HostPicture
 import pl.dmq.peering.session.ports.Clock
 import pl.dmq.peering.session.relay.RelayAnswers
 import pl.dmq.peering.ui.wiring.ActiveSession
@@ -32,6 +34,7 @@ internal class WidgetSources(
     val active: Flow<ActiveSession?>,
     val open: Flow<List<ActiveSession>>,
     val lastConnected: Flow<Map<String, Long>>,
+    val pictures: Flow<Map<String, HostPicture>>,
 )
 
 /**
@@ -84,10 +87,10 @@ class WidgetPublisher internal constructor(
             )
         }
         scope.launch {
-            combine(sources.trusted, sources.lastConnected, known, presence) { hosts, lastConnected, reported, now ->
+            combine(sources.trusted, sources.lastConnected, known, presence, sources.pictures) { hosts, lastConnected, reported, now, pictures ->
                 val computers = hosts.map { host ->
                     val report = reported[host.id]
-                    KnownComputer(host.id, host.name.orEmpty(), lastConnected[host.id], report?.reported, report?.reportedAtMillis)
+                    KnownComputer(host.id, host.name.orEmpty(), lastConnected[host.id], report?.reported, report?.reportedAtMillis, pictures[host.id]?.shown ?: ComputerFrame.MacBook)
                 }
                 WidgetLimits.bounded(now.copy(computers = MacReport.ordered(computers)))
             }

@@ -279,6 +279,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
                 active = holder.active,
                 open = holder.open,
                 lastConnected = sessionRecords.records.map(::lastConnectedMillis),
+                pictures = hostPictures.known,
             ),
         )
         scope.launch {

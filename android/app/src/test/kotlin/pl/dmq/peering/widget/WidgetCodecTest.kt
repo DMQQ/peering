@@ -2,12 +2,13 @@ package pl.dmq.peering.widget
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import pl.dmq.peering.session.hosts.ComputerFrame
 
 class WidgetCodecTest {
     @Test
     fun quickConnectSnapshotSurvivesARoundTrip() {
         val snapshot = QuickConnectSnapshot(
-            computers = listOf(KnownComputer("a", "Desk \"main\""), KnownComputer("b", "Lapótop")),
+            computers = listOf(KnownComputer("a", "Desk \"main\""), KnownComputer("b", "Lapótop", frame = ComputerFrame.WindowsPc)),
             connectedId = "b",
             openIds = setOf("a", "b"),
         )
