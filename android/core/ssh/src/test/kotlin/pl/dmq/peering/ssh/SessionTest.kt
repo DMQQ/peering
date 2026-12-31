@@ -46,7 +46,7 @@ class SessionTest {
         assertEquals(SshPhase.Live, session.phase.value)
         assertEquals(1, events.filterIsInstance<TerminalEvent.Created>().size)
         assertEquals(listOf(Triple(8080, "db", 5432)), connection.forwarded)
-        assertEquals(ForwardStatus.Running, session.forwardStatus.value["on"])
+        assertEquals(ForwardStatus.Running(problem = null), session.forwardStatus.value["on"])
         session.close()
     }
 
@@ -123,8 +123,21 @@ class SessionTest {
         session.stopForward("on")
         assertEquals(ForwardStatus.Stopped, session.forwardStatus.value["on"])
         session.startForward(forwards[1])
-        assertEquals(ForwardStatus.Running, session.forwardStatus.value["off"])
+        assertEquals(ForwardStatus.Running(problem = null), session.forwardStatus.value["off"])
         assertFalse(connection.closed)
+        session.close()
+    }
+
+    @Test
+    fun aRefusedConnectionIsShownOnATunnelThatStaysUpUntilItIsStopped() = runTest {
+        val session = session()
+        session.connect()
+        advanceUntilIdle()
+        connection.refuseForward("Connection refused")
+        assertEquals(ForwardStatus.Running("Connection refused"), session.forwardStatus.value["on"])
+        session.stopForward("on")
+        connection.refuseForward("Connection refused")
+        assertEquals(ForwardStatus.Stopped, session.forwardStatus.value["on"])
         session.close()
     }
 }

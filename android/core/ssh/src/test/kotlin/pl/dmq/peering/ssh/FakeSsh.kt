@@ -100,7 +100,10 @@ class FakeConnection : SshConnection {
 
     override fun sftp() = sftp
 
-    override fun forward(localPort: Int, remoteHost: String, remotePort: Int): SshForwardHandle {
+    var refuseForward: (String) -> Unit = {}
+
+    override fun forward(localPort: Int, remoteHost: String, remotePort: Int, onRefused: (String) -> Unit): SshForwardHandle {
+        refuseForward = onRefused
         forwardFailure?.let { throw SshFailure.Forward(it) }
         forwarded += Triple(localPort, remoteHost, remotePort)
         return object : SshForwardHandle {

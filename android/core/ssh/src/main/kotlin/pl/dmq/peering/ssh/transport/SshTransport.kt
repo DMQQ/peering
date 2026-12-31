@@ -35,8 +35,11 @@ interface SshConnection : AutoCloseable {
 
     fun sftp(): SftpClient
 
-    /** Listens on 127.0.0.1:[localPort] and tunnels each connection to [remoteHost]:[remotePort] through the server. */
-    fun forward(localPort: Int, remoteHost: String, remotePort: Int): SshForwardHandle
+    /**
+     * Listens on 127.0.0.1:[localPort] and tunnels each connection to [remoteHost]:[remotePort] through the server.
+     * [onRefused] is told, on any thread, why the server refused one; the next may still succeed.
+     */
+    fun forward(localPort: Int, remoteHost: String, remotePort: Int, onRefused: (reason: String) -> Unit): SshForwardHandle
 }
 
 interface SshShell : AutoCloseable {

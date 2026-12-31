@@ -90,9 +90,9 @@ internal fun SshPortsPanel(fallback: SshHost, servers: SshServers) {
 
 @Composable
 private fun ForwardRow(forward: SshPortForward, status: ForwardStatus?, onToggle: (running: Boolean) -> Unit, onEdit: () -> Unit) {
-    val running = status == ForwardStatus.Running
+    val running = status is ForwardStatus.Running
     val tint = when (status) {
-        ForwardStatus.Running -> PeeringColors.added
+        is ForwardStatus.Running -> if (status.problem == null) PeeringColors.added else PeeringColors.caution
         is ForwardStatus.Failed -> PeeringColors.danger
         ForwardStatus.Stopped, null -> PeeringColors.muted
     }
@@ -107,7 +107,7 @@ private fun ForwardRow(forward: SshPortForward, status: ForwardStatus?, onToggle
             Text(forward.displayName, style = PeeringText.headline, color = PeeringColors.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(forward.detail, style = PeeringText.caption2Monospaced.copy(fontFamily = FontFamily.Monospace), color = PeeringColors.muted, maxLines = 1)
             val words = when (status) {
-                ForwardStatus.Running -> stringResource(R.string.ssh_forward_running)
+                is ForwardStatus.Running -> status.problem ?: stringResource(R.string.ssh_forward_running)
                 is ForwardStatus.Failed -> status.reason
                 ForwardStatus.Stopped, null -> stringResource(R.string.ssh_forward_stopped)
             }

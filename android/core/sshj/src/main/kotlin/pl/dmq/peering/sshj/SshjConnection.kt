@@ -35,8 +35,8 @@ internal class SshjConnection(private val client: SSHClient) : SshConnection {
             throw SshFailure.Browse("This server does not offer SFTP, so its files cannot be browsed.")
         }
 
-    override fun forward(localPort: Int, remoteHost: String, remotePort: Int): SshForwardHandle =
-        SshjForward.open(client, localPort, remoteHost, remotePort)
+    override fun forward(localPort: Int, remoteHost: String, remotePort: Int, onRefused: (reason: String) -> Unit): SshForwardHandle =
+        SshjForward.open(client, localPort, remoteHost, remotePort, onRefused)
 
     override fun close() {
         closing.set(true)

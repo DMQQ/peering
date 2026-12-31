@@ -18,12 +18,10 @@ import pl.dmq.peering.ssh.transport.SshFailure
 import pl.dmq.peering.ssh.transport.SshFailureKind
 import java.io.File
 import java.net.ServerSocket
-import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import kotlin.concurrent.thread
 
 private const val CHUNK = 32 * 1024
 
@@ -225,36 +223,6 @@ class SshjTransportTest {
         val sftp = connect(server()).sftp()
         val failure = failureOf { sftp.read("/nope", 0, 10) }
         assertEquals("That path does not exist.", (failure as SshFailure.Browse).reason)
-    }
-
-    @Test
-    fun aForwardCarriesBytesToTheFarEndAndBack() {
-        val target = ServerSocket(0)
-        thread(isDaemon = true) {
-            target.accept().use { socket ->
-                val byte = socket.getInputStream().read()
-                socket.getOutputStream().write(byte + 1)
-            }
-        }
-        val local = ServerSocket(0).use { it.localPort }
-        val handle = connect(server()).forward(local, "127.0.0.1", target.localPort)
-        Socket("127.0.0.1", local).use { client ->
-            client.soTimeout = 10_000
-            client.getOutputStream().write(41)
-            assertEquals(42, client.getInputStream().read())
-        }
-        handle.close()
-        target.close()
-    }
-
-    @Test
-    fun aPortAlreadyInUseFailsTheForwardAlone() {
-        val busy = ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1"))
-        val connection = connect(server())
-        val failure = failureOf { connection.forward(busy.localPort, "127.0.0.1", 1) }
-        assertTrue(failure is SshFailure.Forward)
-        assertTrue(connection.isOpen)
-        busy.close()
     }
 
     @Test

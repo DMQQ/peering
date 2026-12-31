@@ -112,7 +112,7 @@ private fun portsIcon(hub: SshHub, hostId: String) =
     remember(hostId) { hub.servers.forwardStatus(hostId) }.collectAsState().value.values.let { states ->
         when {
             states.any { it is ForwardStatus.Failed } -> Icons.Outlined.Warning
-            states.any { it == ForwardStatus.Running } -> Icons.Filled.Hub
+            states.any { it is ForwardStatus.Running } -> Icons.Filled.Hub
             else -> Icons.Outlined.Hub
         }
     }
