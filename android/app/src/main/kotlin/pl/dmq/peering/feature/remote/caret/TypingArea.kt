@@ -9,7 +9,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import pl.dmq.peering.session.screen.viewport.PictureVisibleArea
 import pl.dmq.peering.session.screen.viewport.ViewRect
+
+/** What stands over the picture while a pointer is steered. The frames themselves outlive what they were measured on. */
+internal data class SteeringCover(val landscape: Boolean, val chromeShown: Boolean, val panelOpen: Boolean, val keyboardShown: Boolean)
 
 /** Where the canvas, the status bar and the keyboard bar are in the window, which says what part of the picture stays visible while typing. */
 internal class TypingArea {
@@ -36,6 +40,21 @@ internal class TypingArea {
         val canvasBounds = inCanvas(canvas, density) ?: return null
         val bar = inCanvas(keyboardBar, density) ?: return null
         return visibleCanvas(canvasBounds.width, canvasBounds.height, inCanvas(status, density)?.bottom, bar.top, gap)
+    }
+
+    /** The part of the canvas a steered pointer is kept inside, in dp, or null when nothing is left. */
+    fun steering(density: Double, safeTop: Double, cover: SteeringCover): ViewRect? {
+        val bounds = inCanvas(canvas, density) ?: return null
+        val sheet = panel.takeIf { cover.panelOpen && !cover.landscape }
+        val bar = keyboardBar.takeIf { cover.keyboardShown }
+        val top = PictureVisibleArea.top(safeTop, inCanvas(status, density)?.bottom?.takeIf { cover.chromeShown }, cover.landscape)
+        val bottom = PictureVisibleArea.bottom(
+            canvasHeight = bounds.height,
+            coverTop = inCanvas(sheet ?: bar, density)?.top,
+            dockTop = inCanvas(dock, density)?.top,
+            dockIsShowing = cover.chromeShown && !cover.landscape && !cover.keyboardShown,
+        )
+        return if (bottom > top) ViewRect(0.0, top, bounds.width, bottom - top) else null
     }
 }
 

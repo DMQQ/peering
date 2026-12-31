@@ -20,6 +20,9 @@ class PointerDriver(
 ) {
     /** Called after the pointer or what is held changed. */
     var onChanged: (() -> Unit)? = null
+
+    /** Called after a finger steered the pointer from where it was. Not for a tap, which puts it under the finger, nor for the computer's own mouse. */
+    var onSteered: (() -> Unit)? = null
     var cursor = NormalizedPoint(0.5, 0.5)
         private set
     private var hasPlaced = false
@@ -57,6 +60,7 @@ class PointerDriver(
         val x = (cursor.x + width * speed()).coerceIn(0.0, 1.0)
         val y = (cursor.y + height * speed()).coerceIn(0.0, 1.0)
         place(NormalizedPoint(x, y))
+        onSteered?.invoke()
     }
 
     /** A finger's move across a pad, scaled by the pad's width so that up is worth as much as sideways. */

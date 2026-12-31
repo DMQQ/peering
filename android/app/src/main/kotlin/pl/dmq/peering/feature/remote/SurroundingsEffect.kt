@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
+import pl.dmq.peering.feature.remote.caret.SteeringCover
 import pl.dmq.peering.feature.remote.caret.TypingArea
 
 /**
@@ -26,13 +28,17 @@ internal fun SurroundingsEffect(canvas: RemoteCanvasPresenter, area: TypingArea,
     val density = LocalDensity.current
     val scale = density.density.toDouble()
     val panel = screen.openPanel
+    val safeTop = WindowInsets.statusBars.getTop(density) / scale
+    SideEffect {
+        canvas.visibleArea = { area.steering(scale, safeTop, SteeringCover(landscape, !screen.immersive, screen.openPanel != null, screen.keyboardShown)) }
+    }
     if (panel == SessionPanel.SOURCES && !landscape) return
     // A sheet floats over the picture sideways, which stays where it is.
     val sheet = area.inCanvas(area.panel, scale)?.takeIf { panel != null && !landscape }
     val bar = area.inCanvas(area.keyboardBar, scale)?.takeIf { screen.keyboardShown }
     val cover = sheet ?: bar
     val surroundings = Surroundings(
-        topInset = WindowInsets.statusBars.getTop(density) / scale,
+        topInset = safeTop,
         coverTop = cover?.top?.takeIf { it > 0 },
         restingGap = if (sheet != null) SHEET_GAP else null,
         chrome = listOfNotNull(area.inCanvas(area.status, scale), area.inCanvas(area.dock, scale).takeUnless { screen.keyboardShown }),

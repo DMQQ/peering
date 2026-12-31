@@ -49,6 +49,9 @@ class RemoteCanvasPresenter(
     /** Whether the stick under a dragging finger may be drawn now. */
     var stickAllowed: () -> Boolean = { true }
 
+    /** The part of the canvas nothing covers right now, which a steered pointer is kept inside, or null when there is none. */
+    var visibleArea: () -> ViewRect? = { null }
+
     /** Called for a tap before it reaches the computer; true when the screen used it to put something away. */
     var onPictureTap: (() -> Boolean)? = null
     var onSwiped: ((TrackpadSwipe) -> Unit)? = null
@@ -61,6 +64,7 @@ class RemoteCanvasPresenter(
 
     init {
         driver.onChanged = ::publish
+        driver.onSteered = ::followPointer
     }
 
     fun setMosaic(next: MosaicLayout?) {
@@ -116,6 +120,11 @@ class RemoteCanvasPresenter(
 
     /** Takes the picture where showing the computer's text [caret] needs it. */
     fun followCaret(caret: NormalizedPoint, pointWidth: Double, visible: ViewRect) = publishAfter { picture.follow(caret, pointWidth, visible) }
+
+    private fun followPointer() {
+        if (mosaic != null) return
+        visibleArea()?.let { publishAfter { picture.follow(driver.cursor, it) } }
+    }
 
     fun resumeCaretFollow() = publishAfter { picture.machine.resumeCaretFollow() }
 

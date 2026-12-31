@@ -8,6 +8,7 @@ import pl.dmq.peering.feature.sessionmode.TrackpadSwipe
 import pl.dmq.peering.session.screen.pointer.PointerDriver
 import pl.dmq.peering.session.screen.pointer.ScreenSize
 import pl.dmq.peering.session.screen.viewport.ViewPoint
+import pl.dmq.peering.session.screen.viewport.ViewRect
 import pl.dmq.peering.wire.CaptureSource
 import pl.dmq.peering.wire.MouseButton
 import pl.dmq.peering.wire.MouseDown
@@ -140,6 +141,30 @@ class RemoteCanvasPresenterTest {
 
         assertTrue(sink.sent.isEmpty())
         assertEquals(-30.0, presenter.state.value.panY, 0.5)
+    }
+
+    @Test
+    fun `a zoomed picture slides after a pointer steered toward its edge`() {
+        presenter.visibleArea = { ViewRect(0.0, 0.0, 500.0, 500.0) }
+        presenter.zoomPicture(4.0, ViewPoint(250.0, 250.0))
+        presenter.endZoom()
+
+        driver.moveByShare(0.2, 0.0)
+
+        // The pointer would be drawn at 650; 15% of the screen is kept clear, so it comes back to 425.
+        assertEquals(-225.0, presenter.state.value.panX, 0.5)
+        assertEquals(425.0, presenter.state.value.pointer!!.x, 0.5)
+    }
+
+    @Test
+    fun `a tap near the edge of a zoomed picture leaves it where it is`() {
+        presenter.visibleArea = { ViewRect(0.0, 0.0, 500.0, 500.0) }
+        presenter.zoomPicture(4.0, ViewPoint(250.0, 250.0))
+        presenter.endZoom()
+
+        tap(495.0, 250.0)
+
+        assertEquals(0.0, presenter.state.value.panX, 0.0)
     }
 
     @Test

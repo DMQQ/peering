@@ -5,6 +5,7 @@ import pl.dmq.peering.session.screen.viewport.CaretFollow
 import pl.dmq.peering.session.screen.viewport.CanvasViewport
 import pl.dmq.peering.session.screen.viewport.PictureViewport
 import pl.dmq.peering.session.screen.viewport.PictureViewportMachine
+import pl.dmq.peering.session.screen.viewport.PointerFollow
 import pl.dmq.peering.session.screen.viewport.ViewPoint
 import pl.dmq.peering.session.screen.viewport.ViewRect
 import pl.dmq.peering.session.screen.viewport.ViewSize
@@ -58,6 +59,13 @@ class CanvasPicture {
     fun follow(caret: NormalizedPoint, pointWidth: Double, visible: ViewRect) {
         val follow = CaretFollow(canvas, pixels, pointWidth, baseScale, visible)
         follow.viewport(caret, machine.drawn, machine.caretGoal)?.let(machine::follow)
+    }
+
+    /** Slides a zoomed picture after a steered pointer, leaving alone one that already shows it: a pan ends the caret's following. */
+    fun follow(pointer: NormalizedPoint, visible: ViewRect) {
+        if (machine.isPinching) return
+        val travel = PointerFollow(canvas, pixels, baseScale, visible).travel(pointer, machine.drawn)
+        if (travel != ViewSize.ZERO) machine.pan(travel)
     }
 
     private fun update() {

@@ -69,8 +69,13 @@ fun RemoteChrome(
                     }
                 }
             } else {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatusTopBar(state.status, handlers.status, state.statusExpanded, pillTap, dimmed.padding(top = ChromeMetrics.edgeInset).reportsTypingStatus())
+                Column(
+                    // Measured with the tabs, which float over the picture as the pill does.
+                    Modifier.padding(top = ChromeMetrics.edgeInset).reportsTypingStatus(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    StatusTopBar(state.status, handlers.status, state.statusExpanded, pillTap, dimmed)
                     tabs?.let { SessionTabStrip(it, dimmed) }
                 }
             }
