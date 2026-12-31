@@ -16,6 +16,9 @@ data class ConnectUiState(
     val sessionOpen: Boolean = false,
     val relay: RelayAnswers = RelayAnswers(),
 ) {
+    /** True when the first thing to do is to install Peering on a computer. One found nearby already runs it. */
+    val needsFirstComputer: Boolean get() = loaded && listing.paired.isEmpty() && listing.nearby.isEmpty()
+
     /** True while a computer is connecting or connected: pairing opens a connection of its own, so the open one has to end first. */
     val isBusy: Boolean get() = sessionOpen || (listing.paired + listing.nearby).any { it.status == HostStatus.Connected }
 }

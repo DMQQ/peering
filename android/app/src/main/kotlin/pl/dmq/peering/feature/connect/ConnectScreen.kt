@@ -53,7 +53,7 @@ internal fun ConnectScreen(
     ) {
         ConnectHeader(home.onAddMac)
         Notices(state, actions, home)
-        if (state.loaded && state.listing.paired.isEmpty()) {
+        if (state.needsFirstComputer) {
             Box(Modifier.tourAnchor(ConnectTourTarget.FirstPairing, anchors)) { FirstConnectionCard() }
         }
         Box(Modifier.tourAnchor(ConnectTourTarget.Macs, anchors)) {

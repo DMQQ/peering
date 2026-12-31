@@ -51,6 +51,16 @@ class ConnectPresenterTest {
     }
 
     @Test
+    fun installingPeeringIsAskedForOnlyUntilAComputerIsPairedOrFoundNearby() = runTest(UnconfinedTestDispatcher()) {
+        fun asks(hosts: FakeHostSource) = presenterFor(hosts, FakePresenceSource(), scope = backgroundScope).state.value.needsFirstComputer
+
+        assertTrue(asks(FakeHostSource()))
+        assertFalse(asks(FakeHostSource(paired = listOf(PairedHost("A", "Alpha")))))
+        assertFalse(asks(FakeHostSource(nearby = listOf(nearbyHost("B")))))
+        assertFalse("the stored computers are not read yet", ConnectUiState().needsFirstComputer)
+    }
+
+    @Test
     fun presenceChangesReachTheListWithoutReloading() = runTest(UnconfinedTestDispatcher()) {
         val hosts = FakeHostSource(paired = listOf(PairedHost("A", "Alpha")))
         val presence = FakePresenceSource()
