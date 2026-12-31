@@ -46,6 +46,3 @@ class OnboardingPresenter(
         const val LANDING = -1
     }
 }
-
-/** The pages after the landing: the tour, and the paywall when [endsOnPaywall]. */
-internal fun pageCount(endsOnPaywall: Boolean): Int = onboardingPages.size + if (endsOnPaywall) 1 else 0

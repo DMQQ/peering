@@ -112,7 +112,7 @@ internal fun RemoteAccessCard(state: SettingsUiState, privacy: PrivacyMode?, onA
             ControlsDivider()
             ControlToggle(stringResource(R.string.settings_privacy_mode), Icons.Outlined.DarkMode, privacy.enabled, privacy.onChange)
         }
-        if (!state.relayUnlimited) {
+        if (state.plan.mustBuy) {
             ControlsDivider()
             ControlLink(stringResource(R.string.settings_upgrade), AppIcons.sparkles, onSeePlans)
         }

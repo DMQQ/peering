@@ -8,11 +8,11 @@ import pl.dmq.peering.feature.paywall.RelayAllowance
 class RelayMinutesTest {
     @Test
     fun minutesLeftAreWholeMinutesOfTheFreeDay() {
-        assertEquals(28, relayMinutesLeft(RelayAllowance(usedSeconds = 90, paid = false)))
+        assertEquals(28, relayMinutesLeft(RelayAllowance(usedSeconds = 90, isMetered = true)))
     }
 
     @Test
     fun aPaidPlanHasNoMinutesToCount() {
-        assertNull(relayMinutesLeft(RelayAllowance(usedSeconds = 9_999, paid = true)))
+        assertNull(relayMinutesLeft(RelayAllowance(usedSeconds = 9_999, isMetered = false)))
     }
 }

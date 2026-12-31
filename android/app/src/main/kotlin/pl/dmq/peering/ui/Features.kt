@@ -31,6 +31,9 @@ import pl.dmq.peering.background.BackgroundWiring
 import pl.dmq.peering.background.TrialReminderScheduler
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import pl.dmq.peering.widget.WidgetPublisher
 import pl.dmq.peering.widget.WidgetSources
@@ -73,7 +76,7 @@ import pl.dmq.peering.session.hosts.UnpairDelivery
 import pl.dmq.peering.session.agent.guard.AgentGuardStore
 import pl.dmq.peering.billing.PlayBilling
 import pl.dmq.peering.billing.PlanOverride
-import pl.dmq.peering.session.relay.PurchaseRequirement
+import pl.dmq.peering.session.relay.PlanStanding
 import pl.dmq.peering.ui.wiring.ConnectGate
 import pl.dmq.peering.feature.paywall.RelayAllowanceTracker
 import pl.dmq.peering.ui.wiring.PeeringQualitySource
@@ -155,12 +158,14 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         TrialReminderScheduler.schedule(graph.applicationContext, trialDays)
     }.also { it.connect() }
     val planOverride = PlanOverride(graph.applicationContext)
-    val gate = ConnectGate { PurchaseRequirement.applies(planOverride.hasPlan ?: billing.hasPlan.value) }
+    val plan: StateFlow<PlanStanding> = combine(planOverride.hasPlan, billing.plan, PlanStanding::of)
+        .stateIn(scope, SharingStarted.Eagerly, PlanStanding.of(planOverride.hasPlan.value, billing.plan.value))
+    val gate = ConnectGate { plan.value.mustBuy }
     val sessionRecords = PersistedSessionRecords.load(preferences, writes)
     val relayAllowance = RelayAllowanceTracker(
         PreferencesRelayUsageStore(preferences, writes),
         graph.sessions.clock,
-        billing.paidRelay,
+        plan,
         scope,
     )
     private val sound = ComputerSound(graph.applicationContext).also { it.follow(scope, devicePrefs.prefs, processForeground()) }
@@ -187,7 +192,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
             graph.sessions,
             ComputerSoundSink(picture, sound),
             sessionRecords.history,
-            PeeringQualitySource(settings, billing, power),
+            PeeringQualitySource(settings, plan, power),
             billing,
             lanAddresses,
             tailnetAddresses,

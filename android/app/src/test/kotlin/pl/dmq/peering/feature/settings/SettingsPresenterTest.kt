@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import pl.dmq.peering.session.relay.PlanStanding
 
 class SettingsPresenterTest {
     private val alpha = TrustedHost("A", "Alpha")
@@ -16,7 +17,7 @@ class SettingsPresenterTest {
         trusted: InMemoryTrustedHostStore = InMemoryTrustedHostStore(listOf(alpha, bravo)),
         device: InMemoryDevicePreferences = InMemoryDevicePreferences(),
         scope: CoroutineScope,
-    ) = SettingsPresenter(trusted, device, deviceId = "device-1", paidRelay = MutableStateFlow(false), appVersion = "0.1.0", scope = scope)
+    ) = SettingsPresenter(trusted, device, deviceId = "device-1", plan = MutableStateFlow(PlanStanding.NONE), appVersion = "0.1.0", scope = scope)
 
     @Test
     fun forgetAsksFirstAndRemovesTheHostOnConfirm() = runTest(UnconfinedTestDispatcher()) {

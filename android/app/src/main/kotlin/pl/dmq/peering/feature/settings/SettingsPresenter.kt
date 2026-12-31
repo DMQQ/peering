@@ -6,12 +6,13 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import pl.dmq.peering.session.relay.PlanStanding
 
 class SettingsPresenter(
     private val trusted: TrustedHostStore,
     private val devicePrefs: DevicePreferences,
     deviceId: String,
-    paidRelay: StateFlow<Boolean>,
+    plan: StateFlow<PlanStanding>,
     appVersion: String,
     scope: CoroutineScope,
 ) {
@@ -21,9 +22,9 @@ class SettingsPresenter(
     val state: StateFlow<SettingsUiState> = combine(
         trusted.trustedHosts(),
         devicePrefs.prefs,
-        paidRelay,
+        plan,
         combine(forgetId, message) { pending, failure -> pending to failure },
-    ) { hosts, prefs, paid, (pendingForget, failure) ->
+    ) { hosts, prefs, standing, (pendingForget, failure) ->
         SettingsUiState(
             trustedHosts = hosts,
             forgetTarget = hosts.firstOrNull { it.id == pendingForget },
@@ -31,7 +32,7 @@ class SettingsPresenter(
             appVersion = appVersion,
             prefs = prefs,
             deviceId = deviceId,
-            relayUnlimited = paid,
+            plan = standing,
         )
     }.stateIn(
         scope,

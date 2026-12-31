@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import pl.dmq.peering.session.relay.PlanStanding
 import pl.dmq.peering.session.relay.RelayEntitlement
 
 /**
@@ -42,15 +43,12 @@ class PlayBilling(
     private val mutableState = MutableStateFlow<BillingState>(BillingState.Connecting)
     val state: StateFlow<BillingState> = mutableState.asStateFlow()
 
-    private val mutablePaid = MutableStateFlow(false)
-    override val paidRelay: StateFlow<Boolean> = mutablePaid.asStateFlow()
+    private val mutablePlan = MutableStateFlow(PlanStanding.UNKNOWN)
+
+    /** Unknown until Play has said what the account owns, or that this device has no billing at all. */
+    override val plan: StateFlow<PlanStanding> = mutablePlan.asStateFlow()
 
     private val mutableEntitlement = MutableStateFlow(RelayEntitlement())
-
-    private val mutableHasPlan = MutableStateFlow<Boolean?>(null)
-
-    /** Null until Play has said what the account owns, or that this device has no billing at all. */
-    val hasPlan: StateFlow<Boolean?> = mutableHasPlan.asStateFlow()
 
     override fun entitlement(): RelayEntitlement = mutableEntitlement.value
 
@@ -119,7 +117,7 @@ class PlayBilling(
             }
             is ConnectionStep.Unavailable -> {
                 mutableState.value = BillingState.Unavailable(step.reason)
-                if (step.reason == BillingUnavailable.NotSupported) mutableHasPlan.value = false
+                if (step.reason == BillingUnavailable.NotSupported) mutablePlan.value = PlanStanding.NONE
             }
         }
     }
@@ -163,8 +161,7 @@ class PlayBilling(
         unacknowledged(owned).forEach { acknowledge(it.token) }
         val active = activeProPurchase(owned)
         mutableEntitlement.value = entitlementFor(active)
-        mutablePaid.value = active != null
-        mutableHasPlan.value = active != null
+        mutablePlan.value = PlanStanding.of(hasPlan = active != null)
         return owned
     }
 

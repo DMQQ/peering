@@ -10,7 +10,7 @@ data class RelayMeter(val remainingFraction: Float, val low: Boolean) {
 
         /** Null for a paid plan, which has no meter. */
         fun of(allowance: RelayAllowance): RelayMeter? {
-            if (allowance.paid || allowance.dailyLimitSeconds <= 0) return null
+            if (!allowance.isMetered || allowance.dailyLimitSeconds <= 0) return null
             val fraction = (allowance.remainingSeconds.toFloat() / allowance.dailyLimitSeconds).coerceIn(0f, 1f)
             return RelayMeter(fraction, low = fraction <= LOW_FRACTION)
         }

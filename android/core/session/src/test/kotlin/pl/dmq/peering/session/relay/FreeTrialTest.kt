@@ -1,22 +1,9 @@
 package pl.dmq.peering.session.relay
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class PurchaseRequirementTest {
-    @Test
-    fun nothingIsRequiredBeforeTheStoreHasAnswered() {
-        assertFalse(PurchaseRequirement.applies(hasPlan = null))
-    }
-
-    @Test
-    fun aPurchaseIsRequiredWithoutAPlanOnly() {
-        assertTrue(PurchaseRequirement.applies(hasPlan = false))
-        assertFalse(PurchaseRequirement.applies(hasPlan = true))
-    }
-
+class FreeTrialTest {
     @Test
     fun trialDaysReadDaysAndWeeks() {
         assertEquals(7, FreeTrial.days("P7D"))

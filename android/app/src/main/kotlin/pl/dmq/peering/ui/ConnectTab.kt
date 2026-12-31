@@ -70,7 +70,7 @@ internal fun ConnectTab(wiring: FeatureWiring) {
         resetTour = { wiring.firstRun.reset(); flow.onboarding = true },
         skipTour = { wiring.firstRun.markComplete(); flow.onboarding = false },
         disconnect = { flow.showingSession = false; wiring.holder.end() },
-        setPlan = { wiring.planOverride.hasPlan = it },
+        setPlan = wiring.planOverride::choose,
     )
     val distances = rememberMotionDistances()
     val devicePrefs by wiring.devicePrefs.prefs.collectAsState()

@@ -62,6 +62,8 @@ import pl.dmq.peering.feature.settings.SettingsStore
 import pl.dmq.peering.session.controller.SessionFailure
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.ports.Clock
+import pl.dmq.peering.session.relay.PlanStanding
+import kotlinx.coroutines.flow.StateFlow
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.wiring.ActiveSession
@@ -97,6 +99,7 @@ internal fun SessionScreens(
     devicePrefs: DevicePreferences,
     macros: MacroStore,
     billing: PlayBilling,
+    plan: StateFlow<PlanStanding>,
     relayAllowance: RelayAllowanceTracker,
     modeMemory: SessionModeMemory,
     favouritesStore: KeyValueStore,
@@ -119,6 +122,8 @@ internal fun SessionScreens(
     val browser = active.controller.files
     LaunchedEffect(browser) { browser?.let { active.downloads.watch(it) } }
     QuotaWatch(session.phase, relayAllowance) {
+        // The relay also refuses a purchase it does not believe, and the answer to that is not a paywall.
+        if (!plan.value.mustBuy) return@QuotaWatch
         spentPaywall = true
         route = SessionRoute.PAYWALL
     }

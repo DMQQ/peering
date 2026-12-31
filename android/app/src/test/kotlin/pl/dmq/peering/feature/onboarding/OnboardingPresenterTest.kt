@@ -11,7 +11,7 @@ class OnboardingPresenterTest {
 
     @Test
     fun theButtonWalksEveryPageAndFinishesFromTheLast() {
-        val count = pageCount(endsOnPaywall = false)
+        val count = onboardingPages.size
         repeat(count) { presenter.advance(count) }
         assertEquals(count - 1, presenter.ui.value.page)
         assertFalse(store.isComplete())
@@ -20,12 +20,6 @@ class OnboardingPresenterTest {
 
         assertTrue(store.isComplete())
         assertTrue(presenter.ui.value.completed)
-    }
-
-    @Test
-    fun thePaywallIsOnePageMoreForWhoeverHasToBuy() {
-        assertEquals(6, pageCount(endsOnPaywall = false))
-        assertEquals(7, pageCount(endsOnPaywall = true))
     }
 
     @Test

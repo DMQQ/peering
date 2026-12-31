@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
+import pl.dmq.peering.session.relay.PlanStanding
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.AppIcons
 import pl.dmq.peering.feature.pairing.PairingActions
@@ -122,7 +123,7 @@ private fun connect(phase: NearbyPhase, listing: HostListing) {
 
 @Composable
 private fun sampleOnboarding(page: Int) {
-    OnboardingRoute(store = SampleFirstRun, billing = SampleBilling, requiresPurchase = true, onFinished = { Log.i(TAG, "first run finished") }, startAt = page)
+    OnboardingRoute(store = SampleFirstRun, billing = SampleBilling, plan = PlanStanding.NONE, onFinished = { Log.i(TAG, "first run finished") }, startAt = page)
 }
 
 private fun previewHome() = ConnectHome(

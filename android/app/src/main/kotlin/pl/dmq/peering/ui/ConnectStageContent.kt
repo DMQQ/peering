@@ -60,7 +60,7 @@ internal fun ConnectStageContent(
             OnboardingRoute(
                 store = wiring.firstRun,
                 billing = remember(wiring) { StorePaywallBilling(wiring.billing) { context.findActivity() } },
-                requiresPurchase = (wiring.planOverride.hasPlan ?: wiring.billing.hasPlan.collectAsState().value) != true,
+                plan = wiring.plan.collectAsState().value,
                 onFinished = {
                     flow.onboarding = false
                     flow.firstConnectionDismissed = wiring.firstRun.isGuideDismissed()
@@ -123,6 +123,7 @@ private fun SessionStage(wiring: FeatureWiring, flow: ConnectFlow, current: Acti
             devicePrefs = wiring.devicePrefs,
             macros = wiring.macros,
             billing = wiring.billing,
+            plan = wiring.plan,
             relayAllowance = wiring.relayAllowance,
             modeMemory = wiring.sessionModes,
             favouritesStore = wiring.applicationFavourites,

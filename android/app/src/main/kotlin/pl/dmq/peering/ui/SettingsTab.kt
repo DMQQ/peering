@@ -49,7 +49,7 @@ internal fun SettingsTab(wiring: FeatureWiring) {
             trusted = wiring.trusted,
             devicePrefs = wiring.devicePrefs,
             deviceId = wiring.deviceId,
-            paidRelay = wiring.billing.paidRelay,
+            plan = wiring.plan,
             appVersion = version,
             scope = scope,
         )

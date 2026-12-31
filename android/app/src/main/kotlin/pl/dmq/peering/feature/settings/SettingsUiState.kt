@@ -1,5 +1,7 @@
 package pl.dmq.peering.feature.settings
 
+import pl.dmq.peering.session.relay.PlanStanding
+
 data class SettingsUiState(
     val trustedHosts: List<TrustedHost> = emptyList(),
     /** The trusted Mac the user has asked to forget, awaiting confirmation. */
@@ -8,6 +10,5 @@ data class SettingsUiState(
     val appVersion: String = "",
     val prefs: DevicePrefs = DevicePrefs(deviceName = ""),
     val deviceId: String = "",
-    /** A paid plan: the Upgrade row is not offered. */
-    val relayUnlimited: Boolean = false,
+    val plan: PlanStanding = PlanStanding.UNKNOWN,
 )

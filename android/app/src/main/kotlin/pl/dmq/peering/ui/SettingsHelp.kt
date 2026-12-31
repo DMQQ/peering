@@ -20,6 +20,7 @@ import pl.dmq.peering.feature.settings.diagnosticsText
 import pl.dmq.peering.peeringApplication
 import pl.dmq.peering.session.history.SessionRecord
 import pl.dmq.peering.ui.wiring.shareFile
+import pl.dmq.peering.session.relay.PlanStanding
 import pl.dmq.peering.wire.PROTOCOL_VERSION
 
 private const val TAG = "PeeringHelp"
@@ -68,7 +69,7 @@ internal fun diagnostics(wiring: FeatureWiring, state: SettingsUiState, build: S
             deviceModel = Build.MODEL,
             androidRelease = Build.VERSION.RELEASE,
             protocolVersion = PROTOCOL_VERSION,
-            paidRelay = state.relayUnlimited,
+            paidRelay = state.plan == PlanStanding.PAID,
             allowsRelay = state.prefs.allowsRelay,
             deviceId = state.deviceId,
             state = session?.phase?.javaClass?.simpleName ?: "Idle",

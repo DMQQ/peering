@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import pl.dmq.peering.session.ports.Clock
 import pl.dmq.peering.session.relay.RelayAllowance as RelayWindow
+import pl.dmq.peering.session.relay.PlanStanding
 import pl.dmq.peering.session.relay.RelayRemainingReport
 import pl.dmq.peering.session.relay.RelaySpan
 
@@ -21,20 +22,20 @@ import pl.dmq.peering.session.relay.RelaySpan
 class RelayAllowanceTracker(
     private val store: RelayUsageStore,
     private val clock: Clock,
-    paid: StateFlow<Boolean>,
+    plan: StateFlow<PlanStanding>,
     scope: CoroutineScope,
 ) {
     @Volatile private var record = store.load()
     @Volatile private var liveSince: Double? = null
-    @Volatile private var paidNow = paid.value
+    @Volatile private var standing = plan.value
 
     private val mutableAllowance = MutableStateFlow(current())
     val allowance: StateFlow<RelayAllowance> = mutableAllowance.asStateFlow()
 
     init {
         scope.launch {
-            paid.collect {
-                paidNow = it
+            plan.collect {
+                standing = it
                 refresh()
             }
         }
@@ -92,13 +93,13 @@ class RelayAllowanceTracker(
         val now = now()
         val live = liveSince?.let { listOf(RelaySpan(it, now)) }.orEmpty()
         val remaining = RelayWindow.secondsRemaining(
-            allowanceSeconds = if (paidNow) null else FREE_DAILY_RELAY_SECONDS.toDouble(),
+            allowanceSeconds = if (standing.isRelayLimited) FREE_DAILY_RELAY_SECONDS.toDouble() else null,
             report = record.report,
             finishedRelaySpans = record.spans,
             liveRelaySpans = live,
             nowSeconds = now,
         )
-        return RelayAllowance(usedSeconds = (FREE_DAILY_RELAY_SECONDS - (remaining?.toLong() ?: FREE_DAILY_RELAY_SECONDS)).coerceAtLeast(0L), paid = remaining == null)
+        return RelayAllowance(usedSeconds = (FREE_DAILY_RELAY_SECONDS - (remaining?.toLong() ?: FREE_DAILY_RELAY_SECONDS)).coerceAtLeast(0L), isMetered = remaining != null)
     }
 
     /** Stretches older than the window can never count again. */

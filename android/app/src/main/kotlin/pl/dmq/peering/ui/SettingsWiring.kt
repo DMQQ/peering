@@ -5,9 +5,6 @@ import android.content.pm.ApplicationInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import pl.dmq.peering.feature.settings.PrivacyMode
 import pl.dmq.peering.wire.SetPrivacyMode
 import pl.dmq.peering.feature.settings.PlanOverrideChoice
@@ -18,11 +15,8 @@ internal val Context.isDebuggable: Boolean get() = applicationInfo.flags and App
 /** Debug builds only: a release build's override is always empty and this row is not offered. */
 @Composable
 internal fun rememberPlanOverride(wiring: FeatureWiring): PlanOverrideChoice {
-    var hasPlan by remember { mutableStateOf(wiring.planOverride.hasPlan) }
-    return PlanOverrideChoice(hasPlan) {
-        wiring.planOverride.hasPlan = it
-        hasPlan = it
-    }
+    val hasPlan by wiring.planOverride.hasPlan.collectAsState()
+    return PlanOverrideChoice(hasPlan, wiring.planOverride::choose)
 }
 
 @Composable

@@ -14,6 +14,7 @@ import pl.dmq.peering.feature.paywall.PaywallUnavailable
 import pl.dmq.peering.feature.paywall.PlanOffer
 import pl.dmq.peering.feature.paywall.PurchaseOutcome
 import pl.dmq.peering.feature.paywall.RestoreOutcome
+import pl.dmq.peering.session.relay.PlanStanding
 
 /** The paywall over Google Play Billing. Offers wait for the store to settle; purchases need the screen's activity. */
 internal class StorePaywallBilling(
@@ -45,10 +46,10 @@ internal class StorePaywallBilling(
         RestoreResult.FAILED -> RestoreOutcome.FAILED
     }
 
-    override suspend fun hasPaidRelayAccess(): Boolean = play.paidRelay.value
+    override suspend fun hasPaidRelayAccess(): Boolean = play.plan.value == PlanStanding.PAID
 
     override suspend fun awaitPaidRelayAccess() {
-        play.paidRelay.first { it }
+        play.plan.first { it == PlanStanding.PAID }
     }
 
     private fun planOffer(productID: String): PlanOffer? = when (productID) {

@@ -38,8 +38,8 @@ class RecentSessionsTest {
 
     @Test
     fun theMeterShowsWhatIsLeftAndFlagsAQuarterOrLess() {
-        val plenty = RelayMeter.of(RelayAllowance(usedSeconds = 600, paid = false))!!
-        val low = RelayMeter.of(RelayAllowance(usedSeconds = 1_400, paid = false))!!
+        val plenty = RelayMeter.of(RelayAllowance(usedSeconds = 600, isMetered = true))!!
+        val low = RelayMeter.of(RelayAllowance(usedSeconds = 1_400, isMetered = true))!!
 
         assertEquals(false, plenty.low)
         assertEquals(true, low.low)
@@ -48,6 +48,6 @@ class RecentSessionsTest {
 
     @Test
     fun aPaidPlanHasNoMeter() {
-        assertNull(RelayMeter.of(RelayAllowance(usedSeconds = 0, paid = true)))
+        assertNull(RelayMeter.of(RelayAllowance(usedSeconds = 0, isMetered = false)))
     }
 }

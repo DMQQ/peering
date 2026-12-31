@@ -10,7 +10,7 @@ data class AllowanceUi(
     companion object {
         fun of(allowance: RelayAllowance): AllowanceUi = AllowanceUi(
             spent = allowance.isSpent,
-            paid = allowance.paid,
+            paid = !allowance.isMetered,
             remaining = RemainingLabel.of(allowance.remainingSeconds),
             dailyLimit = RemainingLabel.of(allowance.dailyLimitSeconds),
         )

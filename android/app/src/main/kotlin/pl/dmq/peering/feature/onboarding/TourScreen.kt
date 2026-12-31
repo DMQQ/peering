@@ -47,11 +47,11 @@ private val BUTTON_ROOM = 82.dp
 internal fun TourScreen(
     presenter: OnboardingPresenter,
     plans: PaywallPresenter,
-    endsOnPaywall: Boolean,
+    pages: TourPages,
     canSkipPaywall: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val count = pageCount(endsOnPaywall)
+    val count = pages.count
     val pager = rememberPagerState(initialPage = presenter.ui.value.page + 1) { count + 1 }
     val scope = rememberCoroutineScope()
     val index = pager.currentPage - 1
@@ -61,13 +61,13 @@ internal fun TourScreen(
     LaunchedEffect(pager) { snapshotFlow { pager.currentPage }.collect { presenter.goTo(it - 1) } }
     BackHandler(enabled = index > OnboardingPresenter.LANDING) { show(index - 1) }
     val onLanding = index == OnboardingPresenter.LANDING
-    val onPaywall = index == onboardingPages.size
+    val onPaywall = pages.isPaywall(index)
     Box(modifier.fillMaxSize().peeringBackdrop()) {
         HorizontalPager(pager, Modifier.fillMaxSize()) { slot ->
             val page = slot - 1
             when {
                 page == OnboardingPresenter.LANDING -> LandingPage(isCurrent = onLanding, onContinue = { show(0) })
-                page == onboardingPages.size -> PaywallTourPage(plans, canSkipPaywall, presenter::finish)
+                pages.isPaywall(page) -> PaywallTourPage(plans, canSkipPaywall, presenter::finish)
                 else -> TourPhotoPage(
                     onboardingPages[page],
                     isCurrent = page == index,
@@ -79,8 +79,8 @@ internal fun TourScreen(
         if (!onLanding) Progress(count, index, Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = 22.dp).padding(top = 10.dp))
         if (!onLanding && !onPaywall) {
             OnboardingButton(
-                stringResource(if (index == count - 1) R.string.tour_done_button else R.string.tour_next_button),
-                onClick = { if (index >= count - 1) presenter.advance(count) else show(index + 1) },
+                stringResource(if (pages.isLast(index)) R.string.tour_done_button else R.string.tour_next_button),
+                onClick = { if (pages.isLast(index)) presenter.advance(count) else show(index + 1) },
                 modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.navigationBars).padding(bottom = 18.dp),
             )
         }

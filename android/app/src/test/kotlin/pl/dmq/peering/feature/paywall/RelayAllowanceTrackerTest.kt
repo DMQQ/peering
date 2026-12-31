@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import pl.dmq.peering.session.relay.PlanStanding
 
 class RelayAllowanceTrackerTest {
     private class MemoryUsageStore(var stored: RelayUsageRecord = RelayUsageRecord()) : RelayUsageStore {
@@ -24,8 +25,8 @@ class RelayAllowanceTrackerTest {
         scope: kotlinx.coroutines.CoroutineScope,
         store: RelayUsageStore = MemoryUsageStore(),
         clock: SettableClock = SettableClock(noon),
-        paid: MutableStateFlow<Boolean> = MutableStateFlow(false),
-    ) = RelayAllowanceTracker(store, clock, paid, scope)
+        plan: MutableStateFlow<PlanStanding> = MutableStateFlow(PlanStanding.NONE),
+    ) = RelayAllowanceTracker(store, clock, plan, scope)
 
     @Test
     fun aFinishedRelayedStretchComesOffTheFreeTime() = runTest {
@@ -122,14 +123,28 @@ class RelayAllowanceTrackerTest {
 
     @Test
     fun aRefusedQuotaSpendsTheWindowUntilAPurchaseLiftsTheLimit() = runTest {
-        val paid = MutableStateFlow(false)
-        val tracker = tracker(backgroundScope, paid = paid)
+        val plan = MutableStateFlow(PlanStanding.NONE)
+        val tracker = tracker(backgroundScope, plan = plan)
         tracker.relayRefusedQuota()
         assertTrue(tracker.allowance.value.isSpent)
 
-        paid.value = true
+        plan.value = PlanStanding.PAID
         runCurrent()
         assertFalse(tracker.allowance.value.isSpent)
-        assertTrue(tracker.allowance.value.paid)
+        assertFalse(tracker.allowance.value.isMetered)
+    }
+
+    /** A meter drawn while the store loads would flash at a subscriber, and the relay's zero would read as spent. */
+    @Test
+    fun nothingIsCountedDownUntilTheStoreAnswersAndTheRelaysCountIsKeptForThen() = runTest {
+        val plan = MutableStateFlow(PlanStanding.UNKNOWN)
+        val tracker = tracker(backgroundScope, plan = plan)
+        tracker.relayRefusedQuota()
+        assertFalse(tracker.allowance.value.isMetered)
+        assertFalse(tracker.allowance.value.isSpent)
+
+        plan.value = PlanStanding.NONE
+        runCurrent()
+        assertTrue(tracker.allowance.value.isSpent)
     }
 }

@@ -10,6 +10,7 @@ import pl.dmq.peering.SessionFactory
 import pl.dmq.peering.feature.paywall.RelayRemainingAsker
 import pl.dmq.peering.session.controller.SessionPhase
 import pl.dmq.peering.session.history.SessionRecord
+import pl.dmq.peering.session.relay.PlanStanding
 import pl.dmq.peering.ui.wiring.processForeground
 import pl.dmq.peering.ui.wiring.RelayEndDetector
 import pl.dmq.peering.ui.wiring.relayStanding
@@ -20,7 +21,7 @@ private const val MILLIS_PER_SECOND = 1_000.0
 internal fun FeatureWiring.followRelayRemaining(sessions: SessionFactory, scope: CoroutineScope) {
     val relay = sessions.newRelayConnect(sessions.newRelaySignalling())
     val asker = RelayRemainingAsker(
-        isMetered = { !billing.paidRelay.value },
+        isMetered = { plan.value != PlanStanding.PAID },
         pairedHosts = { sessions.pins.hostIds() },
         lastConnectedAtSeconds = {
             sessionRecords.history.records.groupBy { it.hostId }.mapValues { (_, runs) -> runs.maxOf { it.startedAt } / MILLIS_PER_SECOND }
