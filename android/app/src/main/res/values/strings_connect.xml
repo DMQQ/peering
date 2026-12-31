@@ -43,6 +43,13 @@
     <string name="mac_update">UPDATE</string>
     <string name="mac_online">Online</string>
     <string name="mac_connecting">Connecting…</string>
+    <string name="mac_not_found_relay">To reach it from another network, turn on Allow relay connections in Settings.</string>
+    <string name="mac_not_found_note">This computer did not show up on this network. Check that it is awake, that Peering is open on it, and that both devices are on the same Wi-Fi.</string>
+    <string name="mac_look_again">Look again</string>
+    <string name="mac_looking_stop">Stop looking for this computer</string>
+    <string name="mac_looking_note">It connects as soon as it shows up on this network.</string>
+    <string name="mac_not_found">Not found</string>
+    <string name="mac_looking">Looking for this computer…</string>
     <string name="mac_more">More connection options</string>
     <string name="mac_section_connection">Connection</string>
     <string name="mac_via_lan">Connect via LAN</string>

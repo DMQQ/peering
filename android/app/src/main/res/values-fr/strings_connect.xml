@@ -43,6 +43,13 @@
     <string name="mac_update">MISE À JOUR</string>
     <string name="mac_online">En ligne</string>
     <string name="mac_connecting">Connexion…</string>
+    <string name="mac_not_found_relay">Pour le joindre depuis un autre réseau, activez Autoriser les connexions par relais dans les réglages.</string>
+    <string name="mac_not_found_note">Cet ordinateur n\'est pas apparu sur ce réseau. Vérifiez qu\'il est éveillé, que Peering y est ouvert et que les deux appareils sont sur le même Wi-Fi.</string>
+    <string name="mac_look_again">Rechercher à nouveau</string>
+    <string name="mac_looking_stop">Arrêter de rechercher cet ordinateur</string>
+    <string name="mac_looking_note">La connexion se fait dès qu\'il apparaît sur ce réseau.</string>
+    <string name="mac_not_found">Introuvable</string>
+    <string name="mac_looking">Recherche de cet ordinateur…</string>
     <string name="mac_more">Plus d\'options de connexion</string>
     <string name="mac_section_connection">Connexion</string>
     <string name="mac_via_lan">Se connecter via le réseau local</string>

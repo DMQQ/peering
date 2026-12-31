@@ -140,6 +140,7 @@ private fun previewHome() = ConnectHome(
     onAddMac = note("add a computer"),
     onDismissUnreadable = note("add a computer"),
     onTourSeen = note("add a computer"),
+    onStopWaiting = note("stop waiting"),
 )
 
 private const val TAG = "PeeringPreview"

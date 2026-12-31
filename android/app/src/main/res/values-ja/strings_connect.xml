@@ -43,6 +43,13 @@
     <string name="mac_update">アップデート</string>
     <string name="mac_online">オンライン</string>
     <string name="mac_connecting">接続中…</string>
+    <string name="mac_not_found_relay">別のネットワークから接続するには、設定で「リレー接続を許可」をオンにしてください。</string>
+    <string name="mac_not_found_note">このコンピュータはこのネットワークに現れませんでした。起動していること、Peeringが開いていること、両方のデバイスが同じWi-Fiにあることを確認してください。</string>
+    <string name="mac_look_again">もう一度探す</string>
+    <string name="mac_looking_stop">このコンピュータを探すのをやめる</string>
+    <string name="mac_looking_note">このネットワークに現れ次第、接続します。</string>
+    <string name="mac_not_found">見つかりません</string>
+    <string name="mac_looking">このコンピュータを探しています…</string>
     <string name="mac_more">その他の接続オプション</string>
     <string name="mac_section_connection">接続</string>
     <string name="mac_via_lan">LAN経由で接続</string>

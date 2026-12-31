@@ -1,6 +1,7 @@
 package pl.dmq.peering.feature.connect
 
 import pl.dmq.peering.session.history.LastActivity
+import pl.dmq.peering.session.hosts.HostWaiting
 
 /** What the home screen needs from the app beyond the host list: facts about one computer, and where its buttons lead. */
 internal data class ConnectHome(
@@ -23,4 +24,7 @@ internal data class ConnectHome(
     val identityMissing: Boolean = false,
     val tourDue: Boolean = false,
     val onTourSeen: () -> Unit,
+    /** The computer being looked for, or the one that did not turn up. */
+    val wait: HostWaiting.Wait? = null,
+    val onStopWaiting: () -> Unit,
 )

@@ -8,22 +8,29 @@ import pl.dmq.peering.session.ports.PeerAddress
 import pl.dmq.peering.session.unlock.MacUnlockGate
 import pl.dmq.peering.ui.wiring.ActiveSession
 import pl.dmq.peering.ui.wiring.WakeBroadcast
+import pl.dmq.peering.ui.wiring.hasNoRoute
 import pl.dmq.peering.ui.wiring.pairedTarget
 import pl.dmq.peering.widget.WidgetLink
 
-/** Starts a session with a paired Mac, over the local network when it is seen there. */
-internal fun FeatureWiring.connectPaired(hostId: String) {
-    dial(
-        pairedTarget(
-            hostId,
-            discovery.addressOf(hostId),
-            lanAddresses.addressOf(hostId),
-            devicePrefs.prefs.value.allowsRelay,
-            phoneNetwork.current(),
-            tailnetAddresses.addressOf(hostId),
-            hotspotAddresses.addressOf(hostId),
-        ),
+/**
+ * Starts a session with a paired Mac, over the local network when it is seen there. False when none was started: with
+ * [mayWait], one nothing can reach yet is looked for instead, which its card on the Connect tab says.
+ */
+internal fun FeatureWiring.connectPaired(hostId: String, mayWait: Boolean = true): Boolean {
+    val target = pairedTarget(
+        hostId,
+        discovery.addressOf(hostId),
+        lanAddresses.addressOf(hostId),
+        devicePrefs.prefs.value.allowsRelay,
+        phoneNetwork.current(),
+        tailnetAddresses.addressOf(hostId),
+        hotspotAddresses.addressOf(hostId),
     )
+    if (mayWait && target.hasNoRoute) {
+        waiting.begin(hostId)
+        return false
+    }
+    return dial(target) != null
 }
 
 /** The name a computer is shown by: the one the person gave it, else the one it calls itself. */
@@ -42,10 +49,8 @@ internal fun FeatureWiring.hasLiveSession(): Boolean {
 /** Whether any SSH shell is open that a link to close them would cut off. */
 internal fun FeatureWiring.hasLiveShells(): Boolean = ssh.servers.live.value.any { !it.isOver }
 
-/** Opens the session already running with [hostId] when there is one, else starts a new one. */
-internal fun FeatureWiring.connectOrResume(hostId: String) {
-    if (!isLiveWith(hostId)) connectPaired(hostId)
-}
+/** Opens the session already running with [hostId] when there is one, else starts a new one. False when there is no session to show; see [connectPaired]. */
+internal fun FeatureWiring.connectOrResume(hostId: String, mayWait: Boolean = true): Boolean = isLiveWith(hostId) || connectPaired(hostId, mayWait)
 
 private fun FeatureWiring.isLiveWith(hostId: String) = holder.active.value?.target?.hostId == hostId && hasLiveSession()
 
@@ -75,7 +80,7 @@ internal fun FeatureWiring.openFromWidget(link: WidgetLink) {
     }
     if (link is WidgetLink.Wake && !isLiveWith(hostId)) wakeHost(hostId)
     if (link is WidgetLink.Unlock) offerUnlock(hostId)
-    connectOrResume(hostId)
+    if (!connectOrResume(hostId)) return
     if (link is WidgetLink.Chat) holder.active.value?.controller?.agentChat?.select(link.chatId)
     pendingSessionView.value = true
 }
@@ -110,5 +115,7 @@ internal fun FeatureWiring.takeOver(): ActiveSession? {
 }
 
 /** The only way to the session holder: the plan gate stands in front of every new connection. */
-private fun FeatureWiring.dial(target: ConnectTarget): ActiveSession? =
-    if (storage.identityMissing) null else gate.dial { holder.connect(target) }
+private fun FeatureWiring.dial(target: ConnectTarget): ActiveSession? {
+    waiting.stop()
+    return if (storage.identityMissing) null else gate.dial { holder.connect(target) }
+}

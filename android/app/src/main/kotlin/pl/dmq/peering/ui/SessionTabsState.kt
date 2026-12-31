@@ -38,6 +38,6 @@ internal fun rememberSessionTabs(wiring: FeatureWiring): SessionTabsUi {
     }
     val openIds = open.mapNotNull { it.target.hostId }.toSet()
     val others = trusted.filterNot { it.id in openIds }
-        .map { host -> ClosedComputer(wiring.displayName(host.id) ?: host.name ?: unnamed) { wiring.connectOrResume(host.id) } }
+        .map { host -> ClosedComputer(wiring.displayName(host.id) ?: host.name ?: unnamed) { wiring.connectOrResume(host.id, mayWait = false) } }
     return SessionTabsUi(tabs, others)
 }

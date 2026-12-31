@@ -43,6 +43,13 @@
     <string name="mac_update">ATUALIZAR</string>
     <string name="mac_online">Online</string>
     <string name="mac_connecting">Conectando…</string>
+    <string name="mac_not_found_relay">Para alcançá-lo de outra rede, ative Permitir conexões por relay nos Ajustes.</string>
+    <string name="mac_not_found_note">Este computador não apareceu nesta rede. Verifique se ele está acordado, se o Peering está aberto nele e se os dois dispositivos estão na mesma rede Wi-Fi.</string>
+    <string name="mac_look_again">Procurar de novo</string>
+    <string name="mac_looking_stop">Parar de procurar este computador</string>
+    <string name="mac_looking_note">Conecta assim que ele aparecer nesta rede.</string>
+    <string name="mac_not_found">Não encontrado</string>
+    <string name="mac_looking">Procurando este computador…</string>
     <string name="mac_more">Mais opções de conexão</string>
     <string name="mac_section_connection">Conexão</string>
     <string name="mac_via_lan">Conectar pela LAN</string>

@@ -38,6 +38,7 @@ import pl.dmq.peering.R
 import pl.dmq.peering.feature.stage.LocalCardLift
 import pl.dmq.peering.ui.kit.MacMetrics
 import pl.dmq.peering.ui.kit.MacThumbnail
+import pl.dmq.peering.ui.kit.PeeringSpinner
 import pl.dmq.peering.ui.kit.greyscale
 import pl.dmq.peering.ui.kit.rememberMacWallpaper
 import pl.dmq.peering.ui.theme.MacCardShape
@@ -59,6 +60,7 @@ internal fun MacCard(
     tag: String? = null,
     footerHeight: Dp = 0.dp,
     showsMac: Boolean = true,
+    isLookedFor: Boolean = false,
 ) {
     val lift = LocalCardLift.current.takeIf { showsMac }
     val bounds = remember(hostId) { CardBounds() }
@@ -82,7 +84,7 @@ internal fun MacCard(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     MacName(name)
-                    DetailLine(detail, presence)
+                    DetailLine(detail, presence, isLookedFor)
                 }
                 if (tag != null) {
                     Text(
@@ -126,9 +128,11 @@ private fun MacName(name: String) {
 }
 
 @Composable
-private fun DetailLine(detail: String, presence: MacPresence) {
+private fun DetailLine(detail: String, presence: MacPresence, isLookedFor: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        if (presence != MacPresence.Offline) {
+        if (isLookedFor) {
+            PeeringSpinner(size = 12.dp, color = PeeringColors.muted)
+        } else if (presence != MacPresence.Offline) {
             val online = stringResource(R.string.mac_online)
             val tint = if (presence == MacPresence.Connected) PeeringColors.accent else PeeringColors.added
             Box(Modifier.size(10.dp).clip(CircleShape).background(tint).semantics { contentDescription = online })

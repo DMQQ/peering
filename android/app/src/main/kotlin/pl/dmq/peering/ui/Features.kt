@@ -97,6 +97,7 @@ import pl.dmq.peering.ui.wiring.SurfacePicture
 import pl.dmq.peering.session.clipboard.ClipboardHistory
 import pl.dmq.peering.session.clipboard.ClipboardHistoryStore
 import pl.dmq.peering.session.hosts.HostMacAddresses
+import pl.dmq.peering.session.hosts.HostWaiting
 import pl.dmq.peering.session.hosts.PersistedHostDirectory
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
 import pl.dmq.peering.session.relay.PresenceWatch
@@ -145,14 +146,17 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_application_favourites", Context.MODE_PRIVATE), writes)
     val deviceId: String = graph.sessions.identity.clientId
     val hostNames = PersistedHostDirectory(PreferencesKeyValueStore(preferences, writes))
-    val trusted = PinTrustedHosts(graph.sessions.pins, hostNames) { forgetting.forget(it) }
+    val trusted = PinTrustedHosts(graph.sessions.pins, hostNames, ::forget)
     val hostMacs = HostMacAddresses(PreferencesKeyValueStore(preferences, writes))
     val lanAddresses = RememberedLanAddresses(PreferencesKeyValueStore(preferences, writes))
     val tailnetAddresses = RememberedLanAddresses.tailnet(PreferencesKeyValueStore(preferences, writes))
     val hotspotAddresses = RememberedLanAddresses.hotspot(PreferencesKeyValueStore(preferences, writes))
     val phoneNetwork = ConnectivityPhoneNetwork(graph.applicationContext)
     val aliases = HostAliases(PreferencesKeyValueStore(preferences, writes)) { graph.sessions.pins.hostIds().toSet() }
-    val discovery = DiscoveryHostSource(graph.sessions.discovery, graph.sessions.pins, hostNames, lanAddresses, aliases, scope, hostMacs) { forgetting.forget(it) }
+    val discovery = DiscoveryHostSource(graph.sessions.discovery, graph.sessions.pins, hostNames, lanAddresses, aliases, scope, hostMacs, ::forget)
+    val waiting: HostWaiting = HostWaiting(scope, discovery.nearbyHosts().map { hosts -> hosts.map { it.id } }) {
+        if (connectPaired(it)) pendingSessionView.value = true
+    }
     val billing: PlayBilling = PlayBilling(graph.applicationContext, scope, { graph.sessions.identity.publicKey }) { trialDays ->
         background.permission.onNotificationsTurnedOn()
         TrialReminderScheduler.schedule(graph.applicationContext, trialDays)
@@ -281,6 +285,8 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
                 .collect { sessionRecords.refresh() }
         }
     }
+
+    private fun forget(hostId: String): Boolean = forgetting.forget(hostId).also { if (it) waiting.forget(hostId) }
 
     fun install() {
         ScreenRegistry.connect = { ConnectTab(this) }

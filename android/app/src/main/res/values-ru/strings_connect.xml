@@ -43,6 +43,13 @@
     <string name="mac_update">ОБНОВИТЬ</string>
     <string name="mac_online">В сети</string>
     <string name="mac_connecting">Подключение…</string>
+    <string name="mac_not_found_relay">Чтобы подключаться к нему из другой сети, включите «Разрешить подключения через релей» в настройках.</string>
+    <string name="mac_not_found_note">Этот компьютер не появился в этой сети. Проверьте, что он не спит, что на нём открыт Peering и что оба устройства подключены к одной сети Wi-Fi.</string>
+    <string name="mac_look_again">Искать ещё раз</string>
+    <string name="mac_looking_stop">Прекратить поиск этого компьютера</string>
+    <string name="mac_looking_note">Подключение произойдёт, как только он появится в этой сети.</string>
+    <string name="mac_not_found">Не найден</string>
+    <string name="mac_looking">Поиск этого компьютера…</string>
     <string name="mac_more">Другие варианты подключения</string>
     <string name="mac_section_connection">Подключение</string>
     <string name="mac_via_lan">Подключиться по LAN</string>

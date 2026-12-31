@@ -1,6 +1,8 @@
 package pl.dmq.peering.ui.wiring
 
 import pl.dmq.peering.session.controller.ConnectTarget
+import pl.dmq.peering.session.controller.DialInputs
+import pl.dmq.peering.session.controller.DialPlanner
 import pl.dmq.peering.session.ports.PeerAddress
 
 /**
@@ -16,7 +18,7 @@ internal fun pairedTarget(
     phone: PhoneNetwork = PhoneNetwork.Unknown,
     rememberedTailnet: PeerAddress? = null,
     rememberedHotspot: PeerAddress? = null,
-): ConnectTarget = ConnectTarget.Paired(
+): ConnectTarget.Paired = ConnectTarget.Paired(
     hostId,
     discovered,
     remembered,
@@ -25,3 +27,7 @@ internal fun pairedTarget(
     tailnet = rememberedTailnet.takeIf { phone.onTailnet },
     phoneOnLocalNetwork = phone.onLocalNetwork,
 )
+
+/** Whether a paired computer has nowhere to be dialled yet, so it can only be waited for. */
+internal val ConnectTarget.Paired.hasNoRoute: Boolean
+    get() = DialPlanner.plan(DialInputs(discovered, remembered, relayAllowed, hotspot = hotspot, tailnet = tailnet, phoneOnLocalNetwork = phoneOnLocalNetwork)).isEmpty()

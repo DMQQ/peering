@@ -33,8 +33,9 @@ internal data class PendingTool(val hostId: String, val tool: MacTool, val resum
 internal fun rememberConnectHome(wiring: FeatureWiring, flow: ConnectFlow): ConnectHome {
     val failure by wiring.holder.failure.collectAsState()
     val records by wiring.sessionRecords.records.collectAsState()
+    val wait by wiring.waiting.wait.collectAsState()
     fun open(hostId: String, tool: MacTool, resume: LastActivity?) {
-        wiring.connectOrResume(hostId)
+        if (!wiring.connectOrResume(hostId)) return
         if (wiring.holder.active.value?.target?.hostId != hostId) return
         wiring.pendingTool = PendingTool(hostId, tool, resume)
         flow.showingSession = true
@@ -60,6 +61,8 @@ internal fun rememberConnectHome(wiring: FeatureWiring, flow: ConnectFlow): Conn
         identityMissing = wiring.storage.identityMissing,
         tourDue = wiring.tips.connectDue,
         onTourSeen = wiring.tips::connectSeen,
+        wait = wait,
+        onStopWaiting = wiring.waiting::stop,
     )
 }
 

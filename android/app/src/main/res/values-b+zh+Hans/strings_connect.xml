@@ -43,6 +43,13 @@
     <string name="mac_update">更新</string>
     <string name="mac_online">在线</string>
     <string name="mac_connecting">正在连接…</string>
+    <string name="mac_not_found_relay">要从其他网络连接它，请在设置中打开“允许中继连接”。</string>
+    <string name="mac_not_found_note">这台电脑没有出现在此网络上。请确认它处于唤醒状态、已打开 Peering，且两台设备连接同一 Wi-Fi。</string>
+    <string name="mac_look_again">重新查找</string>
+    <string name="mac_looking_stop">停止查找这台电脑</string>
+    <string name="mac_looking_note">它一出现在此网络上就会连接。</string>
+    <string name="mac_not_found">未找到</string>
+    <string name="mac_looking">正在查找这台电脑…</string>
     <string name="mac_more">更多连接选项</string>
     <string name="mac_section_connection">连接</string>
     <string name="mac_via_lan">通过局域网连接</string>

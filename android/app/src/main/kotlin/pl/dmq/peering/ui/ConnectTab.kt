@@ -105,7 +105,7 @@ private fun LaunchResumeEffect(wiring: FeatureWiring, flow: ConnectFlow) {
         val hostId = wiring.launchResume.hostToResume(wiring.pins.hostIds()) ?: return@LaunchedEffect
         // Discovery has had no time yet, and without it a Mac on this network would be dialled over the relay.
         if (wiring.discovery.addressOf(hostId) == null) delay(LOCAL_GRACE_MS)
-        wiring.connectOrResume(hostId)
+        if (!wiring.connectOrResume(hostId, mayWait = false)) return@LaunchedEffect
         val session = wiring.holder.active.value ?: return@LaunchedEffect
         flow.showingSession = true
         delay(LAUNCH_HOLD_MS)
@@ -142,9 +142,10 @@ private fun rememberConnectPresenter(wiring: FeatureWiring, scope: CoroutineScop
             presence = wiring.presence,
             qrSource = wiring.qrSource,
             onConnect = { hostId ->
-                flow.openCard(wiring, hostId)
-                wiring.connectOrResume(hostId)
-                flow.showingSession = true
+                if (wiring.connectOrResume(hostId)) {
+                    flow.openCard(wiring, hostId)
+                    flow.showingSession = true
+                }
             },
             onConnectVia = { hostId, via ->
                 flow.openCard(wiring, hostId)

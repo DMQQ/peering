@@ -40,6 +40,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import pl.dmq.peering.R
 import pl.dmq.peering.wire.PROTOCOL_VERSION
+import pl.dmq.peering.session.hosts.HostWaiting
 import pl.dmq.peering.session.hosts.MacList
 import pl.dmq.peering.ui.kit.InkButton
 import pl.dmq.peering.ui.kit.cardBackground
@@ -140,42 +141,53 @@ private fun PairedCard(row: HostRow, state: ConnectUiState, actions: ConnectActi
         relayRegistered = state.relay.hosts[row.id],
         relayReachable = state.relay.reachable,
     )
+    val wait = home.wait?.takeIf { it.hostId == row.id }?.status
     val open = row.status == HostStatus.Connected
     val busy = state.isBusy && !open
-    Box {
-        MacCard(
-            hostId = row.id,
-            name = name,
-            detail = detail.text(resources),
-            presence = when (row.status) {
-                HostStatus.Connected -> MacPresence.Connected
-                HostStatus.Online -> MacPresence.Online
-                HostStatus.Unknown -> MacPresence.Offline
-            },
-            footerHeight = SHORTCUTS_HEIGHT,
-            modifier = Modifier.pressable(onClick = { actions.onConnect(row.id) }, enabled = !busy),
-        )
-        MacMenu(
-            row,
-            facts = { home.facts(row.id) },
-            busy = state.isBusy,
-            actions = MacMenuActions(
-                hasSavedPassword = { home.hasSavedPassword(row.id) },
-                onConnectVia = { actions.onConnectVia(row.id, it) },
-                onWake = { actions.onWake(row.id) },
-                onRename = { onRename(row) },
-                onForgetPassword = { home.onForgetPassword(row.id) },
-                onForget = { actions.onForget(row.id) },
-            ),
-            modifier = Modifier.align(Alignment.TopEnd).padding(16.dp),
-        )
-        MacShortcuts(
-            resume = home.resume?.takeIf { it.hostId == row.id },
-            enabled = !busy,
-            onOpen = { home.onOpenTool(row.id, it) },
-            onResume = home.onResume,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box {
+            MacCard(
+                hostId = row.id,
+                name = name,
+                detail = when (wait) {
+                    HostWaiting.Status.LOOKING -> stringResource(R.string.mac_looking)
+                    HostWaiting.Status.NOT_FOUND -> stringResource(R.string.mac_not_found)
+                    null -> detail.text(resources)
+                },
+                isLookedFor = wait == HostWaiting.Status.LOOKING,
+                presence = when (row.status) {
+                    HostStatus.Connected -> MacPresence.Connected
+                    HostStatus.Online -> MacPresence.Online
+                    HostStatus.Unknown -> MacPresence.Offline
+                },
+                footerHeight = SHORTCUTS_HEIGHT,
+                modifier = Modifier.pressable(onClick = { actions.onConnect(row.id) }, enabled = !busy),
+            )
+            MacMenu(
+                row,
+                facts = { home.facts(row.id) },
+                busy = state.isBusy,
+                actions = MacMenuActions(
+                    hasSavedPassword = { home.hasSavedPassword(row.id) },
+                    onConnectVia = { actions.onConnectVia(row.id, it) },
+                    onWake = { actions.onWake(row.id) },
+                    onRename = { onRename(row) },
+                    onForgetPassword = { home.onForgetPassword(row.id) },
+                    onForget = { actions.onForget(row.id) },
+                ),
+                modifier = Modifier.align(Alignment.TopEnd).padding(16.dp),
+            )
+            MacShortcuts(
+                resume = home.resume?.takeIf { it.hostId == row.id },
+                enabled = !busy,
+                onOpen = { home.onOpenTool(row.id, it) },
+                onResume = home.onResume,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+        if (wait != null) {
+            MacWaitNote(wait, relayIsOff = !facts.allowsRelay, onStop = home.onStopWaiting, onLookAgain = { actions.onConnect(row.id) })
+        }
     }
 }
 
