@@ -2,6 +2,7 @@ package pl.dmq.peering.feature.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.PanTool
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
@@ -114,7 +115,7 @@ internal fun RemoteAccessCard(state: SettingsUiState, privacy: PrivacyMode?, onA
         }
         if (state.plan.mustBuy) {
             ControlsDivider()
-            ControlLink(stringResource(R.string.settings_upgrade), AppIcons.sparkles, onSeePlans)
+            ControlLink(stringResource(R.string.gate_unlock), Icons.Outlined.LockOpen, onSeePlans)
         }
     }
 }

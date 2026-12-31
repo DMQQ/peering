@@ -21,7 +21,6 @@
     <string name="settings_remote_heading">원격 접근</string>
     <string name="settings_remote_footer">릴레이는 네트워크를 넘어 연결합니다.</string>
     <string name="settings_allow_relay">릴레이 연결 허용</string>
-    <string name="settings_upgrade">Pro로 업그레이드</string>
     <string name="settings_security_heading">보안 및 개인정보 보호</string>
     <string name="settings_security_footer">Peering은 사용 통계를 수집하지 않습니다. 화면, 파일, 키 입력, 컴퓨터 정보는 절대 수집하지 않습니다.</string>
     <string name="settings_require_unlock">열 때 잠금 해제 요구</string>

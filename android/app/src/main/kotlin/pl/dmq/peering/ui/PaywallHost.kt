@@ -19,6 +19,7 @@ import pl.dmq.peering.ui.wiring.findActivity
 @Composable
 internal fun PaywallHost(wiring: FeatureWiring) {
     val reason by wiring.gate.paywall.collectAsState()
+    val plan by wiring.plan.collectAsState()
     val shown = reason ?: return
     val dismiss = { wiring.gate.paywall.value = null }
     val context = LocalContext.current
@@ -33,6 +34,7 @@ internal fun PaywallHost(wiring: FeatureWiring) {
             billing = remember(wiring) { StorePaywallBilling(wiring.billing) { context.findActivity() } },
             allowance = wiring.relayAllowance.allowance,
             reason = shown,
+            plan = plan,
             startsWithAllowanceNotice = false,
             onDismiss = dismiss,
         )

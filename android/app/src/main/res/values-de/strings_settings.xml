@@ -21,7 +21,6 @@
     <string name="settings_remote_heading">Fernzugriff</string>
     <string name="settings_remote_footer">Das Relay verbindet über Netzwerke hinweg.</string>
     <string name="settings_allow_relay">Relay-Verbindungen erlauben</string>
-    <string name="settings_upgrade">Auf Pro upgraden</string>
     <string name="settings_security_heading">Sicherheit und Datenschutz</string>
     <string name="settings_security_footer">Peering erhebt keine Nutzungsstatistiken. Niemals deinen Bildschirm, deine Dateien, Tastenanschläge oder Computer.</string>
     <string name="settings_require_unlock">Entsperren beim Öffnen verlangen</string>

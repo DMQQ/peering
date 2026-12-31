@@ -144,7 +144,7 @@ internal fun SessionScreens(
                 ShowingComputer(active.target.hostId ?: (session.phase as? SessionPhase.Ready)?.hostId) { RemoteWithCover(remote, active, session.phase, hostName, onDisconnect) }
                 BackToChat(active, modes, openHub)
             }
-            SessionRoute.PAYWALL -> SessionPaywall(billing, relayAllowance, spentPaywall, modes::back)
+            SessionRoute.PAYWALL -> SessionPaywall(billing, plan.collectAsState().value, relayAllowance, spentPaywall, modes::back)
             SessionRoute.PICKER -> {
                 val prefs by devicePrefs.prefs.collectAsState()
                 ModePicker(
@@ -209,12 +209,13 @@ private fun QuotaWatch(phase: SessionPhase, relayAllowance: RelayAllowanceTracke
 }
 
 @Composable
-private fun SessionPaywall(billing: PlayBilling, relayAllowance: RelayAllowanceTracker, spent: Boolean, onDismiss: () -> Unit) {
+private fun SessionPaywall(billing: PlayBilling, plan: PlanStanding, relayAllowance: RelayAllowanceTracker, spent: Boolean, onDismiss: () -> Unit) {
     val context = LocalContext.current
     PaywallRoute(
         billing = StorePaywallBilling(billing) { context.findActivity() },
         allowance = relayAllowance.allowance,
         reason = if (spent) PaywallReason.RelayTimeSpent else PaywallReason.Upgrade,
+        plan = plan,
         startsWithAllowanceNotice = false,
         onDismiss = onDismiss,
     )

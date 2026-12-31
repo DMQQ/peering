@@ -4,12 +4,16 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
+import pl.dmq.peering.session.relay.PlanStanding
 
 /** A string and what goes into it, decided without a screen. */
 data class PaywallText(@StringRes val id: Int, val args: List<Any> = emptyList()) {
     @Composable
     fun resolve(): String = stringResource(id, *args.toTypedArray())
 }
+
+/** The reason whose words are true for this person, whatever the caller opened the paywall for: free relay time means nothing to someone who connects to nothing until they buy. */
+fun PaywallReason.trueFor(plan: PlanStanding): PaywallReason = if (plan.mustBuy) PaywallReason.Trial else this
 
 fun paywallTitle(reason: PaywallReason, trialDays: Int?): PaywallText = when (reason) {
     PaywallReason.Trial -> trialDays?.let { PaywallText(R.string.gate_try_free, listOf(it)) } ?: PaywallText(R.string.gate_unlock)

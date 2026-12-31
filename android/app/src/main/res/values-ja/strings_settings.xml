@@ -21,7 +21,6 @@
     <string name="settings_remote_heading">リモートアクセス</string>
     <string name="settings_remote_footer">リレーはネットワークをまたいで接続します。</string>
     <string name="settings_allow_relay">リレー接続を許可</string>
-    <string name="settings_upgrade">Proにアップグレード</string>
     <string name="settings_security_heading">セキュリティとプライバシー</string>
     <string name="settings_security_footer">Peeringは利用統計を収集しません。画面、ファイル、キー入力、コンピュータの情報も一切収集しません。</string>
     <string name="settings_require_unlock">開くときにロック解除を要求</string>

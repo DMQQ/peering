@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.StateFlow
+import pl.dmq.peering.session.relay.PlanStanding
 
 /**
  * The paywall feature as one screen. It opens on the allowance notice when the relay has spent the free time, or on the
@@ -21,6 +22,7 @@ fun PaywallRoute(
     billing: PaywallBilling,
     allowance: StateFlow<RelayAllowance>,
     reason: PaywallReason,
+    plan: PlanStanding,
     startsWithAllowanceNotice: Boolean,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
@@ -39,7 +41,7 @@ fun PaywallRoute(
                 onDismiss = onDismiss,
             )
         } else {
-            PaywallScreen(presenter = plans, reason = reason, onDismiss = onDismiss)
+            PaywallScreen(presenter = plans, reason = reason.trueFor(plan), onDismiss = onDismiss)
         }
     }
 }

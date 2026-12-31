@@ -21,7 +21,6 @@
     <string name="settings_remote_heading">Accès à distance</string>
     <string name="settings_remote_footer">Le relais connecte entre réseaux.</string>
     <string name="settings_allow_relay">Autoriser les connexions par relais</string>
-    <string name="settings_upgrade">Passer à Pro</string>
     <string name="settings_security_heading">Sécurité et confidentialité</string>
     <string name="settings_security_footer">Peering ne collecte aucune statistique d\'usage. Jamais votre écran, vos fichiers, vos frappes ni vos ordinateurs.</string>
     <string name="settings_require_unlock">Exiger le déverrouillage à l\'ouverture</string>

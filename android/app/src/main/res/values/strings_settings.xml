@@ -26,7 +26,6 @@
     <string name="settings_remote_heading">Remote access</string>
     <string name="settings_remote_footer">Relay connects across networks.</string>
     <string name="settings_allow_relay">Allow relay connections</string>
-    <string name="settings_upgrade">Upgrade to Pro</string>
 
 
     <string name="settings_security_heading">Security and privacy</string>

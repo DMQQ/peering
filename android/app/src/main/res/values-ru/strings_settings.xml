@@ -26,7 +26,6 @@
     <string name="settings_remote_heading">Удалённый доступ</string>
     <string name="settings_remote_footer">Релей соединяет между сетями.</string>
     <string name="settings_allow_relay">Разрешить подключения через релей</string>
-    <string name="settings_upgrade">Перейти на Pro</string>
 
 
     <string name="settings_security_heading">Безопасность и конфиденциальность</string>

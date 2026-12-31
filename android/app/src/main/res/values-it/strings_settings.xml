@@ -21,7 +21,6 @@
     <string name="settings_remote_heading">Accesso remoto</string>
     <string name="settings_remote_footer">Il relay connette tra reti.</string>
     <string name="settings_allow_relay">Consenti connessioni via relay</string>
-    <string name="settings_upgrade">Passa a Pro</string>
     <string name="settings_security_heading">Sicurezza e privacy</string>
     <string name="settings_security_footer">Peering non raccoglie statistiche di utilizzo. Mai il tuo schermo, i file, le battiture o i computer.</string>
     <string name="settings_require_unlock">Richiedi lo sblocco all\'apertura</string>

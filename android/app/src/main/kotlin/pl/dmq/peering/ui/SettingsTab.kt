@@ -54,7 +54,7 @@ internal fun SettingsTab(wiring: FeatureWiring) {
             scope = scope,
         )
     }
-    val actions = rememberSettingsActions(wiring, version, onOpenLegal = { legal = it }, onSeePlans = { wiring.gate.paywall.value = PaywallReason.Upgrade }, onOpenDock = { dock = true })
+    val actions = rememberSettingsActions(wiring, version, onOpenLegal = { legal = it }, onSeePlans = { wiring.gate.paywall.value = PaywallReason.Trial }, onOpenDock = { dock = true })
     BackHandler(enabled = legal != null) { legal = null }
     BackHandler(enabled = legal == null && dock) { dock = false }
     val page = legal?.let { SettingsPage.Legal(it) } ?: if (dock) SettingsPage.Dock else SettingsPage.Root

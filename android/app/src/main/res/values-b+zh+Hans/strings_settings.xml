@@ -26,7 +26,6 @@
     <string name="settings_remote_heading">远程访问</string>
     <string name="settings_remote_footer">中继可跨网络连接。</string>
     <string name="settings_allow_relay">允许中继连接</string>
-    <string name="settings_upgrade">升级到 Pro</string>
 
 
     <string name="settings_security_heading">安全与隐私</string>
