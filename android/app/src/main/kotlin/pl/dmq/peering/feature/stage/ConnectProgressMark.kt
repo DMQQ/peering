@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
@@ -34,11 +35,13 @@ import kotlinx.coroutines.launch
 import pl.dmq.peering.feature.onboarding.rememberMoves
 import pl.dmq.peering.session.recovery.ConnectProgress
 import pl.dmq.peering.session.recovery.SpinnerArc
+import pl.dmq.peering.session.hosts.ComputerFrame
 import pl.dmq.peering.ui.kit.AppIcons
+import pl.dmq.peering.ui.kit.computer.LocalComputerFrame
 import pl.dmq.peering.ui.theme.PeeringColors
 
 /**
- * An arc that circles a laptop while the connection works, longer as each step is reached. When the session is up the arc
+ * An arc that circles the computer while the connection works, longer as each step is reached. When the session is up the arc
  * gives way to a ring that closes in the state blue, fills, and has a check drawn on it.
  */
 @Composable
@@ -78,7 +81,7 @@ internal fun ConnectProgressMark(stage: Int, isComplete: Boolean, modifier: Modi
             if (!isComplete) drawWaiting(reached, if (moves) clock else null, line)
             drawCompletion(closed.value, drawn.value, line)
         }
-        Icon(AppIcons.computer, null, Modifier.size(diameter * 0.36f).alpha(if (isComplete) 0f else 0.85f), PeeringColors.ink)
+        Icon(LocalComputerFrame.current.glyph, null, Modifier.size(diameter * 0.36f).alpha(if (isComplete) 0f else 0.85f), PeeringColors.ink)
     }
 }
 
@@ -107,3 +110,9 @@ private fun DrawScope.drawCompletion(closed: Float, drawn: Float, line: Float) {
     PathMeasure().apply { setPath(check, false) }.let { it.getSegment(0f, it.length * drawn, segment, true) }
     drawPath(segment, PeeringColors.ink, style = Stroke(line, cap = StrokeCap.Round, join = StrokeJoin.Round))
 }
+
+private val ComputerFrame.glyph: ImageVector
+    get() = when (this) {
+        ComputerFrame.MacBook, ComputerFrame.OlderMacBook -> AppIcons.computer
+        ComputerFrame.IMac, ComputerFrame.MacMini, ComputerFrame.WindowsPc -> AppIcons.display
+    }
