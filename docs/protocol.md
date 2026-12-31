@@ -295,6 +295,8 @@ bit 8 asks for the F-key's printed action (`Modifiers.topRowAction`). See [keyma
   with the app's identifier; the Windows host fills it with the executable's file name in lower case (`notepad.exe`), `name` with that file name
   without its extension and a capital, and `windowTitle` with the window's caption. The host's own window in front sends nothing. `windowTitle` is
   private to the person and is never logged.
+* `unpair` (0x30): empty payload, control lane, never answered. The person pressed Forget on the client: the host removes the pairing, ends the
+  shells, chats and routines the client left and forgets its push token, then closes. Sent only to a host whose hello set `unpairsOnRequest`.
 * `videoTransport` (0x18): `{transport:"primary"|"control", reason}`. The host may decline.
 * `clientState` (0x23): `{"background": true}` or `{"background": false}`, control lane, never answered. An OS may freeze a
   backgrounded client with its sockets open and tell the host nothing, so a client that leaves the foreground says so

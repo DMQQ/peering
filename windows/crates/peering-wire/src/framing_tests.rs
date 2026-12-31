@@ -19,11 +19,12 @@ fn knows_every_kind_the_iphone_sends_over_quic() {
         (0x2D, MessageKind::Wallpaper),
         (0x2E, MessageKind::FileOffer),
         (0x2F, MessageKind::HostSettings),
+        (0x30, MessageKind::Unpair),
     ] {
         assert_eq!(MessageKind::from_byte(byte), Some(kind));
         assert_eq!(kind as u8, byte);
     }
-    assert_eq!(MessageKind::from_byte(0x30), None);
+    assert_eq!(MessageKind::from_byte(0x31), None);
 }
 
 #[test]

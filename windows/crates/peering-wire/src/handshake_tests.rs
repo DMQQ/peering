@@ -222,3 +222,12 @@ fn a_notice_without_prompt_fields_writes_no_keys_for_them() {
     let json = serde_json::to_string(&notice).unwrap();
     assert!(!json.contains("prompt"), "{json}");
 }
+
+#[test]
+fn the_unpair_capability_uses_the_apple_name_and_is_left_out_when_unset() {
+    let json = r#"{"serverID":"a","hostName":"b","protocolVersion":21,"alreadyPaired":true,"unpairsOnRequest":true}"#;
+    let server: ServerHello = serde_json::from_str(json).unwrap();
+    assert_eq!(server.unpairs_on_request, Some(true));
+    assert_eq!(serde_json::to_value(&server).unwrap(), serde_json::from_str::<Value>(json).unwrap());
+    assert!(!serde_json::to_string(&ServerHello::default()).unwrap().contains("unpairsOnRequest"));
+}

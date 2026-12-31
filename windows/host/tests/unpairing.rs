@@ -3,7 +3,7 @@ mod support;
 use peering_core::ports::secret_store::SecretStore;
 use peering_host::runtime::RuntimeCommand;
 use peering_wire::agent::{AgentEvent, AgentPermissionMode, AgentRequest, AgentRoutine, AgentRoutineSchedule};
-use peering_wire::framing::MessageKind;
+use peering_wire::framing::{Frame, MessageKind};
 use peering_wire::terminal::{TerminalEvent, TerminalRequest};
 use support::*;
 
@@ -94,5 +94,22 @@ fn a_pairing_that_cannot_be_removed_keeps_the_phones_work() {
 
         assert_eq!(harness.runtime.snapshot().devices.len(), 1);
         assert!(!harness.shells.shell(0).state().killed);
+    });
+}
+
+#[test]
+fn a_phone_that_asks_to_be_forgotten_is_unpaired_and_let_go() {
+    run_paused(async {
+        let harness = harness();
+        drop(paired_phone(&harness.runtime).await);
+        assert_eq!(paired_server_hello(&harness.runtime).await.unpairs_on_request, Some(true));
+        let mut phone = reconnected_phone(&harness.runtime).await;
+        leave_work(&mut phone).await;
+
+        phone.send(Frame::empty(MessageKind::Unpair)).await;
+        phone.send(Frame::empty(MessageKind::Goodbye)).await;
+        while phone.try_next().await.is_some() {}
+
+        assert_nothing_is_left(&harness).await;
     });
 }

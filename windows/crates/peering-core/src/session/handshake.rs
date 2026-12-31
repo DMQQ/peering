@@ -254,6 +254,7 @@ impl HostSession {
             host_app_build: self.config.build.app_build.clone(),
             host_system_version: self.config.build.system_version.clone(),
             answers_path_pings: Some(true),
+            unpairs_on_request: Some(true),
             skips_unknown_messages: Some(true),
             ..ServerHello::default()
         }

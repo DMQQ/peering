@@ -62,6 +62,9 @@ pub enum MessageKind {
     FileOffer = 0x2E,
     /// The Mac's stream and power settings. JSON. Sent only to a client that set `reads_host_settings`.
     HostSettings = 0x2F,
+    /// Carries nothing. The person pressed Forget on the phone, so the host unpairs it too. Sent only to a host that set
+    /// `ServerHello::unpairs_on_request`.
+    Unpair = 0x30,
 }
 
 impl MessageKind {
@@ -114,6 +117,7 @@ impl MessageKind {
             0x2D => Wallpaper,
             0x2E => FileOffer,
             0x2F => HostSettings,
+            0x30 => Unpair,
             _ => return None,
         })
     }

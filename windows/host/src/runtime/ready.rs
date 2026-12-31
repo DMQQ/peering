@@ -57,6 +57,10 @@ impl Connection {
             ReadyOutcome::Unhandled(MessageKind::ClientState) => self.client_state(frame),
             ReadyOutcome::Unhandled(MessageKind::VideoChunk) => self.clipboard_chunk(frame),
             ReadyOutcome::Unhandled(MessageKind::PreviewRequest) => self.preview_request(frame),
+            ReadyOutcome::Unhandled(MessageKind::Unpair) => {
+                self.shared.lock().unpair(self.session.client_id());
+                Flow::Closed
+            }
             // Read and set aside: the host sends no live activity pushes, and a stray token is not an error.
             ReadyOutcome::Unhandled(_) => Flow::Open,
         }
