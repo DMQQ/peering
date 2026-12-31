@@ -18,7 +18,7 @@ import pl.dmq.peering.feature.agents.review.ReviewInbox
 import pl.dmq.peering.ui.kit.DepthTransition
 import pl.dmq.peering.ui.kit.PeeringAlert
 
-/** The Agents page: the chats on the computer, the conversations it holds, and the dock that starts a new chat. */
+/** The Agents page: the chats on the computer, the conversations it holds, and the + that starts a new one. */
 @Composable
 fun HubScreen(
     presenter: AgentsHubPresenter,
@@ -68,6 +68,7 @@ private fun HubBody(
     onChatStarted: () -> Unit,
     tabOrder: ChatTabOrder,
 ) {
+    val board = remember { SlidePick() }
     var closing by remember { mutableStateOf<SessionCard?>(null) }
     var renaming by remember { mutableStateOf<SessionCard?>(null) }
     Box(Modifier.fillMaxSize()) {
@@ -87,19 +88,18 @@ private fun HubBody(
             tabOrder = tabOrder,
         )
         if (ui.agents.isNotEmpty()) {
-            val selected = ui.agents.firstOrNull { it.id == ui.selectedAgentID }
-            HubDock(
-                agent = selected,
-                canChooseAgent = ui.agents.size > 1,
-                onChat = presenter::beginNewChat,
-                onChoose = presenter::openAgentPicker,
-                modifier = Modifier.align(Alignment.BottomCenter),
+            HubAddButton(
+                picksOnHold = ui.agents.size > 1,
+                board = board,
+                onOpen = presenter::beginNewChat,
+                onPick = presenter::chooseAgent,
+                modifier = Modifier.align(Alignment.BottomEnd),
             )
         }
         HubGuideOverlay(guide) { close -> HubGuideCard(onDismiss = close) }
         val choosingAgent = ui.newChat == NewChatStep.ChoosingAgent
         if (choosingAgent) BackHandler(onBack = presenter::cancelNewChat)
-        AgentPicker(choosingAgent, ui.agents, ui.agentUsage, ui.selectedAgentID, presenter::chooseAgent, presenter::cancelNewChat)
+        AgentPicker(choosingAgent, ui.agents, ui.agentUsage, board, presenter::chooseAgent, presenter::cancelNewChat)
     }
     renaming?.let { card -> RenamePrompt(card, presenter, onDone = { renaming = null }) }
     closing?.let { card -> ClosePrompt(card, presenter, onDone = { closing = null }) }

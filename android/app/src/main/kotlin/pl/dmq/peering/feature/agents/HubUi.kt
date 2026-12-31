@@ -30,7 +30,6 @@ data class HubUi(
     val selectedSessionID: String?,
     val agents: List<AgentOption>,
     val agentUsage: List<AgentUsage>,
-    val selectedAgentID: String?,
     val newChat: NewChatStep,
     val failure: String?,
     val recentFolders: List<String>,

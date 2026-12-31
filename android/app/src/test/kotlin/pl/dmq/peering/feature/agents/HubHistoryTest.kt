@@ -14,7 +14,7 @@ class HubHistoryTest {
 
     private fun hub(history: List<SessionCard>, resumable: List<ResumableCard>) = HubUi(
         sessions = emptyList(), history = history, resumable = resumable, selectedSessionID = null,
-        agents = emptyList(), agentUsage = emptyList(), selectedAgentID = null, newChat = NewChatStep.Closed,
+        agents = emptyList(), agentUsage = emptyList(), newChat = NewChatStep.Closed,
         failure = null, recentFolders = emptyList(),
     )
 

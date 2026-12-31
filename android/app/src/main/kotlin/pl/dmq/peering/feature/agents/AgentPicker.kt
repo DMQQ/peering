@@ -1,20 +1,13 @@
 package pl.dmq.peering.feature.agents
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,45 +15,68 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import pl.dmq.peering.ui.kit.relativeTime
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import pl.dmq.peering.R
+import pl.dmq.peering.ui.kit.Motion
+import pl.dmq.peering.ui.kit.cardBackground
+import pl.dmq.peering.ui.kit.relativeTime
+import pl.dmq.peering.ui.kit.rememberMotionDistances
+import pl.dmq.peering.ui.kit.tappable
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
-import pl.dmq.peering.ui.theme.peeringShapes
+import pl.dmq.peering.ui.theme.PillShape
 
-/**
- * The agents as a panel of cards over a dimmed page, rising out of the dock. A tap on the scrim closes it.
- * Always composed, so the way out plays as well as the way in: cards fan up nearest the dock first and fold back farthest first.
- */
+/** The agents a new chat can be started with, as one card over the + it opens from. A tap on the dimmed page closes it. */
 @Composable
-fun AgentPicker(
+internal fun AgentPicker(
     visible: Boolean,
     agents: List<AgentOption>,
     usage: List<AgentUsage>,
-    selectedID: String?,
+    board: SlidePick,
     onChoose: (String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-        AnimatedVisibility(visible, enter = fadeIn(tween(220)), exit = fadeOut(tween(200))) {
+    val haptics = LocalHapticFeedback.current
+    val scroll = rememberScrollState()
+    LaunchedEffect(board.hovered) { if (board.hovered != null) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) }
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+        AnimatedVisibility(visible, enter = Motion.enter, exit = Motion.leave) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -68,74 +84,77 @@ fun AgentPicker(
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
             )
         }
-        Column(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 84.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            agents.forEachIndexed { index, agent ->
-                AnimatedVisibility(
-                    visible,
-                    enter = cardEnter(distanceFromDock = agents.size - 1 - index),
-                    exit = cardExit(distanceFromTop = index),
-                ) {
-                    AgentHubCard(
-                        agent = agent,
-                        usage = usage.firstOrNull { it.agentID == agent.id },
-                        isSelected = agent.id == selectedID,
-                        onClick = { onChoose(agent.id) },
-                    )
+        AnimatedVisibility(visible, enter = Motion.enterRising(rememberMotionDistances().risePx), exit = Motion.leave) {
+            Column(
+                Modifier
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .padding(HubAddMetrics.margin)
+                    .widthIn(max = 320.dp)
+                    .cardBackground()
+                    .verticalScroll(scroll)
+                    .slidesToPick(board, scroll, onChoose)
+                    .padding(10.dp),
+            ) {
+                agents.forEach { agent ->
+                    AgentRow(agent, usage.firstOrNull { it.agentID == agent.id }, isUnderFinger = board.hovered == agent.id, Modifier.slideTarget(agent.id, board)) { onChoose(agent.id) }
                 }
             }
         }
     }
 }
 
-private val Settle = CubicBezierEasing(0.2f, 1.25f, 0.4f, 1f)
-
-private fun cardEnter(distanceFromDock: Int): EnterTransition =
-    fadeIn(tween(240, delayMillis = 40 * distanceFromDock)) +
-        slideInVertically(tween(460, delayMillis = 40 * distanceFromDock, easing = Settle)) { it / 2 } +
-        scaleIn(tween(460, delayMillis = 40 * distanceFromDock, easing = Settle), initialScale = 0.92f)
-
-private fun cardExit(distanceFromTop: Int): ExitTransition =
-    fadeOut(tween(180, delayMillis = 35 * distanceFromTop)) +
-        slideOutVertically(tween(260, delayMillis = 35 * distanceFromTop, easing = FastOutSlowInEasing)) { it / 2 } +
-        scaleOut(tween(260, delayMillis = 35 * distanceFromTop), targetScale = 0.94f)
-
-/** One agent: its tile, its name in the display face, what it is doing now, and a check circle for the selection. */
-@Composable
-fun AgentHubCard(agent: AgentOption, usage: AgentUsage?, isSelected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = peeringShapes.large
-    val width = if (isSelected) 1.5.dp else 1.dp
-    val color = if (isSelected) PeeringColors.ink.copy(alpha = 0.6f) else PeeringColors.hairline
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(PeeringColors.backdrop)
-            .border(width, color, shape)
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { selected = isSelected }
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(13.dp),
-    ) {
-        Box(
-            Modifier.size(50.dp).background(PeeringColors.ink.copy(alpha = 0.12f), peeringShapes.extraSmall),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(AgentBrand.of(agent.id).icon(), contentDescription = null, tint = PeeringColors.ink, modifier = Modifier.size(22.dp))
+/** For a finger that came down among the rows. Inside the scroller, which takes every drag it sees first. Not while they scroll: the drag moves them, and lifting would pick whichever arrived. */
+private fun Modifier.slidesToPick(board: SlidePick, scroll: ScrollState, onPick: (String) -> Unit): Modifier = composed {
+    val pick by rememberUpdatedState(onPick)
+    var place by remember { mutableStateOf<LayoutCoordinates?>(null) }
+    onGloballyPositioned { place = it }.pointerInput(board, scroll) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false)
+            val origin = place
+            if (scroll.maxValue > 0 || origin == null) return@awaitEachGesture
+            val moved = awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() } ?: return@awaitEachGesture
+            board.begin(origin.localToWindow(down.position), slop = 0f)
+            board.slide(origin.localToWindow(moved.position))
+            val lifted = drag(moved.id) {
+                board.slide(origin.localToWindow(it.position))
+                it.consume()
+            }
+            if (lifted) board.lift()?.let(pick) else board.cancel()
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(agent.name, style = PeeringText.display(size = 19f, tracking = -0.4f), color = PeeringColors.ink, maxLines = 1)
+    }
+}
+
+private fun Modifier.slideTarget(id: String, board: SlidePick): Modifier = composed {
+    DisposableEffect(id, board) { onDispose { board.withdraw(id) } }
+    onGloballyPositioned { board.offer(id, it.boundsInWindow()) }
+}
+
+/** One agent: who it is and what it is doing right now. */
+@Composable
+private fun AgentRow(agent: AgentOption, usage: AgentUsage?, isUnderFinger: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 62.dp)
+            .clip(PillShape)
+            .background(PeeringColors.ink.copy(alpha = if (isUnderFinger) 0.12f else 0f))
+            .tappable(onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(AgentBrand.of(agent.id).icon(), contentDescription = null, tint = PeeringColors.ink, modifier = Modifier.size(30.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                agent.name,
+                style = PeeringText.subheadlineSemibold.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+                color = PeeringColors.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             UsageLine(usage)
         }
-        Icon(
-            if (isSelected) AgentIcons.selected else AgentIcons.unselected,
-            contentDescription = null,
-            tint = if (isSelected) PeeringColors.ink else PeeringColors.ink.copy(alpha = 0.25f),
-            modifier = Modifier.size(22.dp),
-        )
     }
 }
 

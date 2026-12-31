@@ -24,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
 import pl.dmq.peering.ui.kit.listItemMotion
-import pl.dmq.peering.feature.agents.HubDockMetrics
 import pl.dmq.peering.feature.agents.HubGuideOverlay
 import pl.dmq.peering.feature.agents.HubGuidePresenter
 import pl.dmq.peering.feature.agents.HubHeading
@@ -52,7 +51,7 @@ fun TerminalListScreen(
     var renaming by remember { mutableStateOf<TerminalTab?>(null) }
     var ending by remember { mutableStateOf<TerminalTab?>(null) }
     fun tab(id: String) = state.tabs.firstOrNull { it.id == id }
-    val bottom = HubDockMetrics.clearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottom = TerminalDockClearance + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     Box(modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,

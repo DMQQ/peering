@@ -112,33 +112,25 @@ class AgentsHubPresenterTest {
     }
 
     @Test
-    fun newChatAsksForAnAgentWhileNoneIsSelectedAndThenListsFoldersForIt() = runTest {
-        val port = FakeAgentsPort()
-        val harness = Harness(port)
+    fun newChatAsksForAnAgentEachTimeAndThenListsFoldersForIt() = runTest {
+        val harness = Harness(FakeAgentsPort())
         harness.presenter.beginNewChat()
         assertEquals(NewChatStep.ChoosingAgent, harness.presenter.ui.value.newChat)
         harness.presenter.chooseAgent("codex")
-        assertEquals(NewChatStep.Closed, harness.presenter.ui.value.newChat)
-        assertEquals("codex", harness.presenter.ui.value.selectedAgentID)
-        harness.presenter.beginNewChat()
         assertEquals(NewChatStep.ChoosingFolder("codex"), harness.presenter.ui.value.newChat)
         assertEquals(listOf<String?>(null), harness.folderRequests)
+
+        harness.presenter.cancelNewChat()
+        harness.presenter.beginNewChat()
+        assertEquals(NewChatStep.ChoosingAgent, harness.presenter.ui.value.newChat)
     }
 
     @Test
-    fun theOnlyAgentIsSelectedFromTheStart() = runTest {
+    fun theOnlyAgentIsNotAskedAbout() = runTest {
         val harness = Harness(FakeAgentsPort(), declared = listOf("claude"))
-        assertEquals("claude", harness.presenter.ui.value.selectedAgentID)
         harness.presenter.beginNewChat()
         assertEquals(NewChatStep.ChoosingFolder("claude"), harness.presenter.ui.value.newChat)
-    }
-
-    @Test
-    fun holdingTheDockReopensTheAgentChoiceWhenSeveralAreOffered() = runTest {
-        val harness = Harness(FakeAgentsPort())
-        harness.presenter.chooseAgent("claude")
-        harness.presenter.openAgentPicker()
-        assertEquals(NewChatStep.ChoosingAgent, harness.presenter.ui.value.newChat)
+        assertEquals(listOf<String?>(null), harness.folderRequests)
     }
 
     @Test
@@ -164,8 +156,8 @@ class AgentsHubPresenterTest {
     fun startingWaitsForAFolderListingThenSendsTheChosenPath() = runTest {
         val port = FakeAgentsPort()
         val harness = Harness(port)
-        harness.presenter.chooseAgent("claude")
         harness.presenter.beginNewChat()
+        harness.presenter.chooseAgent("claude")
         harness.presenter.startInChosenFolder()
         assertTrue(port.calls.isEmpty())
         harness.folders.onEvent(AgentEvent.Directory("/Users/me", emptyList(), truncated = false))
@@ -178,11 +170,11 @@ class AgentsHubPresenterTest {
     fun aRecentFolderStartsTheChatAtOnceButAnArbitraryPathDoesNot() = runTest {
         val port = FakeAgentsPort()
         val harness = Harness(port)
-        harness.presenter.chooseAgent("claude")
         harness.presenter.beginNewChat()
+        harness.presenter.chooseAgent("claude")
         harness.folders.onEvent(AgentEvent.Directory("/Users/me", emptyList(), truncated = false))
         harness.presenter.startInChosenFolder()
-        harness.presenter.beginNewChat()
+        harness.presenter.chooseAgent("claude")
         assertEquals(false, harness.presenter.startInRecentFolder("/elsewhere"))
         assertEquals(true, harness.presenter.startInRecentFolder("/Users/me"))
         assertEquals(listOf("start:claude:/Users/me", "start:claude:/Users/me"), port.calls)
@@ -194,7 +186,6 @@ class AgentsHubPresenterTest {
         harness.presenter.beginNewChat()
         harness.presenter.chooseAgent("gemini")
         assertEquals(NewChatStep.ChoosingAgent, harness.presenter.ui.value.newChat)
-        assertEquals(null, harness.presenter.ui.value.selectedAgentID)
         assertTrue(harness.folderRequests.isEmpty())
     }
 
@@ -207,8 +198,8 @@ class AgentsHubPresenterTest {
     @Test
     fun startingReportsWhetherAChatWasRequested() = runTest {
         val harness = Harness(FakeAgentsPort())
-        harness.presenter.chooseAgent("claude")
         harness.presenter.beginNewChat()
+        harness.presenter.chooseAgent("claude")
         assertEquals(false, harness.presenter.startInChosenFolder())
         harness.folders.onEvent(AgentEvent.Directory("/Users/me", emptyList(), truncated = false))
         assertEquals(true, harness.presenter.startInChosenFolder())
@@ -218,8 +209,8 @@ class AgentsHubPresenterTest {
     fun cancellingTheNewChatClosesItWithoutStarting() = runTest {
         val port = FakeAgentsPort()
         val harness = Harness(port)
-        harness.presenter.chooseAgent("claude")
         harness.presenter.beginNewChat()
+        harness.presenter.chooseAgent("claude")
 
         harness.presenter.cancelNewChat()
 

@@ -9,7 +9,7 @@
     <string name="agents_guide_reopen">Comment fonctionne cette page</string>
     <string name="agents_guide_title">Comment fonctionnent les agents</string>
     <string name="agents_guide_pick">Choisissez un agent</string>
-    <string name="agents_guide_pick_detail">La barre ci-dessous choisit avec qui vous parlez.</string>
+    <string name="agents_guide_pick_detail">Le + ci-dessous demande avec qui vous voulez parler.</string>
     <string name="agents_guide_folder">Travaillez dans un dossier</string>
     <string name="agents_guide_folder_detail">L\'agent modifie les fichiers du dossier que vous choisissez.</string>
     <string name="agents_guide_waiting">En attente de vous</string>
@@ -30,9 +30,6 @@
     <string name="agents_continue_anyway">Continuer ici quand même</string>
     <string name="agents_day_today">Aujourd\'hui</string>
     <string name="agents_day_yesterday">Hier</string>
-    <string name="agents_dock_chat_with">Discuter avec %1$s</string>
-    <string name="agents_dock_choose">Choisir un agent</string>
-    <string name="agents_dock_choose_action">Choisir l\'agent</string>
     <string name="agents_waiting_on_you">%1$d vous attendent</string>
     <string name="agents_working_count">%1$d au travail</string>
     <plurals name="agents_open_count">

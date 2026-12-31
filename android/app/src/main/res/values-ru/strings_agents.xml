@@ -11,7 +11,7 @@
     <string name="agents_guide_reopen">Как работает эта страница</string>
     <string name="agents_guide_title">Как работают агенты</string>
     <string name="agents_guide_pick">Выберите агента</string>
-    <string name="agents_guide_pick_detail">Панель ниже выбирает, с кем вы общаетесь.</string>
+    <string name="agents_guide_pick_detail">Кнопка + внизу спрашивает, с кем вы хотите общаться.</string>
     <string name="agents_guide_folder">Работа в папке</string>
     <string name="agents_guide_folder_detail">Агент правит файлы в выбранной вами папке.</string>
     <string name="agents_guide_waiting">Ждёт вас</string>
@@ -32,9 +32,6 @@
     <string name="agents_continue_anyway">Всё равно продолжить здесь</string>
     <string name="agents_day_today">Сегодня</string>
     <string name="agents_day_yesterday">Вчера</string>
-    <string name="agents_dock_chat_with">Чат с %1$s</string>
-    <string name="agents_dock_choose">Выберите агента</string>
-    <string name="agents_dock_choose_action">Выберите агента</string>
     <string name="agents_waiting_on_you">Ждут вас: %1$d</string>
     <string name="agents_working_count">Работают: %1$d</string>
     <plurals name="agents_open_count">

@@ -9,7 +9,7 @@
     <string name="agents_guide_reopen">How this page works</string>
     <string name="agents_guide_title">How agents work</string>
     <string name="agents_guide_pick">Pick an agent</string>
-    <string name="agents_guide_pick_detail">The bar below chooses who you talk to.</string>
+    <string name="agents_guide_pick_detail">The + below asks who you want to talk to.</string>
     <string name="agents_guide_folder">Work in a folder</string>
     <string name="agents_guide_folder_detail">The agent edits files in the folder you pick.</string>
     <string name="agents_guide_waiting">Waiting on you</string>
@@ -30,9 +30,6 @@
     <string name="agents_continue_anyway">Continue here anyway</string>
     <string name="agents_day_today">Today</string>
     <string name="agents_day_yesterday">Yesterday</string>
-    <string name="agents_dock_chat_with">Chat with %1$s</string>
-    <string name="agents_dock_choose">Choose an agent</string>
-    <string name="agents_dock_choose_action">Choose the agent</string>
     <string name="agents_waiting_on_you">%1$d waiting on you</string>
     <string name="agents_working_count">%1$d working</string>
     <plurals name="agents_open_count">

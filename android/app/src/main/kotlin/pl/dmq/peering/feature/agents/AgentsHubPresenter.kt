@@ -27,15 +27,13 @@ class AgentsHubPresenter(
     private val agents = AgentCatalog.options(declaredAgentIDs)
     private val activity = SessionActivity(clock)
     private val step = MutableStateFlow<NewChatStep>(NewChatStep.Closed)
-    private val selectedAgent = MutableStateFlow(agents.singleOrNull()?.id)
 
-
-    val ui: StateFlow<HubUi> = combine(port.chats, step, recents.paths, port.resumable, selectedAgent) { chats, currentStep, folderPaths, listed, agentID ->
-        derive(chats, currentStep, folderPaths, listed, agentID)
+    val ui: StateFlow<HubUi> = combine(port.chats, step, recents.paths, port.resumable) { chats, currentStep, folderPaths, listed ->
+        derive(chats, currentStep, folderPaths, listed)
     }.stateIn(
         scope,
         SharingStarted.Eagerly,
-        derive(port.chats.value, NewChatStep.Closed, recents.paths.value, port.resumable.value, selectedAgent.value),
+        derive(port.chats.value, NewChatStep.Closed, recents.paths.value, port.resumable.value),
     )
 
     fun refresh() {
@@ -67,27 +65,16 @@ class AgentsHubPresenter(
         return true
     }
 
-    /** The dock's main button: the folder page for the selected agent, or the agent choice while none is selected. */
+    /** The + of the page: which agent, or its folder at once when there is only one to choose. */
     fun beginNewChat() {
-        if (agents.isEmpty()) return
-        val agentID = selectedAgent.value
-        if (agentID == null) {
-            step.value = NewChatStep.ChoosingAgent
-        } else {
-            step.value = NewChatStep.ChoosingFolder(agentID)
-            folders.open(null)
-        }
+        val only = agents.singleOrNull()
+        if (only != null) chooseAgent(only.id) else if (agents.isNotEmpty()) step.value = NewChatStep.ChoosingAgent
     }
 
-    fun openAgentPicker() {
-        if (agents.size > 1) step.value = NewChatStep.ChoosingAgent
-    }
-
-    /** Selects the agent the dock chats with, and closes the choice if it was open. */
     fun chooseAgent(agentID: String) {
         if (agents.none { it.id == agentID }) return
-        selectedAgent.value = agentID
-        if (step.value == NewChatStep.ChoosingAgent) step.value = NewChatStep.Closed
+        step.value = NewChatStep.ChoosingFolder(agentID)
+        folders.open(null)
     }
 
     /** A new chat with the same agent in the same folder, as close to continuing one as a CLI offers. */
@@ -122,7 +109,6 @@ class AgentsHubPresenter(
         currentStep: NewChatStep,
         folderPaths: List<String>,
         listed: List<AgentResumableSession>?,
-        selectedAgentID: String?,
     ): HubUi {
         val cards = chats.sessions.map { session ->
             val pending = session.pendingApprovalCount()
@@ -148,7 +134,6 @@ class AgentsHubPresenter(
             selectedSessionID = chats.selectedSessionID,
             agents = agents,
             agentUsage = agents.map { agentUsage(it.id, cards) },
-            selectedAgentID = selectedAgentID,
             newChat = currentStep,
             failure = chats.failure,
             recentFolders = folderPaths,

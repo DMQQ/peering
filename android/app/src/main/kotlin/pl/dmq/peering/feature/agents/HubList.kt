@@ -73,7 +73,7 @@ internal fun HubList(
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val actions = chatTileActions(presenter, onRename, onEnd, onSessionOpened, onChatStarted)
-    val bottom = (if (ui.agents.isEmpty()) 28.dp else HubDockMetrics.clearance) +
+    val bottom = (if (ui.agents.isEmpty()) 28.dp else HubAddMetrics.clearance) +
         WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     PullToRefreshBox(
         isRefreshing = refreshing,

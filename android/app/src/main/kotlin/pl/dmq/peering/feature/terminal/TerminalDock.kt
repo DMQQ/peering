@@ -31,6 +31,9 @@ import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 import pl.dmq.peering.ui.theme.PillShape
 
+/** How much a list must leave clear at its end to scroll its last item above the dock. */
+internal val TerminalDockClearance = 76.dp
+
 /**
  * The floating bar of the Terminals page: a white capsule that starts a shell, and a Files button beside it when the
  * computer can browse. Pressing either shrinks and fades it, as on the iPhone.

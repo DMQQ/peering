@@ -8,7 +8,7 @@
     <string name="agents_guide_reopen">此页面的使用方式</string>
     <string name="agents_guide_title">智能体的工作方式</string>
     <string name="agents_guide_pick">选择智能体</string>
-    <string name="agents_guide_pick_detail">下方的栏目用于选择与谁对话。</string>
+    <string name="agents_guide_pick_detail">点按下方的 + 选择与谁对话。</string>
     <string name="agents_guide_folder">在文件夹中工作</string>
     <string name="agents_guide_folder_detail">智能体会编辑你所选文件夹中的文件。</string>
     <string name="agents_guide_waiting">等待你操作</string>
@@ -29,9 +29,6 @@
     <string name="agents_continue_anyway">仍然在此继续</string>
     <string name="agents_day_today">今天</string>
     <string name="agents_day_yesterday">昨天</string>
-    <string name="agents_dock_chat_with">与 %1$s 聊天</string>
-    <string name="agents_dock_choose">选择智能体</string>
-    <string name="agents_dock_choose_action">选择智能体</string>
     <string name="agents_waiting_on_you">%1$d 个在等你</string>
     <string name="agents_working_count">%1$d 个在工作</string>
     <plurals name="agents_open_count">

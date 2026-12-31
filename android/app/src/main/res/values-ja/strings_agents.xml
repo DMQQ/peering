@@ -8,7 +8,7 @@
     <string name="agents_guide_reopen">このページの使い方</string>
     <string name="agents_guide_title">エージェントの使い方</string>
     <string name="agents_guide_pick">エージェントを選択</string>
-    <string name="agents_guide_pick_detail">下のバーで、会話する相手を選びます。</string>
+    <string name="agents_guide_pick_detail">下の＋で、会話する相手を選びます。</string>
     <string name="agents_guide_folder">フォルダで作業</string>
     <string name="agents_guide_folder_detail">エージェントは、選んだフォルダ内のファイルを編集します。</string>
     <string name="agents_guide_waiting">あなたの対応待ち</string>
@@ -29,9 +29,6 @@
     <string name="agents_continue_anyway">それでもここで続ける</string>
     <string name="agents_day_today">今日</string>
     <string name="agents_day_yesterday">昨日</string>
-    <string name="agents_dock_chat_with">%1$sとチャット</string>
-    <string name="agents_dock_choose">エージェントを選択</string>
-    <string name="agents_dock_choose_action">エージェントを選択</string>
     <string name="agents_waiting_on_you">あなたの操作待ち%1$d件</string>
     <string name="agents_working_count">作業中%1$d件</string>
     <plurals name="agents_open_count">

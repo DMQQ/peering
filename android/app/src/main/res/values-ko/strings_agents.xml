@@ -8,7 +8,7 @@
     <string name="agents_guide_reopen">이 페이지 사용법</string>
     <string name="agents_guide_title">에이전트 사용법</string>
     <string name="agents_guide_pick">에이전트 선택</string>
-    <string name="agents_guide_pick_detail">아래 막대에서 대화할 상대를 고릅니다.</string>
+    <string name="agents_guide_pick_detail">아래 +에서 대화할 상대를 고릅니다.</string>
     <string name="agents_guide_folder">폴더에서 작업</string>
     <string name="agents_guide_folder_detail">에이전트는 선택한 폴더의 파일을 편집합니다.</string>
     <string name="agents_guide_waiting">내 응답 대기 중</string>
@@ -29,9 +29,6 @@
     <string name="agents_continue_anyway">그래도 여기서 계속</string>
     <string name="agents_day_today">오늘</string>
     <string name="agents_day_yesterday">어제</string>
-    <string name="agents_dock_chat_with">%1$s와(과) 채팅</string>
-    <string name="agents_dock_choose">에이전트 선택</string>
-    <string name="agents_dock_choose_action">에이전트 선택</string>
     <string name="agents_waiting_on_you">%1$d개가 답변 대기 중</string>
     <string name="agents_working_count">%1$d개 작업 중</string>
     <plurals name="agents_open_count">
