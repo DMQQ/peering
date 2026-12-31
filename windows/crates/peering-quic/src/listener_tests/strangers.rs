@@ -44,6 +44,19 @@ fn a_junk_first_packet_that_names_a_new_id_opens_no_connection() {
 }
 
 #[test]
+fn a_direct_probe_is_answered_where_it_came_from_and_opens_nothing() {
+    let (mut listener, _) = listener_with(Limits::default());
+    let from: SocketAddr = "10.0.8.2:4000".parse().unwrap();
+    let mut question = [0x00, 0x50, 0x51, 0x01, 1, 2, 3, 4, 5, 6, 7, 8];
+    listener.receive(&mut question, from, None, Instant::now());
+    let answer = listener.poll_transmit().expect("an answer");
+    assert_eq!((answer.to, answer.via), (from, None));
+    assert_eq!(answer.bytes, [0x00, 0x50, 0x51, 0x02, 1, 2, 3, 4, 5, 6, 7, 8]);
+    assert!(listener.poll_transmit().is_none(), "one question gets one answer");
+    assert_eq!(listener.connection_count(), 0);
+}
+
+#[test]
 fn a_first_flight_sent_twice_completes_on_one_connection() {
     let (mut listener, _) = listener_with(Limits::default());
     let now = Instant::now();

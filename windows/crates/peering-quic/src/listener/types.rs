@@ -30,7 +30,7 @@ impl Default for Limits {
 
 
 /// A datagram to send: through `via` when it is a relay port's socket, otherwise the listener's own. `key` is `None` for a
-/// bare-token bind, which belongs to no connection. The token is already in front of `bytes` where the relay needs it.
+/// bare-token bind or an answered probe, which belong to no connection. The token is already in front of `bytes` where the relay needs it.
 #[derive(Debug)]
 pub struct Transmit {
     pub key: Option<ConnectionKey>,

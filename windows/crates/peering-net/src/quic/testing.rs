@@ -50,6 +50,11 @@ impl Phone {
         phone
     }
 
+    /// The address the phone dialled.
+    pub fn host(&self) -> SocketAddr {
+        self.host
+    }
+
     pub fn flush(&mut self) {
         self.session.write_unsent();
         while let Some(packet) = self.session.connection.poll_send() {

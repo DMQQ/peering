@@ -61,6 +61,25 @@ fn a_phone_over_quic_is_greeted_and_offered_a_pairing_commitment() {
 }
 
 #[test]
+fn a_direct_probe_beside_a_live_connection_is_echoed() {
+    run(async {
+        let harness = harness();
+        let mut phone = dialled_phone(&harness).await;
+        let probe = tokio::net::UdpSocket::bind(LOOPBACK).await.expect("a socket");
+        probe.send_to(&[0x00, 0x50, 0x51, 0x01, 8, 7, 6, 5, 4, 3, 2, 1], phone.host()).await.expect("sent");
+        let mut answer = [0u8; 64];
+        let (length, from) = tokio::time::timeout(std::time::Duration::from_secs(5), probe.recv_from(&mut answer)).await.expect("in time").expect("an answer");
+        assert_eq!(from, phone.host());
+        assert_eq!(answer[..length], [0x00, 0x50, 0x51, 0x02, 8, 7, 6, 5, 4, 3, 2, 1]);
+        for frame in hello_frames() {
+            phone.session.send(&frame);
+        }
+        phone.flush();
+        phone.run_until(|_, received| received.iter().any(|frame| frame.kind == MessageKind::ServerHello)).await;
+    });
+}
+
+#[test]
 fn a_ping_on_the_pulse_stream_before_authorisation_does_not_end_the_connection() {
     run(async {
         let harness = harness();

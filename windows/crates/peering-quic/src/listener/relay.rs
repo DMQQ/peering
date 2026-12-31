@@ -42,7 +42,7 @@ impl Listener {
 
     pub(super) fn bind(&mut self, port: PortId) {
         let Some(relay) = self.ports.get(&port) else { return };
-        self.binds.push_back(Transmit { key: None, via: Some(port), to: relay.route.address, bytes: relay.route.token.to_vec(), at: Instant::now() });
+        self.unconnected.push_back(Transmit { key: None, via: Some(port), to: relay.route.address, bytes: relay.route.token.to_vec(), at: Instant::now() });
     }
 
     pub(super) fn note_arrival(&mut self, key: ConnectionKey, from: SocketAddr, via: Option<PortId>, was_known: bool, now: Instant) {
