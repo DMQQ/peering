@@ -93,25 +93,41 @@ class AgentGuardTest {
         assertEquals(emptyMap<String, AgentSpendingCap>(), again.guard.caps.value)
     }
 
+    private fun window(fraction: Double, resetsAt: Double? = 1000.0, label: String = "5 hours") =
+        listOf(AgentUsageLimit(label, fraction, resetsAt))
+
+    /** What each report warns of, in order. Reports of an unknown reset time look alike from one window to the next. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    @Test
-    fun eachThresholdIsWarnedOncePerWindow() = runTest(UnconfinedTestDispatcher()) {
-        val fixture = AgentChatFixture()
+    private fun warned(vararg reports: List<AgentUsageLimit>): List<Int> {
         val warnings = mutableListOf<AgentLimitWarning>()
-        val job = launch { fixture.guard.warnings.toList(warnings) }
-        fun report(fraction: Double, resetsAt: Double = 1000.0, label: String = "5 hours") = fixture.chat.onEvent(
-            AgentEvent.UsageChanged("A", usage(limits = listOf(AgentUsageLimit(label, fraction, resetsAt)))),
+        runTest(UnconfinedTestDispatcher()) {
+            val fixture = AgentChatFixture()
+            val job = launch { fixture.guard.warnings.toList(warnings) }
+            reports.forEach { fixture.chat.onEvent(AgentEvent.UsageChanged("A", usage(limits = it))) }
+            job.cancel()
+        }
+        return warnings.map { it.percent }
+    }
+
+    @Test
+    fun eachThresholdIsWarnedOncePerWindow() {
+        val warned = warned(
+            window(0.79), window(0.82), window(0.85), window(0.96), window(0.99), window(0.99, label = "7 days"),
+            window(0.81, resetsAt = 19_000.0),
         )
+        assertEquals(listOf(80, 95, 80), warned)
+    }
 
-        report(0.79)
-        report(0.82)
-        report(0.85)
-        report(0.96)
-        report(0.99)
-        report(0.99, label = "7 days")
-        report(0.81, resetsAt = 19_000.0)
-        job.cancel()
+    @Test
+    fun aWindowWithNoResetTimeWarnsOnceAndAgainAfterTheUseHasFallenBack() {
+        fun unknown(fraction: Double) = window(fraction, resetsAt = null)
+        assertEquals(listOf(80, 95), warned(unknown(0.82), unknown(0.96), unknown(0.85)))
+        assertEquals(listOf(80, 95, 80, 95), warned(unknown(0.82), unknown(0.96), unknown(0.1), unknown(0.81), unknown(0.95)))
+    }
 
-        assertEquals(listOf(80, 95, 80), warnings.map { it.percent })
+    @Test
+    fun aReportWithNoFiveHourWindowForgetsNothing() {
+        val unknown = window(0.82, resetsAt = null)
+        assertEquals(listOf(80), warned(unknown, emptyList(), unknown))
     }
 }

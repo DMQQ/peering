@@ -32,6 +32,12 @@ class AgentGuardStore(private val store: KeyValueStore) {
     /** Warnings closed in a chat, so the banner stays down for that threshold and window. */
     val dismissedWarnings: Set<String> get() = warnings(DISMISSED_KEY)
 
+    fun keepGiven(kept: (Set<String>) -> Set<String>) {
+        val given = givenWarnings
+        val left = kept(given)
+        if (left.size != given.size) warningsSlot(GIVEN_KEY).save(left.sorted())
+    }
+
     fun recordGiven(key: String) = record(GIVEN_KEY, key)
 
     fun dismiss(key: String) = record(DISMISSED_KEY, key)

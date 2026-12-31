@@ -51,6 +51,7 @@ class AgentGuard(
     }
 
     fun onUsage(usage: AgentUsage) {
+        stored.keepGiven { AgentLimitWarning.withoutEndedWindow(usage.limits, it) }
         val warning = AgentLimitWarning.current(usage.limits) ?: return
         if (warning.key in stored.givenWarnings) return
         stored.recordGiven(warning.key)
