@@ -6,6 +6,7 @@
 //! authorised frames, `video` pumps capture and encode, `relay` keeps the relay registration, `agent` and `files` serve
 //! the chat and file requests, `pins` stores paired devices, `services` holds the platform adapters.
 
+mod admission;
 mod advertise;
 mod ask_queue;
 mod agent;

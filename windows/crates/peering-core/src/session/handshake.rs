@@ -3,6 +3,8 @@
 
 mod pairing;
 
+use std::collections::BTreeSet;
+
 use peering_wire::command::RemoteCommand;
 use peering_wire::framing::{ConnectionRole, Frame, MessageKind};
 use peering_wire::handshake::{ClientHello, ServerHello};
@@ -70,6 +72,7 @@ pub struct HostSession {
     peer_key: Vec<u8>,
     exchange: Option<Exchange>,
     verification: Option<Verification>,
+    rivals_to_evict: BTreeSet<String>,
 }
 
 impl HostSession {
@@ -89,6 +92,7 @@ impl HostSession {
             peer_key: Vec::new(),
             exchange: None,
             verification: None,
+            rivals_to_evict: BTreeSet::new(),
         }
     }
 
@@ -98,6 +102,11 @@ impl HostSession {
 
     pub fn client_id(&self) -> &str {
         &self.client_id
+    }
+
+    /// The devices this phone displaces, decided at its hello. For the caller to end once the session is authorised.
+    pub fn rivals_to_evict(&self) -> &BTreeSet<String> {
+        &self.rivals_to_evict
     }
 
     pub fn client_name(&self) -> &str {
@@ -204,6 +213,9 @@ impl HostSession {
         if pinned.as_deref().is_some_and(|pin| !same_key(pin, &peer_key)) {
             return Err(CloseReason::ClientKeyMismatch { client_id: hello.client_id });
         }
+        // The pin was matched above, so a phone holding one has proved who it is; only such a phone may displace a present one.
+        let takes_over = hello.takes_over == Some(true) && pinned.is_some();
+        self.rivals_to_evict = self.deps.admission.admit(&hello.client_id, takes_over).ok_or(CloseReason::AnotherDeviceConnected)?;
         let already_paired = ClientHello::host_treats_as_paired(pinned.is_some(), hello.lost_pairing);
 
         self.client_id = hello.client_id;

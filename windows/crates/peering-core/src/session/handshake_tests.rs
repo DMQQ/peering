@@ -565,7 +565,7 @@ fn session_with_random(random: FailedRandom) -> HostSession {
     let clock: Arc<dyn crate::ports::clock::Clock> = fake_clock();
     HostSession::new(
         host_config(Some(CLIENT_KEY.to_vec())),
-        crate::session::deps::HostDeps { random: Box::new(random), pins: Arc::new(MemoryPins::default()), clock },
+        crate::session::deps::HostDeps { random: Box::new(random), pins: Arc::new(MemoryPins::default()), clock, admission: Box::new(FixedAdmission::default()) },
     )
 }
 

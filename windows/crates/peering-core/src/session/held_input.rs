@@ -77,6 +77,14 @@ impl HoldGuard {
         TrackedInput::new(sink, self.held.entry(session).or_default())
     }
 
+    /// Releases what one session holds, for a session that ends while others stay.
+    pub fn release_session(&mut self, session: u64, transform: &TransformSnapshot, input: &mut dyn InputSink) {
+        if let Some(mut held) = self.held.remove(&session) {
+            held.release_keys(transform, input);
+        }
+        self.last_heard.remove(&session);
+    }
+
     pub fn has_held(&self) -> bool {
         self.held.values().any(|held| !held.is_empty())
     }

@@ -7,6 +7,7 @@ mod frames;
 pub mod handshake;
 pub mod held_input;
 pub mod liveness;
+pub mod single_device;
 pub mod slots;
 pub mod state;
 

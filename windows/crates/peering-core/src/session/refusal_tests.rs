@@ -1,5 +1,6 @@
 //! What a phone is told when the host turns it away at the hello.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use peering_wire::framing::MessageKind;
@@ -45,4 +46,31 @@ fn a_phone_is_turned_away_and_not_paired_again_while_the_paired_list_cannot_be_r
 fn a_readable_list_lets_the_same_phone_in() {
     let mut session = session_with(Arc::new(pins_with_the_phone()), Some(CLIENT_KEY.to_vec()));
     assert!(say_hello(&mut session, "").contains(&SessionAction::Authorized));
+}
+
+fn occupied() -> FixedAdmission {
+    FixedAdmission { refuses: true, evicting: BTreeSet::from(["tablet".to_owned()]) }
+}
+
+#[test]
+fn a_paired_phone_is_told_another_device_is_connected_before_it_is_announced() {
+    let mut session = session_admitted_by(occupied(), Arc::new(pins_with_the_phone()), Some(CLIENT_KEY.to_vec()));
+    let actions = say_hello(&mut session, "");
+    assert_eq!(only_error(&actions).code, "anotherDevice");
+    assert_eq!(find_close(&actions), Some(&CloseReason::AnotherDeviceConnected));
+    assert!(!actions.iter().any(|action| matches!(action, SessionAction::Emit(_) | SessionAction::Authorized)));
+}
+
+#[test]
+fn a_paired_phone_that_takes_over_is_let_in_and_names_who_it_displaces() {
+    let mut session = session_admitted_by(occupied(), Arc::new(pins_with_the_phone()), Some(CLIENT_KEY.to_vec()));
+    assert!(say_hello(&mut session, r#","takesOver":true"#).contains(&SessionAction::Authorized));
+    assert!(session.rivals_to_evict().contains("tablet"));
+}
+
+#[test]
+fn a_stranger_cannot_take_over() {
+    let mut session = session_admitted_by(occupied(), Arc::new(MemoryPins::default()), Some(CLIENT_KEY.to_vec()));
+    let actions = say_hello(&mut session, r#","takesOver":true"#);
+    assert_eq!(find_close(&actions), Some(&CloseReason::AnotherDeviceConnected));
 }

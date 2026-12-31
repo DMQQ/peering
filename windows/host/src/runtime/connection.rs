@@ -21,6 +21,7 @@ mod actions;
 mod lifecycle;
 mod register;
 
+use super::admission::SingleDeviceAdmission;
 use super::outbound::{outbound, FrameSender, OutboundReceiver};
 use super::pre_auth::PreAuthPermit;
 use super::preview_proxy::PreviewTransfers;
@@ -104,6 +105,7 @@ pub async fn serve_linked<S>(
         random: Box::new(SystemRandomSource) as Box<dyn Random>,
         pins: shared.lock().pins.clone(),
         clock: profile.clock.clone(),
+        admission: Box::new(SingleDeviceAdmission { shared: shared.clone(), clock: profile.clock.clone() }),
     };
     let config = HostConfig {
         build: profile.build.clone(),
@@ -245,7 +247,11 @@ impl Connection {
         }
         if self.registered && self.video_for_session.is_none() {
             let now = self.now();
-            self.shared.lock().hold.heard(self.session_id, now);
+            let mut state = self.shared.lock();
+            state.hold.heard(self.session_id, now);
+            if let Some(slot) = state.sessions.get_mut(&self.session_id) {
+                slot.last_heard = now;
+            }
         }
         if self.video_for_session.is_some() {
             // A video connection only carries frames out; key and transport requests are answered on the control connection.

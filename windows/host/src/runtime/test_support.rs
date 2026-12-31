@@ -46,6 +46,7 @@ pub(super) fn slot(client_id: &str) -> SessionSlot {
         link_cap_kbps: None,
         audio_wanted: true,
         background: false,
+        last_heard: 0.0,
         audio: Default::default(),
     }
 }

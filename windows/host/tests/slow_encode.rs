@@ -57,8 +57,7 @@ fn input_and_handshakes_make_progress_while_an_encode_is_in_flight() {
         let mut newcomer = Phone::connect(&harness.runtime, direct_peer());
         newcomer.send(role_frame(CONTROL_ROLE)).await;
         newcomer.send(hello_from("99999999-2222-3333-4444-555555555555")).await;
-        newcomer.next_of(MessageKind::ServerHello).await;
-        newcomer.next_of(MessageKind::PairCommit).await;
+        assert_eq!(newcomer.next().await.kind, MessageKind::Error, "a second device is answered, and turned away");
         assert_eq!(harness.runtime.snapshot().frame_rate, 60, "the snapshot is readable too");
         release_sender.send(()).expect("the encoder is waiting");
         phone.next_of(MessageKind::VideoFrame).await;

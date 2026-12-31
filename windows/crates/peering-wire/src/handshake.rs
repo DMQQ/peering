@@ -197,6 +197,8 @@ pub struct ErrorPayload {
 impl ErrorPayload {
     /// The user pressed Stop on the host. The client must not reconnect.
     pub const HOST_STOPPED_CODE: &'static str = "hostStopped";
+    /// Another phone is using the host. The client may offer to take over.
+    pub const ANOTHER_DEVICE_CODE: &'static str = "anotherDevice";
     /// Every failure a client has no special answer for.
     pub const SESSION_CODE: &'static str = "session";
 

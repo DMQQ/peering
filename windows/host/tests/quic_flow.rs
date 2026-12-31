@@ -61,6 +61,21 @@ fn a_phone_over_quic_is_greeted_and_offered_a_pairing_commitment() {
 }
 
 #[test]
+fn a_second_phone_over_quic_hears_why_it_is_turned_away_before_the_connection_closes() {
+    run(async {
+        let harness = harness();
+        let _first = paired_phone(&harness.runtime).await;
+        let mut second = dialled_phone(&harness).await;
+        second.session.send(&role_frame(CONTROL_ROLE));
+        second.session.send(&hello_from("99999999-2222-3333-4444-555555555555"));
+        second.flush();
+        let frames = second.run_until(|session, _| session.connection.is_ended()).await;
+        let refusal = frames.iter().find(|frame| frame.kind == MessageKind::Error).expect("the reason");
+        assert_eq!(decode_json::<peering_wire::handshake::ErrorPayload>(refusal).code, "anotherDevice");
+    });
+}
+
+#[test]
 fn a_direct_probe_beside_a_live_connection_is_echoed() {
     run(async {
         let harness = harness();

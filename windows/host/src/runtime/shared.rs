@@ -73,6 +73,8 @@ pub struct SessionSlot {
     pub audio_wanted: bool,
     /// The phone reported it left the foreground, so nothing is sent to it until it returns.
     pub background: bool,
+    /// When any frame last arrived from the phone, on the host's clock.
+    pub last_heard: f64,
     pub audio: AudioDelivery,
 }
 

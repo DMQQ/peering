@@ -37,7 +37,7 @@ pub const SECRET: [u8; 16] = [0x5E; 16];
 pub const UNIX_NOW: u64 = 1_800_000_000;
 pub const MAC_ADDRESS: &str = "aa:bb:cc:dd:ee:ff";
 
-pub use peering_core::session::test_support::FixedRandom;
+pub use peering_core::session::test_support::{FixedAdmission, FixedRandom};
 
 pub fn locked<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
@@ -72,7 +72,7 @@ pub fn clock_at(monotonic_seconds: f64) -> Arc<FakeClock> {
 pub fn host_session(pins: Arc<dyn PinStore>, peer_public_key: Option<Vec<u8>>, clock: Arc<dyn Clock>) -> HostSession {
     HostSession::new(
         host_config(peer_public_key),
-        HostDeps { random: Box::new(FixedRandom), pins, clock },
+        HostDeps { random: Box::new(FixedRandom), pins, clock, admission: Box::new(FixedAdmission::default()) },
     )
 }
 
