@@ -76,19 +76,19 @@
     <p class="crumbs"><a href="/">Peering</a> / <a href="/blog">Blog</a></p>
     <h1>What Peering&#x27;s Relay Can and Cannot See</h1>
     <p class="post-meta">Published <time datetime="2026-11-11">11 November 2026</time> · 6 minute read</p>
-    <p class="lede">A relay is a server in the middle of your remote desktop session, so the right question is what stops it from looking. The answer is a key it never receives.</p>
+    <figure class="post-photo"><picture><source type="image/avif" srcset="/media/v2/photos/unlock-640.avif 640w, /media/v2/photos/unlock-1280.avif 1280w, /media/v2/photos/unlock-1920.avif 1920w" sizes="(min-width: 1100px) 1000px, 92vw"><img src="/media/v2/photos/unlock-1280.webp" srcset="/media/v2/photos/unlock-640.webp 640w, /media/v2/photos/unlock-1280.webp 1280w, /media/v2/photos/unlock-1920.webp 1920w" sizes="(min-width: 1100px) 1000px, 92vw" alt="" width="1920" height="2400" decoding="async"></picture></figure>
+    <p class="lede">When your phone can't reach your Mac directly, the session goes through our relay server. This is what that server can see, what it can't, and how that is enforced.</p>
 
 <h2>What it does</h2>
 <p>
   The relay does three jobs. It introduces two devices that cannot reach each other directly, it
   copies bytes between them when they still cannot, and it sends push notifications on a
-  Mac's behalf, such as "your coding agent needs an answer". It is a small Rust program, and keeping its job small is
-  the design.
+  Mac's behalf, such as "your coding agent needs an answer". It is a small Rust program and does nothing else.
 </p>
 
 <h2>What it knows</h2>
 <p>
-  Being honest about this is part of the point. To do its job the relay sees:
+  To do that, it sees:
 </p>
 <ul>
   <li>Device identifiers and the Mac's name, so it can match a phone to a Mac.</li>
@@ -97,15 +97,14 @@
   <li>That a session exists, when it started and how long it lasted.</li>
 </ul>
 <p>
-  The <a href="/privacy">privacy policy</a> lists these in full. None of them is the content of
-  your session.
+  The <a href="/privacy">privacy policy</a> lists these in full. It does not see what is in your session.
 </p>
 
 <h2>What it cannot see</h2>
 <p>
   The picture, the sound, the clipboard, the keystrokes and the pointer are all inside an encrypted
   channel that ends on your two devices. The relay cannot read them, change them or replay them.
-  Two mechanisms make that true, and neither depends on trusting the relay.
+  That is enforced in two ways.
 </p>
 
 <h3>The control channel is TLS between the devices</h3>
@@ -118,7 +117,7 @@
 
 <h3>The video key never travels through the relay</h3>
 <p>
-  Video takes a different road, over UDP, so it needs its own key. After the session is ready,
+  Video goes over UDP, so it needs its own key. After the session is ready,
   the Mac creates 32 random bytes and sends them to the phone <em>inside the TLS stream</em>. The
   relay carries that stream and cannot open it. Each direction then derives its own key with
   HKDF-SHA256, and every datagram is sealed with ChaCha20-Poly1305 and a counter.
@@ -130,7 +129,7 @@ datagram = token | counter | ciphertext | tag</pre>
   which session the datagram belongs to, and the relay removes it before forwarding. Everything
   after it is ciphertext.
 </p>
-<figure class="card doc-figure">
+<figure class="card doc-figure is-tall">
   <img src="/assets/app-lock.webp" width="603" height="1311" loading="lazy"
     alt="iPhone Lock Screen showing two Peering notifications: a terminal finished, and a terminal needs approval.">
   <figcaption>Push notifications carry short text and coded state. Your screen is never part of one.</figcaption>
@@ -138,14 +137,13 @@ datagram = token | counter | ciphertext | tag</pre>
 
 <h2>Push notifications and Live Activities</h2>
 <p>
-  When your phone is asleep, the Mac asks the relay to wake it with an Apple push. What goes in
-  that push is deliberately thin: a short title and message for an alert, and for Live Activity updates only
+  When your phone is asleep, the Mac asks the relay to wake it with an Apple push. The push contains very little: a short title and message for an alert, and for Live Activity updates only
   coded state such as ids, states, counts and times. The Mac never sends the relay your screen or your terminal output. For agent approvals, see <a href="/coding-agent-notifications">notifications for coding agents</a>.
 </p>
 
-<h2>Proofs instead of accounts</h2>
+<h2>Counting relay time without accounts</h2>
 <p>
-  An allowance has to attach to something. Instead of an account, devices sign a short
+  Relay time has to be counted for somebody. As there are no accounts, devices sign a short
   message with their own key, and the relay checks the signature within a five minute window. That ties the allowance to
   a key rather than to a resettable ID, and it lets nobody impersonate a registered Mac without
   holding its private key.
@@ -218,7 +216,7 @@ datagram = token | counter | ciphertext | tag</pre>
         </ul>
       </div>
     </nav>
-    <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
+    <p class="foot-fine">© 2026 <a href="https://dmqq.dev">Damian Derlecki</a>. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
   </div>
 </footer>
 

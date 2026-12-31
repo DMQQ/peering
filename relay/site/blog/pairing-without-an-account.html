@@ -76,19 +76,17 @@
     <p class="crumbs"><a href="/">Peering</a> / <a href="/blog">Blog</a></p>
     <h1>Pairing Without an Account: How Peering Decides Who to Trust</h1>
     <p class="post-meta">Published <time datetime="2026-11-11">11 November 2026</time> · 6 minute read</p>
-    <p class="lede">Most remote desktop tools ask you to sign up so that a company can decide whether two devices belong together. Peering skips the company and asks you instead, with six digits.</p>
+    <figure class="post-photo"><picture><source type="image/avif" srcset="/media/v2/photos/stand-640.avif 640w, /media/v2/photos/stand-1280.avif 1280w, /media/v2/photos/stand-1920.avif 1920w" sizes="(min-width: 1100px) 1000px, 92vw"><img src="/media/v2/photos/stand-1280.webp" srcset="/media/v2/photos/stand-640.webp 640w, /media/v2/photos/stand-1280.webp 1280w, /media/v2/photos/stand-1920.webp 1920w" sizes="(min-width: 1100px) 1000px, 92vw" alt="" width="1920" height="1920" decoding="async"></picture></figure>
+    <p class="lede">Most remote desktop tools use an account to know which devices are yours. Peering has no accounts. The first time two devices meet, you compare six digits instead.</p>
 
-<h2>Every device is its own identity</h2>
+<h2>Each device has its own key</h2>
 <p>
   The first time Peering runs on a Mac or an iPhone it generates a P-256 key pair and keeps the
-  private half in that device's Keychain. That key is the device's identity for good. There is no
-  username, no password and no server that holds a copy. Each time the app starts it signs a fresh
+  private half in that device's Keychain. That key identifies the device from then on, and no server has a copy of it. Each time the app starts it signs a fresh
   self-signed certificate over that key, and other devices pin the key and not the certificate.
 </p>
 <p>
-  This matters because a self-signed certificate proves nothing by itself. It says "this key made
-  this certificate", not "this is the Mac in your living room". Something has to connect a key to a
-  physical device, and that something is you.
+  A self-signed certificate doesn't tell you whose Mac it came from. Somebody has to check once that the key belongs to the Mac on your desk, and that is what the code is for.
 </p>
 
 <h2>The six digits</h2>
@@ -98,7 +96,7 @@
   the two and you decline.
 </p>
 <p>
-  The code is not random and it is not a password. It is a short hash of the entire handshake: both
+  The code is a short hash of the whole handshake: both
   device IDs, fresh one-time keys from each side, one-time random numbers from each side, and the
   Mac's identity key. Specifically, it is the first four bytes of a SHA-256 over those fields,
   reduced to six decimal digits. If an attacker relays the connection, the Mac and the phone each
@@ -113,8 +111,7 @@
 <h2>Why commit first</h2>
 <p>
   A six digit code has only a million values, so a clever attacker could try to grind through
-  one-time keys until both sides happen to show the same number. The protocol closes that
-  door with a commit and reveal step:
+  one-time keys until both sides happen to show the same number. A commit and reveal step prevents that:
 </p>
 <ol>
   <li>Each side sends a hash of its one-time key and its random number first.</li>
@@ -136,7 +133,7 @@
   approve.
 </p>
 
-<h2>After pairing, trust is a key comparison</h2>
+<h2>Later connections</h2>
 <p>
   Every later connection is a TLS 1.3 session in which both sides present their key. The phone
   takes the Mac's key from the certificate it actually received, never from anything the Mac says
@@ -145,7 +142,7 @@
 </p>
 <p>
   If a Mac claims "I already know you" but your phone holds no stored key for it, the phone
-  refuses. The claim proves nothing, since a stranger could say it just as easily.
+  refuses. Any stranger could make the same claim.
 </p>
 <p>
   The practical walkthrough is in the <a href="/how-to-pair-iphone-mac">pairing guide</a>. For what
@@ -210,7 +207,7 @@
         </ul>
       </div>
     </nav>
-    <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
+    <p class="foot-fine">© 2026 <a href="https://dmqq.dev">Damian Derlecki</a>. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
   </div>
 </footer>
 

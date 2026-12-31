@@ -76,9 +76,10 @@
     <p class="crumbs"><a href="/">Peering</a> / <a href="/blog">Blog</a></p>
     <h1>How a Tap on Your iPhone Becomes a Click on Your Mac</h1>
     <p class="post-meta">Published <time datetime="2026-11-11">11 November 2026</time> · 6 minute read</p>
-    <p class="lede">Sending a click is easy. Sending thousands of them over a bad connection, in order, without making the cursor lag, is where remote control gets interesting.</p>
+    <figure class="post-photo"><picture><source type="image/avif" srcset="/media/v2/photos/trackpad-640.avif 640w, /media/v2/photos/trackpad-1280.avif 1280w, /media/v2/photos/trackpad-1920.avif 1920w" sizes="(min-width: 1100px) 1000px, 92vw"><img src="/media/v2/photos/trackpad-1280.webp" srcset="/media/v2/photos/trackpad-640.webp 640w, /media/v2/photos/trackpad-1280.webp 1280w, /media/v2/photos/trackpad-1920.webp 1920w" sizes="(min-width: 1100px) 1000px, 92vw" alt="" width="1920" height="2400" decoding="async"></picture></figure>
+    <p class="lede">On a good network, sending clicks to a Mac is simple. This post is about what Peering does on a bad one, so that the cursor doesn't lag and clicks don't get lost.</p>
 
-<h2>Positions are fractions, not pixels</h2>
+<h2>Positions are sent as fractions</h2>
 <p>
   When you touch the picture, the phone does not send "pixel 812, 640". It sends a point between 0
   and 1 on each axis, relative to the source being shown. The Mac turns that into real coordinates
@@ -87,22 +88,20 @@
   or a virtual display shaped like the phone. Neither side needs to agree on a resolution.
 </p>
 
-<h2>Not every message is equal</h2>
+<h2>Moves, scrolls and clicks are queued differently</h2>
 <p>
   Input travels as small JSON commands on the encrypted control connection, and the app treats
   each kind differently:
 </p>
 <ul>
-  <li><strong>Mouse moves keep only the latest.</strong> If three moves queue up while the network stalls, the first two are worthless. The newest one replaces them, and moves are limited to about 60 a second.</li>
+  <li><strong>Mouse moves keep only the latest.</strong> If three moves queue up while the network stalls, only the newest is sent. Moves are limited to about 60 a second.</li>
   <li><strong>Scrolls add up.</strong> Two scroll events that queue together become one event with the sum, so no distance is lost.</li>
   <li><strong>Clicks and keys are never dropped or reordered.</strong> A mouse up that arrives before its mouse down would be a bug you could see.</li>
 </ul>
 <p>
-  That small policy is most of the difference between a cursor that glides and one that lurches
-  after a hiccup. It also means a bad connection degrades into a less smooth pointer and never into
-  a wrong action.
+  On a bad connection the pointer gets less smooth, but your clicks still happen in the right order.
 </p>
-<figure class="card doc-figure">
+<figure class="card doc-figure is-tall">
   <img src="/assets/app-shortcuts.webp" width="603" height="1311" loading="lazy"
     alt="Peering's shortcut panel on iPhone showing Visual Studio Code shortcuts above the Mac's picture.">
   <figcaption>A shortcut button sends the same key events a keyboard would, with the right modifiers.</figcaption>
@@ -116,18 +115,17 @@
   commands for the editor in front, not a fixed list.
 </p>
 <p>
-  Getting keys to behave like a physical keyboard has surprising edges. A real arrow key
+  One bug took a while to find. A real arrow key
   carries two extra flags, a function flag and a numeric pad flag, that a naive synthetic event
   leaves out. Without them, Control and Up arrow did nothing on the Mac instead of opening Mission
   Control, even though the right key code had arrived. Peering now sets both flags, as a real keyboard does.
 </p>
 
-<h2>Text is not key presses</h2>
+<h2>Text is sent as text</h2>
 <p>
   Emoji, accents and non-Latin scripts do not map to key codes. For those the phone sends the
   characters themselves as text, and the Mac types them in. That is why the keyboard works in any
-  language, and why a few Mac shortcuts do not work in that mode. It is a trade the app
-  lets you switch in Settings.
+  language, and why a few Mac shortcuts do not work in that mode. You can switch between the two modes in Settings.
 </p>
 
 <h2>Staying in sync</h2>
@@ -139,7 +137,7 @@
 </p>
 <p>
   The other direction of this loop is <a href="/blog/mac-screen-streaming">how the picture gets
-  to the phone</a>. Together they decide how responsive the whole thing feels.
+  to the phone</a>.
 </p>
 
     <h2>Questions</h2>
@@ -200,7 +198,7 @@
         </ul>
       </div>
     </nav>
-    <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
+    <p class="foot-fine">© 2026 <a href="https://dmqq.dev">Damian Derlecki</a>. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
   </div>
 </footer>
 

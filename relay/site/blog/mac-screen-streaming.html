@@ -76,30 +76,31 @@
     <p class="crumbs"><a href="/">Peering</a> / <a href="/blog">Blog</a></p>
     <h1>How Peering Streams Your Mac&#x27;s Screen to Your iPhone</h1>
     <p class="post-meta">Published <time datetime="2026-11-11">11 November 2026</time> · 7 minute read</p>
-    <p class="lede">A remote desktop is a video stream with one unusual requirement: the person watching is also the person driving. Every design choice below follows from keeping that loop short.</p>
+    <figure class="post-photo"><picture><source type="image/avif" srcset="/media/v2/photos/mirror-640.avif 640w, /media/v2/photos/mirror-1280.avif 1280w, /media/v2/photos/mirror-1920.avif 1920w" sizes="(min-width: 1100px) 1000px, 92vw"><img src="/media/v2/photos/mirror-1280.webp" srcset="/media/v2/photos/mirror-640.webp 640w, /media/v2/photos/mirror-1280.webp 1280w, /media/v2/photos/mirror-1920.webp 1920w" sizes="(min-width: 1100px) 1000px, 92vw" alt="" width="1920" height="2400" decoding="async"></picture></figure>
+    <p class="lede">In a remote desktop you react to the picture you are watching, so any delay in the video is a delay in everything you do. Most of the choices below were made to cut that delay.</p>
 
-<h2>Capture: ask the system for the picture</h2>
+<h2>Capturing the screen</h2>
 <p>
   The Mac app uses Apple's ScreenCaptureKit to get frames. The source can be a whole display, every
   window of one app, or a single window, and you can switch between them without dropping the
   connection. This is also why macOS asks for the Screen Recording permission the first time:
   without it the Mac can only hand over a black picture.
 </p>
-<figure class="card doc-figure">
+<figure class="card doc-figure is-tall">
   <img src="/assets/app-session.webp" width="603" height="1311" loading="lazy"
     alt="A Mac desktop with a code editor open, streamed live to an iPhone running Peering.">
   <figcaption>The picture on the phone is an encoded video stream, not a series of screenshots.</figcaption>
 </figure>
 
-<h2>Encode: low latency, no reordering</h2>
+<h2>Encoding with low latency</h2>
 <p>
   Frames go to Apple's VideoToolbox encoder on the Mac, as H.264 or HEVC, whichever
-  the phone says it can decode. The settings are the opposite of what a streaming service uses:
+  the phone says it can decode. The settings that matter most for delay:
 </p>
 <ul>
   <li><strong>No B-frames.</strong> A B-frame needs a frame from the future, so using them means holding pictures back. Without them, decode order is display order and nothing waits.</li>
   <li><strong>Low latency rate control.</strong> The encoder spends its bits as it goes instead of looking ahead.</li>
-  <li><strong>A keyframe at least every two seconds</strong>, and immediately when a new viewer joins, resumes or switches source, so a lost picture heals quickly.</li>
+  <li><strong>A keyframe at least every two seconds</strong>, and immediately when a new viewer joins, resumes or switches source, so a damaged picture doesn't stay on screen for long.</li>
   <li><strong>A bitrate that scales with the screen.</strong> By default it is the pixel count times the frame rate times 0.12, held between 4 and 30 Mbps, at 60 frames a second by default.</li>
 </ul>
 <p>
@@ -107,7 +108,7 @@
   repeated in every frame. A phone that joins mid-stream receives that message and then a keyframe.
 </p>
 
-<h2>Send: droppable frames, protected keyframes</h2>
+<h2>Sending frames</h2>
 <p>
   Each frame travels with a small 25 byte header: whether it is a keyframe, its pixel size and a
   presentation time. On a relayed or direct connection it is cut into datagrams of about 1,080
@@ -115,19 +116,17 @@
   in every datagram feeds a 64 entry replay window, so a captured packet cannot be played back later.
 </p>
 <p>
-  The rule for congestion is blunt: video is droppable and keyframes are not. If a new frame is
+  When the connection can't keep up, ordinary frames are dropped and keyframes are kept. If a new frame is
   ready while an old one is still waiting to go out, the old one is replaced, except that an
-  undelivered keyframe is never replaced by an ordinary frame. Showing the screen as it is now matters
-  more than showing every frame that ever existed.
+  undelivered keyframe is never replaced by an ordinary frame. That way you see the screen as it is now, even if a few frames are missing.
 </p>
 <p>
   On a home network the picture travels over its own TCP connection instead, where the network
   is reliable enough that the same rule rarely has to fire. Every socket sets <code>TCP_NODELAY</code>.
-  The default behaviour of batching small writes adds tens of milliseconds at each hop, which is
-  invisible in a download and very visible when you are moving a cursor.
+  The default behaviour of batching small writes adds tens of milliseconds at each hop, which you won't notice in a download but will when you move the cursor.
 </p>
 
-<h2>Recover: pay for loss in pictures, not in latency</h2>
+<h2>When packets get lost</h2>
 <p>
   UDP does not retransmit, so a lost datagram means a damaged frame. The phone does not wait for
   it. It keeps decoding, and the damage clears at the next keyframe, at most two seconds away. If
@@ -140,7 +139,7 @@
   describes, and returns when the fast path recovers.
 </p>
 
-<h2>Show: fit the phone, not the Mac</h2>
+<h2>Fitting the picture to the phone</h2>
 <p>
   The phone chooses a quality tier and can ask for fewer frames per second, which the Mac clamps
   to a sensible range. The app can fit the whole desktop on the screen or fill it, and even ask
@@ -153,7 +152,7 @@
     <h3>What video codec does Peering use?</h3>
     <p>H.264 or HEVC, encoded on the Mac with VideoToolbox, with no B-frames and low latency settings. The iPhone tells the Mac which it can decode.</p>
     <h3>Why does the picture sometimes smear for a moment?</h3>
-    <p>A lost network packet damages a frame, and the picture heals at the next keyframe, which arrives at least every two seconds. Peering prefers a brief smear to waiting for a retransmission.</p>
+    <p>A lost network packet damages a frame, and the picture heals at the next keyframe, which arrives at least every two seconds. Waiting for the packet to be sent again would freeze the picture instead.</p>
 
     <div class="cta-row">
       <a class="btn btn-primary" href="/download">Download Peering for Mac</a>
@@ -207,7 +206,7 @@
         </ul>
       </div>
     </nav>
-    <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
+    <p class="foot-fine">© 2026 <a href="https://dmqq.dev">Damian Derlecki</a>. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
   </div>
 </footer>
 

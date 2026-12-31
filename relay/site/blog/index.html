@@ -44,49 +44,62 @@
   </div>
 </header>
 
-<main class="doc">
-  <div class="wrap doc-inner">
-
+<main class="get">
+  <div class="wrap">
     <h1>How Peering works</h1>
-    <p class="updated">Engineering notes on the connection, the picture, the input and the trust underneath a remote desktop with no account.</p>
-    <ul class="post-list">
+    <p class="get-lede">How the app is built, for anyone curious about what happens between the phone and the Mac.</p>
+    <ul class="posts">
       <li>
-        <a class="card post-card" href="/blog/connect-iphone-to-mac-anywhere">
-          <p class="post-meta">6 minute read</p>
-          <h2>How Your iPhone Reaches Your Mac From Anywhere</h2>
-          <p>How Peering finds your Mac on the same Wi-Fi, how a relay introduces it to your iPhone across the internet, and how the picture ends up going straight between them.</p>
+        <a class="post" href="/blog/connect-iphone-to-mac-anywhere">
+          <picture><source type="image/avif" srcset="/media/v2/photos/away-640.avif 640w, /media/v2/photos/away-1280.avif 1280w, /media/v2/photos/away-1920.avif 1920w" sizes="(min-width: 761px) 55vw, 90vw"><img src="/media/v2/photos/away-1280.webp" srcset="/media/v2/photos/away-640.webp 640w, /media/v2/photos/away-1280.webp 1280w, /media/v2/photos/away-1920.webp 1920w" sizes="(min-width: 761px) 55vw, 90vw" alt="" width="2880" height="1656" loading="lazy" decoding="async"></picture>
+          <div>
+            <h2>How Your iPhone Reaches Your Mac From Anywhere</h2>
+            <p>Finding a Mac on the same Wi-Fi is easy. From a phone network it takes a relay, some UDP packets and a bit of luck with your router.</p>
+            <p class="post-meta">6 minute read</p>
+          </div>
         </a>
       </li>
       <li>
-        <a class="card post-card" href="/blog/mac-screen-streaming">
-          <p class="post-meta">7 minute read</p>
-          <h2>How Peering Streams Your Mac&#x27;s Screen to Your iPhone</h2>
-          <p>Capture, hardware encoding, datagrams and loss recovery: what happens to a frame between your Mac&#x27;s display and your iPhone, and why remote desktop video is built differently from a video call.</p>
+        <a class="post" href="/blog/mac-screen-streaming">
+          <picture><source type="image/avif" srcset="/media/v2/photos/mirror-640.avif 640w, /media/v2/photos/mirror-1280.avif 1280w, /media/v2/photos/mirror-1920.avif 1920w" sizes="(min-width: 761px) 43vw, 90vw"><img src="/media/v2/photos/mirror-1280.webp" srcset="/media/v2/photos/mirror-640.webp 640w, /media/v2/photos/mirror-1280.webp 1280w, /media/v2/photos/mirror-1920.webp 1920w" sizes="(min-width: 761px) 43vw, 90vw" alt="" width="1920" height="2400" loading="lazy" decoding="async"></picture>
+          <div>
+            <h2>How Peering Streams Your Mac&#x27;s Screen to Your iPhone</h2>
+            <p>What happens to one frame between the Mac's display and the phone, with the encoder settings we use and why.</p>
+            <p class="post-meta">7 minute read</p>
+          </div>
         </a>
       </li>
       <li>
-        <a class="card post-card" href="/blog/pairing-without-an-account">
-          <p class="post-meta">6 minute read</p>
-          <h2>Pairing Without an Account: How Peering Decides Who to Trust</h2>
-          <p>Peering has no login. Each device holds its own key, and a six digit code you compare on both screens proves nobody is in the middle. Here is the protocol behind that code.</p>
+        <a class="post" href="/blog/pairing-without-an-account">
+          <picture><source type="image/avif" srcset="/media/v2/photos/stand-640.avif 640w, /media/v2/photos/stand-1280.avif 1280w, /media/v2/photos/stand-1920.avif 1920w" sizes="(min-width: 761px) 43vw, 90vw"><img src="/media/v2/photos/stand-1280.webp" srcset="/media/v2/photos/stand-640.webp 640w, /media/v2/photos/stand-1280.webp 1280w, /media/v2/photos/stand-1920.webp 1920w" sizes="(min-width: 761px) 43vw, 90vw" alt="" width="1920" height="1920" loading="lazy" decoding="async"></picture>
+          <div>
+            <h2>Pairing Without an Account: How Peering Decides Who to Trust</h2>
+            <p>There is no login, so the two devices have to recognise each other. This is how the six digit code does that.</p>
+            <p class="post-meta">6 minute read</p>
+          </div>
         </a>
       </li>
       <li>
-        <a class="card post-card" href="/blog/remote-input-latency">
-          <p class="post-meta">6 minute read</p>
-          <h2>How a Tap on Your iPhone Becomes a Click on Your Mac</h2>
-          <p>Normalised coordinates, coalesced mouse moves, macOS key codes and Unicode text: the path of an input event from your finger to your Mac, and the details that make it feel immediate.</p>
+        <a class="post" href="/blog/remote-input-latency">
+          <picture><source type="image/avif" srcset="/media/v2/photos/trackpad-640.avif 640w, /media/v2/photos/trackpad-1280.avif 1280w, /media/v2/photos/trackpad-1920.avif 1920w" sizes="(min-width: 761px) 43vw, 90vw"><img src="/media/v2/photos/trackpad-1280.webp" srcset="/media/v2/photos/trackpad-640.webp 640w, /media/v2/photos/trackpad-1280.webp 1280w, /media/v2/photos/trackpad-1920.webp 1920w" sizes="(min-width: 761px) 43vw, 90vw" alt="" width="1920" height="2400" loading="lazy" decoding="async"></picture>
+          <div>
+            <h2>How a Tap on Your iPhone Becomes a Click on Your Mac</h2>
+            <p>How touches, scrolls and keys are sent, and why Control and Up arrow did nothing until we set two extra flags.</p>
+            <p class="post-meta">6 minute read</p>
+          </div>
         </a>
       </li>
       <li>
-        <a class="card post-card" href="/blog/what-the-relay-can-see">
-          <p class="post-meta">6 minute read</p>
-          <h2>What Peering&#x27;s Relay Can and Cannot See</h2>
-          <p>A plain account of what Peering&#x27;s relay server knows (addresses, device IDs, usage) and what it is built not to know (your screen, your keystrokes, your clipboard), and the keys that enforce it.</p>
+        <a class="post" href="/blog/what-the-relay-can-see">
+          <picture><source type="image/avif" srcset="/media/v2/photos/unlock-640.avif 640w, /media/v2/photos/unlock-1280.avif 1280w, /media/v2/photos/unlock-1920.avif 1920w" sizes="(min-width: 761px) 43vw, 90vw"><img src="/media/v2/photos/unlock-1280.webp" srcset="/media/v2/photos/unlock-640.webp 640w, /media/v2/photos/unlock-1280.webp 1280w, /media/v2/photos/unlock-1920.webp 1920w" sizes="(min-width: 761px) 43vw, 90vw" alt="" width="1920" height="2400" loading="lazy" decoding="async"></picture>
+          <div>
+            <h2>What Peering&#x27;s Relay Can and Cannot See</h2>
+            <p>The list of what our server sees (addresses, device IDs, usage), and why it can't see your screen, typing or clipboard.</p>
+            <p class="post-meta">6 minute read</p>
+          </div>
         </a>
       </li>
     </ul>
-
   </div>
 </main>
 
@@ -125,7 +138,7 @@
         </ul>
       </div>
     </nav>
-    <p class="foot-fine">© 2026 Damian Derlecki. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
+    <p class="foot-fine">© 2026 <a href="https://dmqq.dev">Damian Derlecki</a>. Apple, iPhone and Mac are trademarks of Apple Inc.</p>
   </div>
 </footer>
 
