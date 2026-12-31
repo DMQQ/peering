@@ -24,14 +24,18 @@ internal object FileChangeReducer {
         val head = state.changes.inFlight ?: return FileBrowserStep(state)
         if (FileChanges.pathOf(head) != event.path) return FileBrowserStep(state)
         val rest = state.changes.queue.drop(1)
-        if (rest.isNotEmpty()) {
-            return FileBrowserStep(
-                state.copy(changes = FileChanges(queue = rest)),
-                listOf(TerminalRequest.ChangeFile(browserID, rest.first())),
-            )
+        val left = state.copy(changes = FileChanges(queue = rest))
+        val listing = when (val moved = place(state)?.let(head::folderAfter)) {
+            null -> if (rest.isEmpty()) refreshed(browserID, left) else FileBrowserStep(left)
+            else -> FileBrowserIntents.list(browserID, left, moved)
         }
-        return refreshed(browserID, state.copy(changes = FileChanges()))
+        val next = rest.firstOrNull()?.let { TerminalRequest.ChangeFile(browserID, it) }
+        return FileBrowserStep(listing.state, listing.requests + listOfNotNull(next))
     }
+
+    /** The folder the person is on, which is the one asked for from the moment they opened it. */
+    private fun place(state: FileBrowserState): String? =
+        if (state.listingLoading || state.listing == null) state.askedPath else state.listing.path
 
     fun failed(browserID: String, state: FileBrowserState, event: TerminalEvent.FileOperationFailure): FileBrowserStep {
         val head = state.changes.inFlight ?: return FileBrowserStep(state)
@@ -63,6 +67,8 @@ internal object FileChangeReducer {
 
     private fun refreshed(browserID: String, state: FileBrowserState): FileBrowserStep {
         val folder = state.listing?.path ?: return FileBrowserStep(state)
+        // Another folder is already on its way, and listing this one again would pull the person back out of it.
+        if (state.listingLoading && state.askedPath != folder) return FileBrowserStep(state)
         return FileBrowserIntents.list(browserID, state, folder)
     }
 }
