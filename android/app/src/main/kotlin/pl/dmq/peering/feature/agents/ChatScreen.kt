@@ -34,6 +34,7 @@ import pl.dmq.peering.feature.agents.preview.PreviewScreen
 import pl.dmq.peering.session.agent.AgentFollowUps
 import pl.dmq.peering.session.agent.FollowUp
 import pl.dmq.peering.session.agent.pendingApprovals
+import pl.dmq.peering.ui.kit.isShortScreen
 import pl.dmq.peering.ui.theme.PeeringColors
 import pl.dmq.peering.ui.theme.PeeringText
 
@@ -61,11 +62,15 @@ fun ChatScreen(
     val focus = remember { FocusRequester() }
     var focusWanted by remember { mutableStateOf(false) }
     val previewFetch = remember(port.preview) { port.preview?.let(::previewFetchOf) }
-    val firstAsk = remember(transcriptUi.rows) { pendingApprovals(transcriptUi.rows).firstOrNull()?.approvalID }
+    val asks = remember(transcriptUi.rows) { pendingApprovals(transcriptUi.rows) }
+    val firstAsk = asks.firstOrNull()?.approvalID
+    // The approval opens by itself when the agent asks, and again from a tool card's Review.
     LaunchedEffect(firstAsk) { reviewingID = firstAsk }
+    val reviewed = asks.firstOrNull { it.approvalID == reviewingID }
+    val showsComposer = ui.bottom == ChatBottom.COMPOSER && !(reviewed != null && isShortScreen())
     LeaveUnused(ui.sessionID, chat)
-    LaunchedEffect(focusWanted, ui.bottom) {
-        if (focusWanted && ui.bottom == ChatBottom.COMPOSER) {
+    LaunchedEffect(focusWanted, showsComposer) {
+        if (focusWanted && showsComposer) {
             focus.requestFocus()
             focusWanted = false
         }
@@ -144,8 +149,10 @@ fun ChatScreen(
                     )
                 }
             }
-            Box(Modifier.swipesUp(showSwitcher)) {
-                ChatTray(port, chats.selected, ui, composer, hints, followUps, focus, tray)
+            ApprovalSlot(port, ui.sessionID, reviewed, onDismiss = { reviewingID = null }) {
+                Box(Modifier.swipesUp(showSwitcher)) {
+                    ChatTray(port, chats.selected, ui, composer, hints, followUps, focus, tray)
+                }
             }
         }
         if (overlay == ChatOverlay.CHANGES) ui.sessionID?.let { ChangesOverlay(port, it, onClose = { overlay = null }) }
@@ -154,7 +161,6 @@ fun ChatScreen(
     ChatSheets(overlay, ui, chat, composer, port, tabOrder, show = { overlay = it }) {
         if (chat.end()) onBackToList()
     }
-    ChatApprovals(port, ui.sessionID, transcriptUi.rows, reviewingID) { reviewingID = null }
     openSubagent?.let { callID ->
         val subagents = remember(transcriptUi.rows) { SubagentView.of(transcriptUi.rows) }
         SubagentSheet(subagents, callID, onSelect = { openSubagent = it }, onDismiss = { openSubagent = null })

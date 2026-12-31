@@ -9,8 +9,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import pl.dmq.peering.R
 import pl.dmq.peering.feature.agents.guard.SpendingCapSheet
-import pl.dmq.peering.session.agent.TranscriptRow
-import pl.dmq.peering.session.agent.pendingApprovals
 import pl.dmq.peering.ui.kit.PeeringAlert
 
 /** Which sheet or dialog the chat has open over it. */
@@ -76,12 +74,4 @@ private fun Switcher(port: AgentsPort, tabOrder: ChatTabOrder, show: (ChatOverla
         onReordered = tabOrder::remember,
         onDismiss = { show(null) },
     )
-}
-
-/** The approval sheet opens by itself when the agent asks, and again from a tool card's Review. */
-@Composable
-internal fun ChatApprovals(port: AgentsPort, sessionID: String?, rows: List<TranscriptRow>, reviewing: String?, onDismiss: () -> Unit) {
-    val pending = remember(rows) { pendingApprovals(rows) }
-    val approval = pending.firstOrNull { it.approvalID == reviewing } ?: return
-    sessionID?.let { ApprovalSheet(port, it, approval, onDismiss = onDismiss) }
 }

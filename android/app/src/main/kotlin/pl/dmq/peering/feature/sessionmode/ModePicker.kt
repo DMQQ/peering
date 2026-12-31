@@ -15,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -27,6 +26,7 @@ import pl.dmq.peering.ui.kit.ControlToggle
 import pl.dmq.peering.ui.kit.ReadableWidth
 import pl.dmq.peering.ui.kit.SessionIcons
 import pl.dmq.peering.ui.kit.cardBackground
+import pl.dmq.peering.ui.kit.isShortScreen
 import pl.dmq.peering.ui.kit.tappable
 import pl.dmq.peering.ui.theme.IconTile
 import pl.dmq.peering.ui.theme.PeeringColors
@@ -43,7 +43,7 @@ fun ModePicker(
     onPick: (SessionMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isShort = LocalConfiguration.current.screenHeightDp < SHORT_SCREEN_DP
+    val isShort = isShortScreen()
     ReadableWidth(modifier.peeringBackdrop(), max = if (isShort) 900.dp else 560.dp) {
         Column(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars).padding(horizontal = 18.dp).padding(top = 16.dp, bottom = 16.dp),
@@ -85,8 +85,6 @@ private fun ModeTile(mode: SessionMode, iconSize: Dp, onPick: (SessionMode) -> U
         Text(stringResource(mode.bodyRes()), style = PeeringText.subheadline, color = PeeringColors.muted, modifier = Modifier.padding(top = 4.dp))
     }
 }
-
-private const val SHORT_SCREEN_DP = 500
 
 private fun SessionMode.icon(): ImageVector = when (this) {
     SessionMode.SCREEN -> AppIcons.fit
