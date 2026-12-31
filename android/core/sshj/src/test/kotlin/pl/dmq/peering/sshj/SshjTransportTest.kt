@@ -13,15 +13,19 @@ import pl.dmq.peering.ssh.model.SshCredential
 import pl.dmq.peering.ssh.model.SshEndpoint
 import pl.dmq.peering.ssh.transport.SshConnectRequest
 import pl.dmq.peering.ssh.transport.SshConnection
+import pl.dmq.peering.ssh.transport.SftpClient
 import pl.dmq.peering.ssh.transport.SshFailure
 import pl.dmq.peering.ssh.transport.SshFailureKind
 import java.io.File
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
+
+private const val CHUNK = 32 * 1024
 
 class SshjTransportTest {
     private val root = Files.createTempDirectory("sshj-test")
@@ -163,6 +167,57 @@ class SshjTransportTest {
         assertTrue(listing.single { it.name == "b.txt" }.permissions.startsWith("-rw"))
         assertTrue(sftp.delete("/docs").contains("3"))
         assertTrue(sftp.list("/").entries.isEmpty())
+    }
+
+    private fun save(sftp: SftpClient, path: String, text: String): Long = sftp.beginWrite(path).run {
+        text.encodeToByteArray().toList().chunked(CHUNK).forEach { write(it.toByteArray()) }
+        finish()
+    }
+
+    @Test
+    fun aSaveOverAFileKeepsItsModeAndTheLinkToItAndLeavesNothingBesideIt() {
+        val script = root.resolve("run.sh")
+        Files.write(script, "old".encodeToByteArray())
+        Files.setPosixFilePermissions(script, PosixFilePermissions.fromString("rwxr-x--x"))
+        val link = Files.createSymbolicLink(root.resolve("link.sh"), java.nio.file.Paths.get("run.sh"))
+        val text = "0123456789".repeat(20_000)
+
+        assertEquals(200_000L, save(connect(server()).sftp(), "/link.sh", text))
+
+        assertTrue(Files.isSymbolicLink(link))
+        assertEquals(text, Files.readAllBytes(script).decodeToString())
+        assertEquals("rwxr-x--x", PosixFilePermissions.toString(Files.getPosixFilePermissions(script)))
+        assertEquals(setOf("run.sh", "link.sh"), root.toFile().list()!!.toSet())
+    }
+
+    @Test
+    fun aSaveGivenUpHalfwayLeavesTheOldVersionAndNoCopy() {
+        val file = root.resolve("notes.txt")
+        Files.write(file, "old version".encodeToByteArray())
+        val upload = connect(server()).sftp().beginWrite("/notes.txt")
+        upload.write("new".encodeToByteArray())
+
+        val copy = root.toFile().listFiles()!!.single { it.name != "notes.txt" }
+        assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(copy.toPath())))
+        assertEquals("old version", Files.readAllBytes(file).decodeToString())
+
+        upload.close()
+        assertEquals(listOf("notes.txt"), root.toFile().list()!!.toList())
+        assertEquals("old version", Files.readAllBytes(file).decodeToString())
+    }
+
+    @Test
+    fun aLinkLostWhileTheNewVersionIsSentLeavesTheOldOneWhole() {
+        val file = root.resolve("notes.txt")
+        Files.write(file, "old version".encodeToByteArray())
+        val server = server()
+        val upload = connect(server).sftp().beginWrite("/notes.txt")
+        upload.write("new".encodeToByteArray())
+        servers.remove(server)
+        server.close()
+
+        assertTrue(failureOf { upload.write("er".encodeToByteArray()); upload.finish() } is SshFailure.Browse)
+        assertEquals("old version", Files.readAllBytes(file).decodeToString())
     }
 
     @Test

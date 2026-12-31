@@ -5,12 +5,11 @@ import net.schmizz.sshj.sftp.OpenMode
 import net.schmizz.sshj.sftp.RemoteFile
 import net.schmizz.sshj.sftp.RemoteResourceInfo
 import net.schmizz.sshj.sftp.SFTPClient
-import net.schmizz.sshj.sftp.SFTPException
+import pl.dmq.peering.ssh.transport.ReplacingUpload
 import pl.dmq.peering.ssh.transport.SftpClient
 import pl.dmq.peering.ssh.transport.SftpListing
 import pl.dmq.peering.ssh.transport.SftpPiece
 import pl.dmq.peering.ssh.transport.SftpUpload
-import pl.dmq.peering.ssh.transport.SshFailure
 import pl.dmq.peering.wire.RemoteDirectoryEntry
 import java.io.IOException
 import java.util.EnumSet
@@ -37,26 +36,7 @@ internal class SshjSftp(private val sftp: SFTPClient) : SftpClient {
         SftpPiece(buffer.copyOf(filled), total)
     }
 
-    override fun beginWrite(path: String): SftpUpload = guarded {
-        val file = sftp.open(path, EnumSet.of(OpenMode.WRITE, OpenMode.CREAT, OpenMode.TRUNC))
-        object : SftpUpload {
-            private var written = 0L
-
-            override fun write(bytes: ByteArray) {
-                guarded { file.write(written, bytes, 0, bytes.size) }
-                written += bytes.size
-            }
-
-            override fun finish(): Long = guarded {
-                file.close()
-                sftp.size(path)
-            }
-
-            override fun close() {
-                file.runCatching { close() }
-            }
-        }
-    }
+    override fun beginWrite(path: String): SftpUpload = ReplacingUpload(SshjWritableFiles(sftp), path)
 
     override fun createFile(path: String) = guarded {
         sftp.open(path, EnumSet.of(OpenMode.WRITE, OpenMode.CREAT, OpenMode.EXCL)).close()
@@ -136,21 +116,5 @@ internal class SshjSftp(private val sftp: SFTPClient) : SftpClient {
         return kind + triplets.joinToString("") { (r, w, x) ->
             (if (bits and r != 0) "r" else "-") + (if (bits and w != 0) "w" else "-") + (if (bits and x != 0) "x" else "-")
         }
-    }
-
-    private inline fun <T> guarded(action: () -> T): T =
-        try {
-            action()
-        } catch (failure: SFTPException) {
-            throw SshFailure.Browse(describe(failure))
-        } catch (failure: IOException) {
-            throw SshFailure.Browse(failure.message ?: "The server did not answer.")
-        }
-
-    private fun describe(failure: SFTPException): String = when (failure.statusCode) {
-        net.schmizz.sshj.sftp.Response.StatusCode.NO_SUCH_FILE -> "That path does not exist."
-        net.schmizz.sshj.sftp.Response.StatusCode.PERMISSION_DENIED -> "The server did not allow that."
-        net.schmizz.sshj.sftp.Response.StatusCode.FILE_ALREADY_EXISTS -> "Something with that name already exists."
-        else -> failure.message ?: "The server refused that."
     }
 }

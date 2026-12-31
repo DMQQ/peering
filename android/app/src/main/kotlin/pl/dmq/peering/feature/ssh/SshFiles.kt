@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import pl.dmq.peering.feature.files.FileBrowsingPort
 import pl.dmq.peering.session.files.FileBrowser
+import pl.dmq.peering.session.files.TransferLimits
 import pl.dmq.peering.ssh.session.LiveServer
 import pl.dmq.peering.ssh.session.SshPhase
 import pl.dmq.peering.ui.wiring.SessionDownloads
@@ -27,6 +28,8 @@ internal class SshFiles(server: LiveServer, resolver: ContentResolver, parent: C
         send = server.session::send,
         writeDownloadRange = downloads::writeRange,
         downloadBacklog = { downloads.backlog },
+        // A file is sent, read back and written over the original, so it crosses the link three times.
+        uploadTimeout = { TransferLimits.uploadTimeout(3 * it) },
     )
     private val online = server.session.phase.map { it is SshPhase.Live }
         .stateIn(scope, SharingStarted.Eagerly, server.session.phase.value is SshPhase.Live)
