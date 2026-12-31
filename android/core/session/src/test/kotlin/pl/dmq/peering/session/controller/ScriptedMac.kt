@@ -34,6 +34,8 @@ class ScriptedMac(
     private val validatesWhileFollowing: Boolean = false,
     /** Whether its QUIC connections can move between paths, as the real ones can. */
     private val movable: Boolean = false,
+    /** Frames it writes in the same read as a handshake frame of a kind, as a real host does with its catalogue behind the hello. */
+    private val rightBehind: Map<MessageKind, List<Frame>> = emptyMap(),
 ) {
     val connections = mutableListOf<MacConnection>()
 
@@ -158,7 +160,10 @@ class ScriptedMac(
         fun deliverPong(pong: Frame) = deliver(pong)
 
         private fun relayHandshake(frame: Frame) {
-            host.receive(FrameEncoder.encode(frame.kind, frame.payload)).forEach { deliver(declared(it)) }
+            host.receive(FrameEncoder.encode(frame.kind, frame.payload)).forEach { answer ->
+                val together = listOf(declared(answer)) + rightBehind[answer.kind].orEmpty()
+                deliverBytes(together.map { FrameEncoder.encode(it.kind, it.payload) }.reduce(ByteArray::plus))
+            }
         }
 
         private fun declared(frame: Frame): Frame {

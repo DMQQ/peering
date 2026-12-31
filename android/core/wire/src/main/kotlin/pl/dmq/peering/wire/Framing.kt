@@ -2,6 +2,9 @@ package pl.dmq.peering.wire
 
 const val MAX_FRAME_LENGTH: Long = 16L * 1024 * 1024
 
+/** The largest frame read from a peer that has yet to prove who it is, its kind byte included. */
+const val UNPROVEN_PEER_FRAME_LIMIT: Long = 64L * 1024
+
 const val MAX_CONTROL_PAYLOAD: Int = 64 * 1024
 
 enum class MessageKind(val byte: Int) {
@@ -72,17 +75,6 @@ enum class ConnectionRole(val byte: Int) {
     }
 }
 
-/** Whether a receiver drops [frame] for being a control message over [MAX_CONTROL_PAYLOAD]. Picture and sound frames are exempt. */
-fun exceedsControlLimit(frame: Frame): Boolean = frame.payload.size > MAX_CONTROL_PAYLOAD && frame.kind !in BULK_KINDS
-
-private val BULK_KINDS = setOf(
-    MessageKind.VideoConfig,
-    MessageKind.VideoFrame,
-    MessageKind.VideoChunk,
-    MessageKind.AudioConfig,
-    MessageKind.AudioFrame,
-)
-
 class Frame(val kind: MessageKind, val payload: ByteArray) {
     override fun equals(other: Any?): Boolean =
         other is Frame && other.kind == kind && other.payload.contentEquals(payload)
@@ -126,6 +118,9 @@ class FrameDecoder {
 
     val buffered: Int get() = end - start
 
+    /** The largest frame it will buffer. It binds the next frame read, one already part way included. */
+    var frameLimit: Long = MAX_FRAME_LENGTH
+
     fun push(bytes: ByteArray) {
         makeRoom(bytes.size)
         bytes.copyInto(buffer, destinationOffset = end)
@@ -157,7 +152,7 @@ class FrameDecoder {
         if (buffered < LENGTH_PREFIX_SIZE) return null
         val length = readUnsignedInt(start)
         if (length == 0L) throw ZeroLength
-        if (length > MAX_FRAME_LENGTH) throw FrameTooLarge(length)
+        if (length > frameLimit) throw FrameTooLarge(length)
         val total = LENGTH_PREFIX_SIZE + length.toInt()
         return if (buffered < total) null else total
     }

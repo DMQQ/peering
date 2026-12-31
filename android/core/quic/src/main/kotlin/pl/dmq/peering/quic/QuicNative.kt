@@ -25,7 +25,12 @@ internal object QuicNative {
     external fun onTimeout(handle: Long)
     external fun sendFrame(handle: Long, kind: Int, payload: ByteArray): Boolean
     external fun keepAlive(handle: Long)
-    external fun takeFrames(handle: Long): ByteArray?
+
+    /** Until this is called a stream that declares a frame over 64 KiB is refused on its header; a link that was dialled starts so. */
+    external fun liftFrameLimit(handle: Long)
+
+    /** The next frame, as its kind and then its payload; null when there is none. */
+    external fun takeFrame(handle: Long): ByteArray?
     external fun isEstablished(handle: Long): Boolean
     external fun isEnded(handle: Long): Boolean
     external fun peerCertificate(handle: Long): ByteArray?

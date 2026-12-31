@@ -51,6 +51,8 @@ class QuicControlTransport private constructor(
 
     override fun keepAlive() = link.keepAlive()
 
+    override fun frameJudged(provesHost: Boolean) = link.frameJudged(provesHost)
+
     /** Tells the host the phone is leaving, then ends the connection: the link sends what is queued before it closes. */
     override fun close() {
         if (closed.compareAndSet(false, true)) {

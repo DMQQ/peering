@@ -33,6 +33,7 @@ class QuicLinkTest {
         val hostLink = QuicLink.serve(hostChannel, phoneChannel.address, null, host.certificate, host.pkcs8).also(links::add)
         hostLink.start(hostHears)
         val phoneLink = QuicLink.dial(phoneChannel, hostChannel.address, null, phone.certificate, signer).also(links::add)
+        phoneHears.onEachFrame = { phoneLink.frameJudged(provesHost = true) }
         phoneLink.start(phoneHears)
         return Pair(phoneLink, phoneHears, hostLink, hostHears)
     }

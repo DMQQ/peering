@@ -23,6 +23,8 @@ class QuicLink internal constructor(
     relay: RelayRoute?,
     private val factory: HandleFactory,
     label: String,
+    /** Whether the peer has yet to show who it is, as a host just dialled has. */
+    peerIsUnproven: Boolean,
 ) {
     interface Listener {
         /** The handshake is done; [peerCertificate] (DER) is for the caller to check against its pin. */
@@ -39,6 +41,8 @@ class QuicLink internal constructor(
 
     private sealed interface Command {
         class Send(val frame: Frame) : Command
+
+        class FrameJudged(val provesHost: Boolean) : Command
 
         class Close(val reason: String) : Command
 
@@ -61,6 +65,8 @@ class QuicLink internal constructor(
     private var handle = 0L
     private var listener: Listener? = null
     private val thread = Thread(::run, label).apply { isDaemon = true }
+
+    private val inbound = InboundFrames(peerIsUnproven) { listener?.onFrame(it) }
 
     @Volatile private var sample: PathSample? = null
 
@@ -89,6 +95,12 @@ class QuicLink internal constructor(
         selector.wakeup()
         return true
     }
+
+    /**
+     * What the last frame said about the peer. Until one proves it, frames are capped at 64 KiB and handed over one at a time, so
+     * the cap is gone before the next frame's header is read.
+     */
+    fun frameJudged(provesHost: Boolean) = post(Command.FrameJudged(provesHost))
 
     /** Puts a packet the peer must acknowledge on the wire; nothing reaches its code. */
     fun keepAlive() {
@@ -154,6 +166,7 @@ class QuicLink internal constructor(
             var nextSample = 0L
             while (!QuicNative.isEnded(handle)) {
                 drainCommands()
+                inbound.deliver(handle)
                 sockets.carry?.tick(seconds())
                 receiveCarried()
                 val pathWait = paths.turn()
@@ -168,7 +181,7 @@ class QuicLink internal constructor(
                     announced = true
                     listener?.onEstablished(QuicNative.peerCertificate(handle))
                 }
-                deliverFrames()
+                inbound.deliver(handle)
                 reportValidation()
                 val now = System.nanoTime()
                 if (announced && now >= nextSample) {
@@ -177,7 +190,7 @@ class QuicLink internal constructor(
                 }
             }
             flush()
-            deliverFrames()
+            inbound.deliver(handle, isEnding = true)
         } catch (failure: Exception) {
             if (handle != 0L) QuicNative.close(handle, failure.message.orEmpty())
         } finally {
@@ -195,6 +208,7 @@ class QuicLink internal constructor(
                     QuicNative.close(handle, command.reason)
                 }
                 is Command.MoveTo -> move(command.channel)
+                is Command.FrameJudged -> inbound.judged(handle, command.provesHost)
                 Command.KeepAlive -> QuicNative.keepAlive(handle)
                 is Command.Drive -> paths.driver = command.driver
                 is Command.Run -> command.work()
@@ -253,16 +267,6 @@ class QuicLink internal constructor(
 
     private fun seconds(): Double = System.nanoTime() / 1e9
 
-    private fun deliverFrames() {
-        val packed = try {
-            QuicNative.takeFrames(handle)
-        } catch (failure: IllegalStateException) {
-            QuicNative.close(handle, "unreadable stream")
-            null
-        } ?: return
-        QuicFrames.unpack(packed).forEach { listener?.onFrame(it) }
-    }
-
     private fun sampleOf(): PathSample? =
         QuicNative.pathSample(handle)?.let {
             PathSample(it[0], it[1], it[2], it[3], it[4], it[5], it[6], it[7])
@@ -288,10 +292,10 @@ class QuicLink internal constructor(
 
         /** The phone's end: dials [peer], which is the relay when [relay] is given. [signer] signs with the Keystore's key. */
         fun dial(channel: DatagramChannel, peer: InetSocketAddress, relay: RelayRoute?, certificate: ByteArray, signer: KeystoreSigner): QuicLink =
-            QuicLink(channel, peer, relay, HandleFactory { local, remote -> QuicNative.createClient(certificate, signer, local, remote) }, "peering-quic")
+            QuicLink(channel, peer, relay, HandleFactory { local, remote -> QuicNative.createClient(certificate, signer, local, remote) }, "peering-quic", peerIsUnproven = true)
 
         /** The host's end, for tests of the phone's. */
         internal fun serve(channel: DatagramChannel, peer: InetSocketAddress, relay: RelayRoute?, certificate: ByteArray, pkcs8: ByteArray): QuicLink =
-            QuicLink(channel, peer, relay, HandleFactory { local, remote -> QuicNative.createServer(certificate, pkcs8, local, remote) }, "peering-quic-host")
+            QuicLink(channel, peer, relay, HandleFactory { local, remote -> QuicNative.createServer(certificate, pkcs8, local, remote) }, "peering-quic-host", peerIsUnproven = false)
     }
 }

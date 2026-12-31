@@ -75,6 +75,20 @@ class QuicControlTransportTest {
     }
 
     @Test
+    fun theFrameBehindTheOneThatProvesTheHostComesOnceTheSessionHasSaidSo() = runBlocking<Unit> {
+        val opened = open()
+        val catalogue = Frame(MessageKind.Catalog, ByteArray(300_000) { (it % 251).toByte() })
+        opened.hostLink.send(Frame(MessageKind.ServerHello, "{}".toByteArray()))
+        opened.hostLink.send(catalogue)
+        opened.transport.received.first()
+
+        opened.transport.frameJudged(provesHost = true)
+
+        val decoder = FrameDecoder().apply { push(opened.transport.received.first()) }
+        assertEquals(catalogue, decoder.next())
+    }
+
+    @Test
     fun aPictureArrivesWholeThroughTheTransportToo() = runBlocking<Unit> {
         val opened = open()
         val picture = Frame(MessageKind.VideoFrame, ByteArray(50_000) { (it % 241).toByte() })

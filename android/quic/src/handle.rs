@@ -7,12 +7,14 @@ use std::time::Duration;
 use peering_quic::config::Identity;
 use peering_quic::connection::{random_connection_id, Connection, PathEvent, Receipt};
 use peering_quic::session::Session;
-use peering_wire::framing::{Frame, MessageKind};
+use peering_wire::framing::{Frame, MessageKind, MAX_FRAME_LENGTH, UNPROVEN_PEER_FRAME_LIMIT};
 
+use crate::frame_reader::FrameReader;
 use crate::keystore::KotlinSigner;
 
 pub struct Link {
     session: Session,
+    reader: FrameReader,
     last_destination: Option<SocketAddr>,
     peer: SocketAddr,
 }
@@ -22,18 +24,19 @@ impl Link {
         let mut config = Identity::with_signer(certificate, Arc::new(signer)).quic_config().ok()?;
         let peer = peer.parse().ok()?;
         let connection = Connection::connect(local.parse().ok()?, peer, &mut config).ok()?;
-        Some(Self::new(connection, peer))
+        // In place for the first packet: whatever answered the dial could otherwise have the phone buffer 16 MiB a stream.
+        Some(Self::new(connection, peer, UNPROVEN_PEER_FRAME_LIMIT))
     }
 
     pub fn server(certificate: &[u8], pkcs8: &[u8], local: &str, peer: &str) -> Option<Self> {
         let mut config = Identity::from_pkcs8(certificate, pkcs8).ok()?.quic_config().ok()?;
         let peer = peer.parse().ok()?;
         let connection = Connection::accept(random_connection_id().ok()?, None, local.parse().ok()?, peer, &mut config).ok()?;
-        Some(Self::new(connection, peer))
+        Some(Self::new(connection, peer, MAX_FRAME_LENGTH))
     }
 
-    fn new(connection: Connection, peer: SocketAddr) -> Self {
-        Self { session: Session::new(connection), last_destination: None, peer }
+    fn new(connection: Connection, peer: SocketAddr, frame_limit: u32) -> Self {
+        Self { session: Session::new(connection), reader: FrameReader::new(frame_limit), last_destination: None, peer }
     }
 
     pub fn receive(&mut self, packet: &mut [u8], from: &str, to: &str) -> bool {
@@ -65,22 +68,25 @@ impl Link {
         MessageKind::from_byte(kind).is_some_and(|kind| self.session.send(&Frame::new(kind, payload)))
     }
 
-    /// Each frame as `kind`, a four byte big endian length, then the payload.
     /// A one byte datagram, which is no frame: both ends drop it unread, and QUIC still has the peer acknowledge it. The
     /// shared connection has no way to ask for a bare ping.
     pub fn keep_alive(&mut self) {
         self.session.connection.send_datagram(&[0]);
     }
 
-    pub fn take_frames(&mut self) -> Result<Vec<u8>, String> {
-        let frames = self.session.take_frames().map_err(|error| error.to_string())?;
-        let mut packed = Vec::new();
-        for frame in frames {
-            packed.push(frame.kind as u8);
-            packed.extend_from_slice(&u32::try_from(frame.payload.len()).unwrap_or(u32::MAX).to_be_bytes());
-            packed.extend_from_slice(&frame.payload);
-        }
-        Ok(packed)
+    /// The host has proved itself, so its catalogue and wallpaper may be as large as any frame.
+    pub fn lift_frame_limit(&mut self) {
+        self.reader.set_frame_limit(MAX_FRAME_LENGTH);
+    }
+
+    /// The next frame that arrived, as its kind and then its payload.
+    pub fn take_frame(&mut self) -> Result<Option<Vec<u8>>, String> {
+        self.session.connection.top_up_spare_connection_ids();
+        let Some(frame) = self.reader.next(&mut self.session.connection).map_err(|error| error.to_string())? else { return Ok(None) };
+        let mut packed = Vec::with_capacity(frame.payload.len() + 1);
+        packed.push(frame.kind as u8);
+        packed.extend_from_slice(&frame.payload);
+        Ok(Some(packed))
     }
 
     pub fn is_established(&self) -> bool {

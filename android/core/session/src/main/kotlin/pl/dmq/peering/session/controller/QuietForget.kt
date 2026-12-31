@@ -47,10 +47,11 @@ class QuietForget(
         val serverKey = transport.peerPublicKey() ?: return@coroutineScope false
         val tally = ByteTally()
         val frames = ReaderLoop.inbound()
+        val proof = HostProof(transport::frameJudged)
         val writer = WriterLoop(transport, tally)
         val ended = CompletableDeferred<LinkEnd>()
         launchLinkTask(ended, log::log) { writer.run() }
-        launchLinkTask(ended, log::log) { ReaderLoop(transport.received, frames, tally) {}.run() }
+        launchLinkTask(ended, log::log) { ReaderLoop(transport.received, frames, tally, proof) {}.run() }
         val shaking = SessionHandshake(
             config = ClientConfig(identity.clientId, clientName(), hostId, serverKey, clientPlatform = CLIENT_PLATFORM),
             pins = SinglePin(hostId, hostKey),
@@ -58,6 +59,7 @@ class QuietForget(
             frames = frames,
             pairingSecret = null,
             sendFrame = writer::enqueue,
+            onJudged = proof::judged,
             awaitDecision = { PairingDecision(accepted = false, secret = null) },
         )
         val outcome = shaking.run()

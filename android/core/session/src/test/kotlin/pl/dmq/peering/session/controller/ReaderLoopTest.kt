@@ -1,6 +1,7 @@
 package pl.dmq.peering.session.controller
 
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -12,54 +13,49 @@ import org.junit.Test
 import pl.dmq.peering.session.history.ByteTally
 import pl.dmq.peering.wire.Frame
 import pl.dmq.peering.wire.FrameEncoder
-import pl.dmq.peering.wire.MAX_CONTROL_PAYLOAD
 import pl.dmq.peering.wire.MAX_FRAME_LENGTH
 import pl.dmq.peering.wire.MessageKind
 
 class ReaderLoopTest {
-    private suspend fun read(vararg frames: Frame, limitApplies: Boolean = true): List<Frame> {
+    private val proven = HostProof().apply { judged(provesHost = true) }
+
+    /** Reads [frames] as one chunk, giving each the verdict [provesHost] has for it, and reports whether the stream was called malformed. */
+    private suspend fun read(vararg frames: Frame, provesHost: (Frame) -> Boolean): Pair<List<Frame>, Boolean> = coroutineScope {
         val out = Channel<Frame>(Channel.UNLIMITED)
-        val bytes = frames.map { FrameEncoder.encode(it.kind, it.payload) }
-        ReaderLoop(flowOf(*bytes.toTypedArray()), out, ByteTally(), { limitApplies }) { }.run()
-        return buildList { for (frame in out) add(frame) }
+        val proof = HostProof()
+        var malformed = false
+        val bytes = frames.map { FrameEncoder.encode(it.kind, it.payload) }.reduce(ByteArray::plus)
+        launch { ReaderLoop(flowOf(bytes), out, ByteTally(), proof) { malformed = true }.run() }
+        buildList {
+            for (frame in out) {
+                add(frame)
+                proof.judged(provesHost(frame))
+            }
+        } to malformed
+    }
+
+    private val small = Frame(MessageKind.Notice, "{}".toByteArray())
+
+    @Test
+    fun aFrameOfExactlyTheLimitIsReadFromAHostNotYetProvenAndOneByteMoreEndsTheStream() = runTest {
+        val atLimit = Frame(MessageKind.Notice, ByteArray(64 * 1024 - 1))
+        val over = Frame(MessageKind.Notice, ByteArray(64 * 1024))
+
+        assertEquals(listOf(atLimit) to false, read(atLimit) { false })
+        assertEquals(listOf(small) to true, read(small, over, small) { false })
     }
 
     @Test
-    fun aControlPayloadOverSixtyFourKibIsDroppedAndTheNextFrameStillArrives() = runTest {
-        val oversize = Frame(MessageKind.AgentEvent, ByteArray(MAX_CONTROL_PAYLOAD + 1))
-        val small = Frame(MessageKind.Notice, "{}".toByteArray())
-
-        assertEquals(listOf(small), read(oversize, small))
+    fun aPictureFrameIsNoExceptionBeforeTheProof() = runTest {
+        assertEquals(emptyList<Frame>() to true, read(Frame(MessageKind.VideoFrame, ByteArray(64 * 1024 * 4))) { false })
     }
 
     @Test
-    fun aLargeControlPayloadIsKeptOnceTheHandshakeIsDone() = runTest {
-        val catalogue = Frame(MessageKind.Catalog, ByteArray(MAX_CONTROL_PAYLOAD * 3))
+    fun aLargeFrameRightBehindTheOneThatProvesTheHostIsRead() = runTest {
+        val hello = Frame(MessageKind.ServerHello, "{}".toByteArray())
+        val catalogue = Frame(MessageKind.Catalog, ByteArray(64 * 1024 * 3))
 
-        assertEquals(listOf(catalogue), read(catalogue, limitApplies = false))
-    }
-
-    @Test
-    fun aPayloadOfExactlySixtyFourKibIsKept() = runTest {
-        val limit = Frame(MessageKind.AgentEvent, ByteArray(MAX_CONTROL_PAYLOAD))
-
-        assertEquals(listOf(limit), read(limit))
-    }
-
-    @Test
-    fun aFortyKibTerminalOrAgentChunkIsKeptBeforeAndAfterTheHandshake() = runTest {
-        val terminal = Frame(MessageKind.TerminalEvent, ByteArray(40 * 1024))
-        val agent = Frame(MessageKind.AgentEvent, ByteArray(40 * 1024))
-
-        assertEquals(listOf(terminal, agent), read(terminal, agent))
-        assertEquals(listOf(terminal, agent), read(terminal, agent, limitApplies = false))
-    }
-
-    @Test
-    fun aPictureFrameLargerThanSixtyFourKibIsKept() = runTest {
-        val picture = Frame(MessageKind.VideoFrame, ByteArray(MAX_CONTROL_PAYLOAD * 4))
-
-        assertEquals(listOf(picture), read(picture))
+        assertEquals(listOf(hello, catalogue, catalogue) to false, read(hello, catalogue, catalogue) { it.kind == MessageKind.ServerHello })
     }
 
     @Test
@@ -70,7 +66,7 @@ class ReaderLoopTest {
         val out = Channel<Frame>(Channel.UNLIMITED)
         var malformed = false
 
-        ReaderLoop(flowOf(FrameEncoder.encode(before.kind, before.payload) + newer, FrameEncoder.encode(after.kind, after.payload)), out, ByteTally()) { malformed = true }.run()
+        ReaderLoop(flowOf(FrameEncoder.encode(before.kind, before.payload) + newer, FrameEncoder.encode(after.kind, after.payload)), out, ByteTally(), proven) { malformed = true }.run()
 
         assertEquals(listOf(before, after), buildList { for (frame in out) add(frame) })
         assertFalse(malformed)
@@ -83,7 +79,7 @@ class ReaderLoopTest {
         val out = Channel<Frame>(Channel.UNLIMITED)
         var malformed = false
 
-        ReaderLoop(flowOf(header, FrameEncoder.encode(MessageKind.Notice, "{}".toByteArray())), out, ByteTally()) { malformed = true }.run()
+        ReaderLoop(flowOf(header, FrameEncoder.encode(MessageKind.Notice, "{}".toByteArray())), out, ByteTally(), proven) { malformed = true }.run()
 
         assertTrue(malformed)
         assertEquals(emptyList<Frame>(), buildList { for (frame in out) add(frame) })
@@ -94,7 +90,7 @@ class ReaderLoopTest {
         val total = ReaderLoop.INBOUND_CAPACITY + 50
         val frame = FrameEncoder.encode(MessageKind.Notice, "{}".toByteArray())
         val inbound = ReaderLoop.inbound()
-        val reading = launch { ReaderLoop(flowOf(*Array(total) { frame }), inbound, ByteTally()) { }.run() }
+        val reading = launch { ReaderLoop(flowOf(*Array(total) { frame }), inbound, ByteTally(), proven) { }.run() }
 
         runCurrent()
         assertTrue(reading.isActive)

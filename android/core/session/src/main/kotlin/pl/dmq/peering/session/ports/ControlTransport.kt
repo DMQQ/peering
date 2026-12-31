@@ -10,6 +10,12 @@ interface ControlTransport {
     /** Chunks read from the connection in arrival order. Completes when the connection ends. */
     val received: Flow<ByteArray>
 
+    /**
+     * What the last frame said about the host. A transport that cuts frames itself caps them at 64 KiB and hands over one at a
+     * time until one [provesHost]; for the rest the caller, who cuts them, does.
+     */
+    fun frameJudged(provesHost: Boolean) {}
+
     /** Ends the connection. Calling it again does nothing. */
     fun close()
 

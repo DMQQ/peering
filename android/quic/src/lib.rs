@@ -1,6 +1,7 @@
 //! The Android app's QUIC: `peering-quic` behind a handle, called from Kotlin through JNI. Kotlin owns the sockets, the timer
 //! and the thread; this owns the connection. Every call for one handle comes from that one thread.
 
+mod frame_reader;
 mod handle;
 mod keystore;
 
@@ -126,8 +127,6 @@ pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_sendFrame(env: JNIEnv
     flag(u8::try_from(kind).ok().is_some_and(|kind| link.send_frame(kind, payload)))
 }
 
-/// Every whole frame that arrived, each as `kind, length (4 bytes, big endian), payload`, or null when there are none. Throws
-/// `IllegalStateException` when a stream carried bytes that are not frames.
 #[no_mangle]
 pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_keepAlive(_env: JNIEnv, _class: JClass, handle: jlong) {
     if let Some(link) = link(handle) {
@@ -136,12 +135,21 @@ pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_keepAlive(_env: JNIEn
 }
 
 #[no_mangle]
-pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_takeFrames<'a>(mut env: JNIEnv<'a>, _class: JClass, handle: jlong) -> JByteArray<'a> {
+pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_liftFrameLimit(_env: JNIEnv, _class: JClass, handle: jlong) {
+    if let Some(link) = link(handle) {
+        link.lift_frame_limit();
+    }
+}
+
+/// The next whole frame that arrived, as its kind and then its payload, or null when there is none. Throws
+/// `IllegalStateException` when a stream carried bytes that are not frames, or a frame over the limit.
+#[no_mangle]
+pub extern "system" fn Java_pl_dmq_peering_quic_QuicNative_takeFrame<'a>(mut env: JNIEnv<'a>, _class: JClass, handle: jlong) -> JByteArray<'a> {
     let null = || JByteArray::from(JObject::null());
     let Some(link) = link(handle) else { return null() };
-    match link.take_frames() {
-        Ok(frames) if frames.is_empty() => null(),
-        Ok(frames) => env.byte_array_from_slice(&frames).unwrap_or_else(|_| null()),
+    match link.take_frame() {
+        Ok(None) => null(),
+        Ok(Some(frame)) => env.byte_array_from_slice(&frame).unwrap_or_else(|_| null()),
         Err(reason) => {
             let _ = env.throw_new("java/lang/IllegalStateException", reason);
             null()

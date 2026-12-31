@@ -61,8 +61,12 @@ class Recorder : QuicLink.Listener {
 
     fun awaitPathValidated(): Boolean = pathValidated.await(PATIENCE, TimeUnit.SECONDS)
 
+    /** What this end does with each frame before the next can be read; a session judges the host by it. */
+    @Volatile var onEachFrame: (Frame) -> Unit = {}
+
     override fun onFrame(frame: Frame) {
         frames += frame
+        onEachFrame(frame)
     }
 
     override fun onClosed(reason: String?) {

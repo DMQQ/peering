@@ -46,6 +46,8 @@ internal class SessionHandshake(
     private val frames: ReceiveChannel<Frame>,
     private val pairingSecret: ByteArray?,
     private val sendFrame: (Frame) -> Unit,
+    /** Told of every frame from the host, once it has been acted on, whether it completed the proof of who the host is. */
+    private val onJudged: (provesHost: Boolean) -> Unit,
     private val awaitDecision: suspend (code: String) -> PairingDecision,
 ) {
     private val machine = ClientStateMachine(config, pins, random)
@@ -82,7 +84,7 @@ internal class SessionHandshake(
                 }
             }
             actions = when (val event = nextEvent(decision)) {
-                is Event.Arrived -> machine.onFrame(event.frame)
+                is Event.Arrived -> machine.onFrame(event.frame).also { onJudged(machine.state == ClientHandshakeState.Ready) }
                 is Event.Decided -> {
                     decision = null
                     machine.confirm(event.decision.accepted, event.decision.secret ?: pairingSecret)

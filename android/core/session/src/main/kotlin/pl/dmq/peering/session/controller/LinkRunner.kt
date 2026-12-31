@@ -1,6 +1,5 @@
 package pl.dmq.peering.session.controller
 
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -140,21 +139,18 @@ internal class LinkRunner(
         val ended = CompletableDeferred<LinkEnd>()
         currentEnd = ended
         val frames = ReaderLoop.inbound()
-        val handshakeDone = AtomicBoolean(false)
+        val proof = HostProof(route.transport::frameJudged)
         val writer = WriterLoop(route.transport, recorder.tally) { recorder.note("dropped a ${it.kind} frame of ${it.payload.size} bytes, over the control limit") }
         launchLinkTask(ended, recorder::note) { writer.run() }
         launchLinkTask(ended, recorder::note) {
             withContext(ports.readerContext) {
-                ReaderLoop(route.transport.received, frames, recorder.tally, { !handshakeDone.get() }) {
+                ReaderLoop(route.transport.received, frames, recorder.tally, proof) {
                     ended.complete(LinkEnd.Terminal(SessionFailure.MalformedFrame))
                 }.run()
             }
         }
-        val hello = when (val result = handshake(route, writer, frames)) {
-            is HandshakeOutcome.Ready -> {
-                handshakeDone.set(true)
-                result.hello
-            }
+        val hello = when (val result = handshake(route, writer, frames, proof)) {
+            is HandshakeOutcome.Ready -> result.hello
             is HandshakeOutcome.Refused -> {
                 writer.flush()
                 return LinkOutcome.Refused(SessionFailure.Handshake(result.reason))
@@ -181,6 +177,7 @@ internal class LinkRunner(
         route: OpenedRoute,
         writer: WriterLoop,
         frames: ReceiveChannel<Frame>,
+        proof: HostProof,
     ): HandshakeOutcome {
         val serverKey = route.transport.peerPublicKey()
             ?: return HandshakeOutcome.Lost("The host closed the connection before it identified itself")
@@ -205,6 +202,7 @@ internal class LinkRunner(
             frames = frames,
             pairingSecret = (target as? ConnectTarget.Pairing)?.qrSecret,
             sendFrame = writer::enqueue,
+            onJudged = proof::judged,
             awaitDecision = prompt::await,
         )
         activeHandshake = shaking
