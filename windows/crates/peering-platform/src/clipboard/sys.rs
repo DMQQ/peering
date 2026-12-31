@@ -2,11 +2,13 @@
 
 use std::time::Duration;
 
-use peering_core::ports::clipboard::{Clipboard, ClipboardContent, ClipboardError};
+use peering_core::ports::clipboard::{Clipboard, ClipboardContent, ClipboardCopy, ClipboardError};
 use peering_wire::clipboard::MAX_IMAGE_BYTES;
+use windows::core::PCWSTR;
 use windows::Win32::Foundation::{GlobalFree, HANDLE, HGLOBAL, HINSTANCE, HWND};
 use windows::Win32::System::DataExchange::{
-    CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, OpenClipboard, SetClipboardData,
+    CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, IsClipboardFormatAvailable, OpenClipboard,
+    RegisterClipboardFormatW, SetClipboardData,
 };
 use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE};
 use windows::Win32::System::Ole::{CF_DIB, CF_DIBV5, CF_UNICODETEXT};
@@ -14,6 +16,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, HMENU, HWND_MESSAGE, WINDOW_EX_STYLE, WINDOW_STYLE,
 };
 
+use super::concealment::{SecretMark, SECRET_MARKS};
 use super::{text_from_utf16, utf16_with_terminator};
 use crate::clipboard_image::{dib_to_png, png_to_dib};
 
@@ -48,25 +51,9 @@ fn open(owner: HWND) -> Result<Opened, ClipboardError> {
 }
 
 impl Clipboard for WindowsClipboard {
-    fn read(&self) -> Result<ClipboardContent, ClipboardError> {
+    fn read(&self) -> Result<ClipboardCopy, ClipboardError> {
         let _opened = open(HWND::default())?;
-        let mut format = 0u32;
-        loop {
-            // SAFETY: the clipboard is open; passing the previous format (or zero) is how the list is walked.
-            format = unsafe { EnumClipboardFormats(format) };
-            if format == 0 {
-                return Ok(ClipboardContent::Empty);
-            }
-            if format == u32::from(CF_UNICODETEXT.0) {
-                if let Some(bytes) = copy_global(format) {
-                    return Ok(ClipboardContent::Text(text_from_utf16(&units_of(&bytes))));
-                }
-            } else if format == u32::from(CF_DIBV5.0) || format == u32::from(CF_DIB.0) {
-                if let Some(png) = copy_global(format).and_then(|dib| dib_to_png(&dib)) {
-                    return Ok(ClipboardContent::Image(png));
-                }
-            }
-        }
+        Ok(ClipboardCopy { content: first_readable(), concealed: SECRET_MARKS.iter().any(is_on_clipboard) })
     }
 
     fn write(&self, content: &ClipboardContent) -> Result<(), ClipboardError> {
@@ -83,6 +70,36 @@ impl Clipboard for WindowsClipboard {
             }
         }
     }
+}
+
+/// What the program that owns the open clipboard offered first, of what a phone can be sent.
+fn first_readable() -> ClipboardContent {
+    let mut format = 0u32;
+    loop {
+        // SAFETY: the clipboard is open; passing the previous format (or zero) is how the list is walked.
+        format = unsafe { EnumClipboardFormats(format) };
+        if format == 0 {
+            return ClipboardContent::Empty;
+        }
+        if format == u32::from(CF_UNICODETEXT.0) {
+            if let Some(bytes) = copy_global(format) {
+                return ClipboardContent::Text(text_from_utf16(&units_of(&bytes)));
+            }
+        } else if format == u32::from(CF_DIBV5.0) || format == u32::from(CF_DIB.0) {
+            if let Some(png) = copy_global(format).and_then(|dib| dib_to_png(&dib)) {
+                return ClipboardContent::Image(png);
+            }
+        }
+    }
+}
+
+/// Whether the open clipboard carries `mark` in a way that makes the copy a secret.
+fn is_on_clipboard(mark: &SecretMark) -> bool {
+    let name = utf16_with_terminator(mark.format_name);
+    // SAFETY: `name` is zero terminated and outlives the call. Zero means the name could not be registered.
+    let format = unsafe { RegisterClipboardFormatW(PCWSTR(name.as_ptr())) };
+    // SAFETY: the call takes any number.
+    format != 0 && unsafe { IsClipboardFormatAvailable(format) }.is_ok() && mark.conceals(copy_global(format).as_deref())
 }
 
 fn units_of(bytes: &[u8]) -> Vec<u16> {
@@ -157,7 +174,7 @@ impl OwnerWindow {
             CreateWindowExW(
                 WINDOW_EX_STYLE(0),
                 windows::core::w!("STATIC"),
-                windows::core::PCWSTR::null(),
+                PCWSTR::null(),
                 WINDOW_STYLE(0),
                 0,
                 0,

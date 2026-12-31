@@ -338,3 +338,14 @@ fn the_pointer_a_joystick_left_is_reported_after_it_settles() {
         assert_eq!((point.x, point.y), (0.375, 0.375));
     });
 }
+
+#[test]
+fn a_password_copied_on_the_pc_reaches_the_phone_marked_as_secret() {
+    run(async {
+        let harness = harness();
+        let mut phone = paired_phone(&harness.runtime).await;
+        harness.clipboard.write(&ClipboardContent::Text("hunter2".to_owned())).expect("the fake clipboard takes it");
+        harness.clipboard.conceal();
+        assert_eq!(clipboard_answer(&mut phone).await, ClipboardPayload::text("hunter2").marked_concealed());
+    });
+}

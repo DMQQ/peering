@@ -93,6 +93,7 @@ device name and `cursorInPicture` are changed in the file, and take effect at th
 - Clipboard, both directions: Unicode text, and pictures as `CF_DIBV5` converted to PNG (8 MiB). Anything larger than one
   frame travels as 16 KiB `videoChunk` pieces, up to 12 MiB. A request is always answered, with empty text when the clipboard
   is empty, busy or holds something the phone cannot take.
+  A copy its program marked as secret (the clipboard history and cloud formats, `Clipboard Viewer Ignore`) is sent with `concealed: true`.
 - The PC stays awake (`SetThreadExecutionState`, system and display) while hosting with at least one phone connected.
 - Paired phones are given the hardware addresses of the Ethernet and Wi-Fi adapters, for Wake-on-LAN.
 - `pointerReport` when a hand moves the mouse and 0.3 s after the last joystick nudge, for phones that declared it.

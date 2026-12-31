@@ -10,6 +10,13 @@ pub enum ClipboardContent {
     Image(Vec<u8>),
 }
 
+/// What was copied, and whether the program it came from marked it as a secret, as password managers do.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClipboardCopy {
+    pub content: ClipboardContent,
+    pub concealed: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum ClipboardError {
     #[error("the clipboard is in use by another program")]
@@ -20,7 +27,7 @@ pub enum ClipboardError {
 
 pub trait Clipboard: Send + Sync {
     /// What the program that owns the clipboard offered first.
-    fn read(&self) -> Result<ClipboardContent, ClipboardError>;
+    fn read(&self) -> Result<ClipboardCopy, ClipboardError>;
 
     /// Replaces the clipboard. `Empty` leaves it as it is.
     fn write(&self, content: &ClipboardContent) -> Result<(), ClipboardError>;
