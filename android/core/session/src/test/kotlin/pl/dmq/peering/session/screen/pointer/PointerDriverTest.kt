@@ -67,4 +67,24 @@ class PointerDriverTest {
         driver.stickButton(MouseButton.LEFT, down = false)
         assertTrue(sent.isEmpty())
     }
+
+    @Test
+    fun `a click is felt once, and moving, scrolling or letting go of a locked button is not`() {
+        var felt = 0
+        driver.onClicked = { felt++ }
+
+        driver.moveByShare(0.1, 0.0)
+        driver.scroll(0.0, 20.0)
+        driver.toggleDragLock()
+        driver.click(MouseButton.LEFT)
+        assertEquals(0, felt)
+
+        driver.click(MouseButton.RIGHT)
+        assertEquals(1, felt)
+        driver.tapAt(NormalizedPoint(0.4, 0.4), MouseButton.LEFT)
+        assertEquals(2, felt)
+        driver.beginPadDrag()
+        driver.endPadDrag()
+        assertEquals(3, felt)
+    }
 }

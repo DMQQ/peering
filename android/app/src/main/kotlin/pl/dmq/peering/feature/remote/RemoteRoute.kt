@@ -182,6 +182,7 @@ private fun rememberSessionPresenters(
         )
     }
     DisposableEffect(presenters) { onDispose { presenters.driver.releaseAll() } }
+    ClickHaptic(presenters.driver)
     return presenters
 }
 

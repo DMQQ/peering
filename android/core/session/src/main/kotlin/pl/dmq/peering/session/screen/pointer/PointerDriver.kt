@@ -23,6 +23,9 @@ class PointerDriver(
 
     /** Called after a finger steered the pointer from where it was. Not for a tap, which puts it under the finger, nor for the computer's own mouse. */
     var onSteered: (() -> Unit)? = null
+
+    /** Called as a tap or a held pad presses a button, for the hand to feel. Not for the stick's buttons, which answer by themselves. */
+    var onClicked: (() -> Unit)? = null
     var cursor = NormalizedPoint(0.5, 0.5)
         private set
     private var hasPlaced = false
@@ -78,6 +81,7 @@ class PointerDriver(
     /** A tap on the picture: the button goes down and up where the finger was. */
     fun tapAt(point: NormalizedPoint, button: MouseButton) {
         place(point)
+        onClicked?.invoke()
         send(MouseDown(button))
         send(MouseUp(button))
     }
@@ -110,6 +114,7 @@ class PointerDriver(
         if (isDragLocked || isPadDragging) return
         isPadDragging = true
         place(cursor)
+        onClicked?.invoke()
         send(MouseDown(MouseButton.LEFT))
     }
 

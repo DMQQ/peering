@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import pl.dmq.peering.R
+import pl.dmq.peering.feature.remote.ClickHaptic
 import pl.dmq.peering.feature.remote.KeyboardPresenter
 import pl.dmq.peering.feature.remote.RemoteModel
 import pl.dmq.peering.feature.remote.pointerScreen
@@ -80,6 +81,7 @@ fun RemoteDock(model: RemoteModel, favourites: ApplicationFavourites?, onShowScr
     var sheet by rememberSaveable { mutableStateOf(DockSheet.NONE) }
     LaunchedEffect(state.hostPointer) { state.hostPointer?.let { driver.adopt(it.point) } }
     DisposableEffect(driver) { onDispose { driver.releaseAll() } }
+    ClickHaptic(driver)
 
     Column(
         modifier.fillMaxSize().peeringBackdrop().windowInsetsPadding(WindowInsets.safeDrawing).padding(horizontal = 16.dp, vertical = 10.dp),
