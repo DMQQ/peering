@@ -13,9 +13,11 @@ import pl.dmq.peering.session.hosts.HostPictures
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
 import pl.dmq.peering.session.ports.KeyValueStore
 import pl.dmq.peering.session.ports.PinStore
+import pl.dmq.peering.session.screen.ReportedHostSettings
 import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.session.screen.dock.DockLayoutStore
 import pl.dmq.peering.session.unlock.MacPasswordStore
+import pl.dmq.peering.widget.lastComputer
 
 /** What this phone keeps about one computer besides its pin, taken away together when the person forgets it. */
 internal class ComputerRecords(
@@ -37,13 +39,14 @@ internal class ComputerRecords(
     private val guard: AgentGuardStore,
     private val lastActivity: LastActivityStore,
     private val resume: LaunchResume,
+    private val reportedSettings: ReportedHostSettings,
     private val clearRoutines: () -> Unit,
 ) {
     /** Call it once the pin is gone: the lists on screen are read again when the name goes. */
     fun erase(hostId: String) {
         val name = names.known.value[hostId]?.name
         val sharedNames = pins.hostIds().filter { it != hostId }.mapNotNull { names.known.value[it]?.name }
-        if (sessions.records.value.maxByOrNull { it.startedAt }?.hostId == hostId) clearRoutines()
+        if (lastComputer(sessions.records.value) == hostId) clearRoutines()
 
         folders.forget(hostId)
         // Earlier builds kept the Files folder under the name.
@@ -58,6 +61,7 @@ internal class ComputerRecords(
         guard.forgetCaps(hostId)
         lastActivity.forgetComputer(hostId)
         resume.forget(hostId)
+        reportedSettings.forget(hostId)
         wallpapers.forget(hostId)
         pictures.forget(hostId)
         sessions.forget(hostId)

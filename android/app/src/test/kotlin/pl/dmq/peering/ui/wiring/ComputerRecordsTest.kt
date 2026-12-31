@@ -28,6 +28,7 @@ import pl.dmq.peering.session.hosts.HostPictures
 import pl.dmq.peering.session.hosts.PersistedHostDirectory
 import pl.dmq.peering.session.hosts.RememberedLanAddresses
 import pl.dmq.peering.session.ports.PeerAddress
+import pl.dmq.peering.session.screen.ReportedHostSettings
 import pl.dmq.peering.session.screen.dock.ApplicationUsage
 import pl.dmq.peering.session.screen.dock.DockLayout
 import pl.dmq.peering.session.screen.dock.DockLayoutStore
@@ -35,6 +36,7 @@ import pl.dmq.peering.session.testing.FakePinStore
 import pl.dmq.peering.session.testing.FakeSecretStore
 import pl.dmq.peering.session.unlock.MacPasswordStore
 import pl.dmq.peering.wire.AgentSpendingCap
+import pl.dmq.peering.wire.HostSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class)
@@ -60,12 +62,13 @@ class ComputerRecordsTest {
     private val guard = AgentGuardStore(store)
     private val lastActivity = LastActivityStore(store)
     private val resume = LaunchResume(store)
+    private val reportedSettings = ReportedHostSettings(store)
     private var routinesCleared = 0
 
     private val records by lazy {
         ComputerRecords(
             pins, names, aliases, macAddresses, addresses, passwords, sessions, CachedMacWallpapers(wallpaperFiles), pictures, docks,
-            folderRecents, modes, store, folders, guard, lastActivity, resume,
+            folderRecents, modes, store, folders, guard, lastActivity, resume, reportedSettings,
         ) { routinesCleared += 1 }
     }
 
@@ -88,6 +91,7 @@ class ComputerRecordsTest {
         guard.setCap(hostId, "chat", AgentSpendingCap(costUSD = 5.0))
         folders.remember("/work", name)
         folders.remember("/work", hostId)
+        reportedSettings.remember(hostId, HostSettings(keepMacAwake = true))
     }
 
     /** Every stored key or value that still names [text], so a store left out of the erase is caught once [fill] writes to it. */
@@ -101,7 +105,7 @@ class ComputerRecordsTest {
         lastActivity.save(LastActivity(LastActivity.Kind.Chat, "chat", "mac-gone", "t", 1))
         resume.opened("mac-gone")
         val keptBefore = traces("mac-kept")
-        assertTrue(traces("mac-gone").size >= 17)
+        assertTrue(traces("mac-gone").size >= 18)
 
         records.erase("mac-gone")
 

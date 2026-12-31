@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.distinctUntilChanged
 import pl.dmq.peering.widget.WidgetPublisher
 import pl.dmq.peering.widget.WidgetSources
+import pl.dmq.peering.widget.lastComputer
 import pl.dmq.peering.widget.lastConnectedMillis
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
@@ -92,6 +93,7 @@ import pl.dmq.peering.ui.wiring.StorageHealth
 import pl.dmq.peering.ui.wiring.TipsStore
 import pl.dmq.peering.ui.wiring.soundWanted
 import pl.dmq.peering.session.screen.PhoneStreamChoices
+import pl.dmq.peering.session.screen.ReportedHostSettings
 import pl.dmq.peering.ui.wiring.SessionPresence
 import pl.dmq.peering.ui.wiring.SurfacePicture
 import pl.dmq.peering.session.clipboard.ClipboardHistory
@@ -119,6 +121,7 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
     var lastConnectState: ConnectUiState? = null
     val qrSource = CameraQrSource()
     val streamChoices = PhoneStreamChoices(PreferencesKeyValueStore(preferences, writes))
+    private val reportedSettings = ReportedHostSettings(PreferencesKeyValueStore(preferences, writes))
     val macPasswords = graph.macUnlock.passwords
     val macUnlock = graph.macUnlock.coordinator
     val lastActivity = LastActivityStore(PreferencesKeyValueStore(preferences, writes))
@@ -229,11 +232,13 @@ internal class FeatureWiring(graph: AppGraph, scope: CoroutineScope, preferences
         applications = applicationFavourites,
         folders = FolderMemory(PreferencesKeyValueStore(graph.applicationContext.getSharedPreferences("peering_files", Context.MODE_PRIVATE), writes)),
         guard = AgentGuardStore(PreferencesKeyValueStore(preferences, writes)),
-        lastActivity, launchResume,
+        lastActivity, launchResume, reportedSettings,
         clearRoutines = { scope.launch { widgets.clearRoutines() } },
     )
     private val forgetting: ComputerForgetting = ComputerForgetting(graph.sessions.pins, holder, unpairs, records)
-    val hostSettings = ControllerHostSettings(holder, streamChoices, scope)
+    val hostSettings = ControllerHostSettings(
+        holder, streamChoices, reportedSettings, sessionRecords.records.map(::lastComputer), { it in graph.sessions.pins.hostIds() }, scope,
+    )
     val background = BackgroundWiring(graph.applicationContext, scope, preferences, holder.active, holder.open, ::displayName, devicePrefs)
     private val wifiLatency = WifiLatencyLock(graph.applicationContext.getSystemService(WifiManager::class.java))
 

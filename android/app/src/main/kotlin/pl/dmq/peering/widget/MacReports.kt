@@ -17,6 +17,9 @@ import pl.dmq.peering.ui.wiring.ActiveSession
 internal fun lastConnectedMillis(records: List<SessionRecord>): Map<String, Long> =
     records.groupBy { it.hostId }.mapValues { (_, runs) -> runs.maxOf { it.startedAt } }
 
+/** The computer connected to most recently. */
+internal fun lastComputer(records: List<SessionRecord>): String? = records.maxByOrNull { it.startedAt }?.hostId
+
 /** What is learned about the Macs from one source at one moment. */
 internal data class MacReports(val states: Map<String, MacReported>, val source: ReportSource)
 
