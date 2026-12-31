@@ -18,8 +18,6 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import pl.dmq.peering.feature.stage.LocalMacWallpapers
 
 /** The wallpaper [hostId] last sent, read off the main thread; null until then and for a computer that never sent one. */
@@ -27,7 +25,7 @@ import pl.dmq.peering.feature.stage.LocalMacWallpapers
 internal fun rememberMacWallpaper(hostId: String): ImageBitmap? {
     val wallpapers = LocalMacWallpapers.current
     val picture by produceState<ImageBitmap?>(null, wallpapers, hostId) {
-        value = withContext(Dispatchers.IO) { wallpapers.cached(hostId) }
+        wallpapers.pictures(hostId).collect { value = it }
     }
     return picture
 }

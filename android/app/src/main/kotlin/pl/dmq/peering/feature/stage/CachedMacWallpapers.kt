@@ -5,6 +5,13 @@ import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 /**
  * The wallpapers the Macs sent, kept on disk and decoded down to the size the stage draws them at, a few at a time in memory.
@@ -13,6 +20,14 @@ import java.io.IOException
 internal class CachedMacWallpapers(private val files: WallpaperFiles) : MacWallpapers {
     private val decoded = LruCache<String, ImageBitmap>(DECODED_KEPT)
     private val undecodable = HashSet<String>()
+
+    /** How often each computer's picture was stored or deleted. */
+    private val changes = MutableStateFlow<Map<String, Int>>(emptyMap())
+
+    override fun pictures(hostId: String): Flow<ImageBitmap?> =
+        changes.map { it[hostId] }.distinctUntilChanged().map { cached(hostId) }.flowOn(Dispatchers.IO)
+
+    private fun changed(hostId: String) = changes.update { it + (hostId to (it[hostId] ?: 0) + 1) }
 
     @Synchronized
     override fun cached(hostId: String): ImageBitmap? {
@@ -35,6 +50,7 @@ internal class CachedMacWallpapers(private val files: WallpaperFiles) : MacWallp
         }
         decoded.remove(hostId)
         undecodable.remove(hostId)
+        changed(hostId)
     }
 
     @Synchronized
@@ -42,6 +58,7 @@ internal class CachedMacWallpapers(private val files: WallpaperFiles) : MacWallp
         files.delete(hostId)
         decoded.remove(hostId)
         undecodable.remove(hostId)
+        changed(hostId)
     }
 
     private fun boundsOf(bytes: ByteArray): Pair<Int, Int>? {
