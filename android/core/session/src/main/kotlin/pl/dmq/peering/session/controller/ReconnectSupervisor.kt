@@ -20,6 +20,7 @@ internal class ReconnectSupervisor(private val clock: Clock) {
     private val networkChanges = Channel<Unit>(Channel.CONFLATED)
     private val retryRequests = Channel<Unit>(Channel.CONFLATED)
     private var windowStartedAt: Double? = null
+    private val drops = DropStreak()
 
     /** Attempts made since the ladder last restarted. */
     var attempt: Int = 0
@@ -32,6 +33,9 @@ internal class ReconnectSupervisor(private val clock: Clock) {
         if (now - started >= WINDOW.inWholeSeconds) return null
         return ladder.next()?.also { attempt += 1 }
     }
+
+    /** Whether a link that was up and ended this way is one more of too many in a row, so another dial would only go round again. */
+    fun keepsDropping(how: LostLink, run: LinkRun): Boolean = drops.linkLost(how, run) == DropStreak.Verdict.Stop
 
     /** Waits out [step], or returns early when the network changes or [retryNow] is called. */
     suspend fun waitFor(step: Duration, onScheduled: (dueAtSeconds: Double) -> Unit = {}) {

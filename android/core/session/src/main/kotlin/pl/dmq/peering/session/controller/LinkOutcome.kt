@@ -14,6 +14,6 @@ internal sealed interface LinkOutcome {
     /** The dial was abandoned because the network moved under it; dial again at once. */
     data object Redial : LinkOutcome
 
-    /** The session was running and ended as [end]. */
-    data class Ended(val end: LinkEnd) : LinkOutcome
+    /** The session was running and ended as [end] after [run], which is null when the link never became ready. */
+    data class Ended(val end: LinkEnd, val run: LinkRun?) : LinkOutcome
 }

@@ -423,4 +423,6 @@
     <string name="settings_background_footer">会话打开期间，Peering 会通过一条常驻通知保持连接，并请电脑暂停画面。通知需要授权。</string>
     <string name="settings_background_sessions">在后台保持会话</string>
     <string name="settings_notifications">通知</string>
+    <string name="session_failed_no_picture">电脑已连接，但没有发送屏幕画面。请稍后重试，或重新启动电脑上的 Peering。</string>
+    <string name="session_failed_keeps_dropping">连接一直断开。请确认电脑处于唤醒状态且网络良好，然后重试。</string>
 </resources>

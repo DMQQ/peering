@@ -411,4 +411,6 @@
     <string name="settings_background_footer">セッションが開いている間、Peeringは常時表示の通知を保ったまま接続を維持し、コンピュータに映像の一時停止を依頼します。通知には許可が必要です。</string>
     <string name="settings_background_sessions">セッションをバックグラウンドで維持</string>
     <string name="settings_notifications">通知</string>
+    <string name="session_failed_no_picture">コンピュータは接続されていますが、画面が送られてきません。少し待ってからもう一度試すか、コンピュータのPeeringを再起動してください。</string>
+    <string name="session_failed_keeps_dropping">接続が何度も切れています。コンピュータがスリープしておらず、良好なネットワークに接続されているか確認して、もう一度お試しください。</string>
 </resources>

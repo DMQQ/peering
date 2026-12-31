@@ -441,4 +441,6 @@
     <string name="settings_background_footer">Enquanto uma sessão está aberta, o Peering permanece conectado por trás de uma notificação contínua e pede ao computador que pause a imagem. As notificações precisam de permissão.</string>
     <string name="settings_background_sessions">Manter sessões em segundo plano</string>
     <string name="settings_notifications">Notificações</string>
+    <string name="session_failed_no_picture">O computador está conectado, mas não está enviando a tela. Tente de novo em instantes ou reinicie o Peering no computador.</string>
+    <string name="session_failed_keeps_dropping">A conexão continua caindo. Verifique se o computador está ativo e com uma boa rede e tente novamente.</string>
 </resources>

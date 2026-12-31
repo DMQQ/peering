@@ -1,70 +1,77 @@
 package pl.dmq.peering.session.video
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.video.VideoConfigWatch.Step
 
+/** The cases of VideoConfigWatchTests.swift. */
 class VideoConfigWatchTest {
-    private fun VideoConfigWatch.at(now: Double, readyAt: Double? = 10.0, hasConfig: Boolean = false, applies: Boolean = true) =
-        advance(now, readyAt, hasConfig, applies)
+    private val watch = VideoConfigWatch()
+
+    /** Looks twice a second and returns every step that was not a wait with the time it was taken at. */
+    private fun run(
+        from: Double = 0.0,
+        until: Double,
+        picturesFrom: Double = Double.MAX_VALUE,
+        configFrom: Double = Double.MAX_VALUE,
+        appliesUntil: Double = Double.MAX_VALUE,
+    ): List<Pair<Double, Step>> = generateSequence(from) { it + 0.5 }.takeWhile { it <= until }
+        .map { it to watch.advance(it, hasConfig = it >= configFrom, picturesArrive = it >= picturesFrom, applies = it < appliesUntil) }
+        .filter { it.second != Step.Wait }.toList()
 
     @Test
-    fun nothingIsAskedBeforeTheWaitHasPassed() {
-        assertEquals(Step.Wait, VideoConfigWatch().at(10 + VideoConfigWatch.WAIT_BEFORE_ASKING_SECONDS - 0.1))
+    fun nothingIsAskedBeforeTheFirstWaitHasPassed() {
+        assertTrue(run(until = 2.5).isEmpty())
     }
 
     @Test
-    fun aSessionWithNoDescriptionAfterTheWaitAsksThenWaitsAgainBeforeTheNextAsk() {
-        val watch = VideoConfigWatch()
-        val first = 10 + VideoConfigWatch.WAIT_BEFORE_ASKING_SECONDS
-
-        assertEquals(Step.Ask, watch.at(first))
-        assertEquals(Step.Wait, watch.at(first + 0.5))
-        assertEquals(Step.Ask, watch.at(first + VideoConfigWatch.WAIT_BEFORE_ASKING_SECONDS))
+    fun aHostThatHasSentNothingIsAskedThreeTimesFurtherApartEachTimeAndGivenUpOnOnce() {
+        assertEquals(listOf(3.0 to Step.Ask, 9.0 to Step.Ask, 21.0 to Step.Ask, 45.0 to Step.GiveUp), run(until = 120.0))
     }
 
     @Test
-    fun itStopsAfterTheAllowedAsks() {
-        val watch = VideoConfigWatch()
-        val asked = (0 until 40).count { watch.at(10 + it * 0.5) == Step.Ask }
-
-        assertEquals(VideoConfigWatch.ASKS_ALLOWED, asked)
+    fun aSlowHostThatDescribesItsStreamAtTwentySecondsWasAskedTwiceAndIsNeverGivenUpOn() {
+        assertEquals(listOf(Step.Ask, Step.Ask), run(until = 120.0, configFrom = 20.0).map { it.second })
     }
 
     @Test
-    fun aDescribedStreamAPausedPictureOrAnUnreadySessionNeverAsks() {
-        val watch = VideoConfigWatch()
-
-        assertEquals(Step.Wait, watch.at(100.0, hasConfig = true))
-        assertEquals(Step.Wait, watch.at(100.0, applies = false))
-        assertEquals(Step.Wait, watch.at(100.0, readyAt = null))
+    fun picturesWithNoDescriptionMeanItWasLostSoTwoQuickAsksThenARedial() {
+        assertEquals(listOf(3.0 to Step.Ask, 6.0 to Step.Ask, 12.0 to Step.Redial), run(until = 120.0, picturesFrom = 0.0))
     }
 
     @Test
-    fun unansweredAsksEndInOneRedial() {
-        val watch = VideoConfigWatch()
-        val steps = (0 until 60).map { watch.at(10 + it * 0.5) }.filter { it != Step.Wait }
+    fun undescribedPicturesInTheMiddleOfALongWaitStartTheQuickRuleFromThatMoment() {
+        val steps = run(until = 120.0, picturesFrom = 30.0)
 
-        assertEquals(listOf(Step.Ask, Step.Ask, Step.Redial), steps)
+        assertEquals(6, steps.size)
+        assertEquals(listOf(33.0 to Step.Ask, 36.0 to Step.Ask, 42.0 to Step.Redial), steps.takeLast(3))
     }
 
     @Test
-    fun aDescriptionBeforeTheRedialCancelsIt() {
-        val watch = VideoConfigWatch()
-        watch.at(13.0)
-        watch.at(16.0)
-        watch.at(17.0, hasConfig = true)
-
-        assertEquals(Step.Wait, watch.at(40.0, readyAt = null))
-        assertEquals(Step.Ask, watch.at(40.0))
+    fun aDescribedStreamOrAPausedPictureIsNeverAskedFor() {
+        assertTrue(run(until = 120.0, configFrom = 0.0).isEmpty())
+        assertTrue(run(until = 120.0, appliesUntil = 0.0).isEmpty())
     }
 
     @Test
-    fun aDescriptionThatArrivesStartsTheCountOverForTheNextStream() {
-        val watch = VideoConfigWatch()
-        repeat(40) { watch.at(10 + it * 0.5) }
-        watch.at(40.0, hasConfig = true)
+    fun aPauseInTheMiddleOfTheWaitStartsItAgain() {
+        run(until = 40.0)
+        assertEquals(Step.Wait, watch.advance(40.5, hasConfig = false, picturesArrive = false, applies = false))
 
-        assertEquals(Step.Ask, watch.at(100.0))
+        assertEquals(listOf(44.0 to Step.Ask, 50.0 to Step.Ask, 62.0 to Step.Ask, 86.0 to Step.GiveUp), run(from = 41.0, until = 86.0))
+    }
+
+    @Test
+    fun timeTheAppSpentFrozenIsNotTimeSpentWaiting() {
+        run(until = 10.0)
+
+        assertEquals(listOf(76.0 to Step.Ask, 82.0 to Step.Ask), run(from = 73.0, until = 83.0))
+    }
+
+    @Test
+    fun aDescriptionJustBeforeTheBoundEndsTheWatch() {
+        assertFalse(run(until = 200.0, configFrom = 44.0).any { it.second == Step.GiveUp })
     }
 }

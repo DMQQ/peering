@@ -55,6 +55,16 @@ sealed interface SessionFailure {
         override val canRetry: Boolean get() = true
     }
 
+    /** The host answered all along and never began to send its screen. */
+    data object PictureNeverStarted : SessionFailure {
+        override val canRetry: Boolean get() = true
+    }
+
+    /** The session came up and died again and again. See [DropStreak]. */
+    data object KeepsDropping : SessionFailure {
+        override val canRetry: Boolean get() = true
+    }
+
     /** Reconnecting used every step of the ladder without a handshake that completed. */
     data object ConnectionLost : SessionFailure {
         override val canRetry: Boolean get() = true

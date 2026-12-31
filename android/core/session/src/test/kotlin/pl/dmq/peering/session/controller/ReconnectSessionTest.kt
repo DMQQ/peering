@@ -167,6 +167,45 @@ class ReconnectSessionTest {
     }
 
     @Test
+    fun aConnectionThatComesUpAndGoesSilentThreeTimesInARowIsNotDialledAgain() = runTest {
+        val mac = ScriptedMac()
+        val rig = lanRig(mac)
+        mac.answersPings = false
+        rig.controller.connect()
+
+        advanceTimeBy(120_000)
+        runCurrent()
+
+        assertEquals(SessionPhase.Failed(SessionFailure.KeepsDropping, canRetry = true), rig.controller.state.value.phase)
+        assertEquals(3, mac.connections.size)
+        assertEquals(SessionRecord.EndReason.CONNECTION_LOST, rig.history.records.single().reason)
+
+        rig.controller.connect()
+        settle()
+        assertTrue("the person can still open it again", rig.controller.state.value.phase is SessionPhase.Ready)
+        advanceTimeBy(7_000)
+        runCurrent()
+        assertEquals("and the count starts over", 5, mac.connections.size)
+    }
+
+    @Test
+    fun aHostThatKeepsClosingTheConnectionIsDialledAgainEachTime() = runTest {
+        val mac = ScriptedMac()
+        val rig = lanRig(mac)
+        rig.controller.connect()
+        settle()
+
+        repeat(4) {
+            mac.connections.last().hostCloses()
+            advanceTimeBy(1_000)
+            runCurrent()
+        }
+
+        assertEquals(5, mac.connections.size)
+        assertTrue(rig.controller.state.value.phase is SessionPhase.Ready)
+    }
+
+    @Test
     fun aHostStoppedErrorEndsTheSessionWithoutReconnecting() = runTest {
         val mac = ScriptedMac()
         val rig = lanRig(mac)

@@ -39,7 +39,8 @@ internal class SilenceWatch(
     private var moveWindowSeconds = CarryOverPolicy.ANSWER_AFTER_MOVE_SECONDS
 
     @Volatile
-    private var lastPictureAtSeconds: Double? = null
+    var lastPictureAtSeconds: Double? = null
+        private set
 
     fun notePicture() {
         lastPictureAtSeconds = clock.monotonicSeconds()

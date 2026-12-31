@@ -18,7 +18,7 @@ class LinkTaskTest {
             launchLinkTask(ended, notes::add) { throw IllegalStateException("10.0.0.7 refused") }
         }
 
-        assertEquals(LinkEnd.Lost, ended.await())
+        assertEquals(LinkEnd.Lost(LostLink.Silent), ended.await())
         assertEquals(listOf("a link task failed with IllegalStateException"), notes)
     }
 
@@ -29,7 +29,7 @@ class LinkTaskTest {
 
         coroutineScope { launchLinkTask(ended, notes::add) { } }
 
-        assertEquals(LinkEnd.Lost, ended.await())
+        assertEquals(LinkEnd.Lost(LostLink.ClosedByHost), ended.await())
         assertEquals(emptyList<String>(), notes)
     }
 }

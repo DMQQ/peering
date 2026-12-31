@@ -8,12 +8,32 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.flows.ScriptedPairingHost
 import pl.dmq.peering.session.video.VideoConfigWatch
+import pl.dmq.peering.wire.EncodedVideoFrame
+import pl.dmq.peering.wire.Frame
+import pl.dmq.peering.wire.MessageKind
 import pl.dmq.peering.wire.SetVideoEnabled
+import pl.dmq.peering.wire.VideoCodec
+import pl.dmq.peering.wire.VideoStreamConfig
+import pl.dmq.peering.wire.VideoTimestamp
+import pl.dmq.peering.wire.WireJson
 
 class MissingDescriptionSessionTest {
+    private val description = Frame(
+        MessageKind.VideoConfig,
+        WireJson.encodeToString(
+            VideoStreamConfig.serializer(),
+            VideoStreamConfig(sourceID = "display-1", codec = VideoCodec.H264, pixelWidth = 640, pixelHeight = 480, parameterSets = listOf("Z0IAHo=")),
+        ).toByteArray(),
+    )
+    private val picture = Frame(
+        MessageKind.VideoFrame,
+        EncodedVideoFrame(isKeyframe = true, pixelWidth = 640, pixelHeight = 480, presentationTime = VideoTimestamp(90, 90), data = byteArrayOf(9, 8, 7)).encode(),
+    )
+
     private fun TestScope.rig(mac: ScriptedMac) = ControllerRig(
         backgroundScope,
         testScheduler,
@@ -46,27 +66,51 @@ class MissingDescriptionSessionTest {
     }
 
     @Test
-    fun theAskingStopsAfterTheAllowedAsks() = runTest {
-        val mac = ScriptedMac()
-        val rig = rig(mac)
-        rig.controller.connect()
-        passSeconds(0.1)
-
-        passSeconds(VideoConfigWatch.WAIT_BEFORE_ASKING_SECONDS * 4)
-
-        assertEquals(VideoConfigWatch.ASKS_ALLOWED, rig.timed.count { it.contains("no stream description") })
-    }
-
-    @Test
-    fun aHostThatNeverDescribesTheStreamIsRedialledAfterTheAsks() = runTest {
+    fun aHostThatAnswersAndNeverDescribesTheStreamIsAskedThreeTimesThenTheSessionEndsSayingSo() = runTest {
         val mac = ScriptedMac(quic = true)
         val rig = rig(mac)
         rig.controller.connect()
         passSeconds(0.1)
 
-        passSeconds(VideoConfigWatch.WAIT_BEFORE_ASKING_SECONDS * VideoConfigWatch.ASKS_ALLOWED + VideoConfigWatch.WAIT_BEFORE_REDIALLING_SECONDS + 1)
+        passSeconds(VideoConfigWatch.PATIENCE_SECONDS - 1)
+        assertTrue("a computer that is only slow was dropped", rig.controller.state.value.phase is SessionPhase.Ready)
+
+        passSeconds(60.0)
+        assertEquals(SessionPhase.Failed(SessionFailure.PictureNeverStarted, canRetry = true), rig.controller.state.value.phase)
+        assertEquals(1, mac.connections.size)
+        assertEquals(3, mac.pauseResumeAsks())
+    }
+
+    @Test
+    fun aHostThatDescribesItsStreamAfterTwentySecondsKeepsItsOneConnection() = runTest {
+        val mac = ScriptedMac(quic = true)
+        val rig = rig(mac)
+        rig.controller.connect()
+        passSeconds(20.0)
+
+        mac.connections.single().deliver(description)
+        mac.connections.single().deliver(picture)
+        passSeconds(100.0)
+
+        assertEquals(1, mac.connections.size)
+        assertEquals(PictureState.Live, rig.controller.state.value.picture)
+        assertEquals(2, mac.pauseResumeAsks())
+    }
+
+    @Test
+    fun picturesThatComeWithNoDescriptionAreRedialledAfterTwoQuickAsks() = runTest {
+        val mac = ScriptedMac(quic = true)
+        val rig = rig(mac)
+        rig.controller.connect()
+        passSeconds(0.1)
+        mac.connections.single().deliver(picture)
+
+        passSeconds(11.0)
+        assertEquals(1, mac.connections.size)
+        passSeconds(2.0)
 
         assertEquals(2, mac.connections.size)
+        assertEquals(2, mac.pauseResumeAsks())
     }
 
     @Test

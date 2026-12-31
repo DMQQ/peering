@@ -420,4 +420,6 @@
     <string name="settings_background_footer">Tant qu\'une session est ouverte, Peering reste connecté derrière une notification permanente et demande à l\'ordinateur de suspendre l\'image. Les notifications nécessitent une autorisation.</string>
     <string name="settings_background_sessions">Garder les sessions en arrière-plan</string>
     <string name="settings_notifications">Notifications</string>
+    <string name="session_failed_no_picture">L\'ordinateur est connecté mais n\'envoie pas son écran. Réessayez dans un instant, ou redémarrez Peering sur l\'ordinateur.</string>
+    <string name="session_failed_keeps_dropping">La connexion ne cesse de se couper. Vérifiez que l\'ordinateur est éveillé et sur un bon réseau, puis réessayez.</string>
 </resources>

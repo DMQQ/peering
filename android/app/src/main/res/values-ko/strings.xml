@@ -411,4 +411,6 @@
     <string name="settings_background_footer">세션이 열려 있는 동안 Peering은 지속 알림 뒤에서 연결을 유지하고 컴퓨터에 화면 전송을 일시중지하도록 요청합니다. 알림에는 권한이 필요합니다.</string>
     <string name="settings_background_sessions">세션을 백그라운드에서 유지</string>
     <string name="settings_notifications">알림</string>
+    <string name="session_failed_no_picture">컴퓨터가 연결되어 있지만 화면을 보내지 않고 있습니다. 잠시 후 다시 시도하거나 컴퓨터의 Peering을 다시 시작하세요.</string>
+    <string name="session_failed_keeps_dropping">연결이 계속 끊어집니다. 컴퓨터가 깨어 있고 네트워크 상태가 좋은지 확인한 다음 다시 시도하세요.</string>
 </resources>

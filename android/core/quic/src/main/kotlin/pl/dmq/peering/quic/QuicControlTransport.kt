@@ -141,7 +141,8 @@ class QuicControlTransport private constructor(
             }
 
             override fun onClosed(reason: String?) {
-                incoming.close()
+                // No reason is an idle timeout: nobody closed it, so it must not read as the host hanging up.
+                incoming.close(if (reason == null) IOException("the connection went silent") else null)
                 if (resumed.compareAndSet(false, true)) continuation.resumeWithException(IOException(reason ?: "the connection ended before it was established"))
             }
         })

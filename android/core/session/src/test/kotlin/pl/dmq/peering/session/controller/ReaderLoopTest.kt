@@ -1,13 +1,17 @@
 package pl.dmq.peering.session.controller
 
+import java.io.IOException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.history.ByteTally
@@ -83,6 +87,16 @@ class ReaderLoopTest {
 
         assertTrue(malformed)
         assertEquals(emptyList<Frame>(), buildList { for (frame in out) add(frame) })
+    }
+
+    @Test
+    fun aBrokenTransportIsToldApartFromAHostThatHungUp() = runTest {
+        val out = Channel<Frame>(Channel.UNLIMITED)
+        val broken = flow<ByteArray> { throw IOException("connection reset") }
+
+        assertThrows(IOException::class.java) { runBlocking { ReaderLoop(broken, out, ByteTally(), proven) { }.run() } }
+
+        assertTrue(out.receiveCatching().exceptionOrNull() is IOException)
     }
 
     @Test

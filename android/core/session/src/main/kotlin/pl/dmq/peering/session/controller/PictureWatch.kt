@@ -21,6 +21,7 @@ internal class PictureWatch(private val clock: Clock, private val lane: LanVideo
     private var automaticRestarts = 0
     private var waitingSince = clock.monotonicSeconds()
     private var pausedOnPurpose = false
+    private var describedAt: Double? = null
 
     /** A picture paused on purpose is not missing, so the watch stands down and starts its clock over on the resume. */
     fun notePaused(paused: Boolean) {
@@ -50,11 +51,14 @@ internal class PictureWatch(private val clock: Clock, private val lane: LanVideo
      * What to do about a picture that never arrived, asked once per tick. Up to [MAX_AUTOMATIC_NUDGES] times, each [STALL_SECONDS],
      * the computer is asked for a fresh keyframe, which fixes a stream that is open but silent. After [GIVE_UP_SECONDS] the picture
      * is reopened once, and if that waits as long again the whole connection is replaced: a "Waiting for video" that never ends is
-     * worse than a reconnect. A refused lane key is the lane's own failure and never gets here.
+     * worse than a reconnect. A refused lane key is the lane's own failure and never gets here. Without a lane nothing is missing
+     * until the stream [isDescribed]: the computer is still starting, and that wait is [DescriptionAsk]'s.
      */
-    fun takeEscalation(): PictureEscalation {
+    fun takeEscalation(isDescribed: Boolean): PictureEscalation {
+        if (!isDescribed) describedAt = null else if (describedAt == null) describedAt = clock.monotonicSeconds()
         if (seen || pausedOnPurpose || lane?.failure != null) return PictureEscalation.NONE
-        val waited = clock.monotonicSeconds() - waitingSince
+        val since = if (lane != null) waitingSince else maxOf(waitingSince, describedAt ?: return PictureEscalation.NONE)
+        val waited = clock.monotonicSeconds() - since
         if (waited >= GIVE_UP_SECONDS) {
             return if (automaticRestarts == 0) PictureEscalation.REOPEN else PictureEscalation.RECONNECT
         }

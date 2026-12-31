@@ -16,6 +16,8 @@ internal fun SessionFailure.messageRes(): Int = when (this) {
     is SessionFailure.ConnectionFailed -> kind.messageRes()
     SessionFailure.HostNotFound -> R.string.session_failed_not_found
     SessionFailure.MalformedFrame -> R.string.session_failed_malformed
+    SessionFailure.PictureNeverStarted -> R.string.session_failed_no_picture
+    SessionFailure.KeepsDropping -> R.string.session_failed_keeps_dropping
     SessionFailure.ConnectionLost -> R.string.session_failed_lost
 }
 

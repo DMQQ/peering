@@ -224,7 +224,7 @@ class SessionController(
 
     private fun moveToLan() {
         recorder.note("the host is on this network now, moving to it")
-        runner.endLink(LinkEnd.Lost)
+        runner.endLink(LinkEnd.Lost(LostLink.LeftForAnotherPath))
     }
 
     /** Ends the session now. The phone does not reconnect afterwards. */
@@ -274,7 +274,10 @@ class SessionController(
                 is LinkOutcome.Ended -> when (val end = outcome.end) {
                     LinkEnd.HostStopped -> return stopped()
                     is LinkEnd.Terminal -> return fail(end.failure)
-                    LinkEnd.Lost -> update { it.copy(lastFailure = null) }
+                    is LinkEnd.Lost -> {
+                        if (outcome.run?.let { reconnect.keepsDropping(end.how, it) } == true) return fail(SessionFailure.KeepsDropping)
+                        update { it.copy(lastFailure = null) }
+                    }
                 }
             }
             val step = reconnect.nextStep() ?: return fail(SessionFailure.ConnectionLost)
@@ -322,7 +325,7 @@ class SessionController(
     }
 
     private fun fail(failure: SessionFailure) {
-        val reason = if (failure == SessionFailure.ConnectionLost) {
+        val reason = if (failure == SessionFailure.ConnectionLost || failure == SessionFailure.KeepsDropping) {
             SessionRecord.EndReason.CONNECTION_LOST
         } else {
             SessionRecord.EndReason.FAILED

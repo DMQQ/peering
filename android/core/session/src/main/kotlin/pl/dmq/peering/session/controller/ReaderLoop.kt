@@ -1,5 +1,6 @@
 package pl.dmq.peering.session.controller
 
+import java.io.IOException
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.SendChannel
 import kotlinx.coroutines.flow.Flow
@@ -35,6 +36,10 @@ internal class ReaderLoop(
             }
         } catch (malformed: FramingException) {
             onMalformed()
+        } catch (broken: IOException) {
+            // The cause goes with the close: whoever reads the frames would otherwise take a broken transport for a host that hung up.
+            frames.close(broken)
+            throw broken
         } finally {
             frames.close()
         }

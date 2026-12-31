@@ -420,4 +420,6 @@
     <string name="settings_background_footer">Solange eine Sitzung offen ist, bleibt Peering hinter einer laufenden Mitteilung verbunden und bittet den Computer, das Bild zu pausieren. Mitteilungen brauchen eine Berechtigung.</string>
     <string name="settings_background_sessions">Sitzungen im Hintergrund halten</string>
     <string name="settings_notifications">Mitteilungen</string>
+    <string name="session_failed_no_picture">Der Computer ist verbunden, sendet aber seinen Bildschirm nicht. Versuche es gleich noch einmal oder starte Peering auf dem Computer neu.</string>
+    <string name="session_failed_keeps_dropping">Die Verbindung bricht immer wieder ab. Prüfe, ob der Computer wach ist und ein gutes Netzwerk hat, und versuche es dann erneut.</string>
 </resources>

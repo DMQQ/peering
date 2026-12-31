@@ -432,4 +432,6 @@
     <string name="settings_background_footer">While a session is open, Peering stays connected behind an ongoing notification and asks the computer to pause the picture. Notifications need permission.</string>
     <string name="settings_background_sessions">Keep sessions in the background</string>
     <string name="settings_notifications">Notifications</string>
+    <string name="session_failed_no_picture">The computer is connected but is not sending its screen. Try again in a moment, or restart Peering on the computer.</string>
+    <string name="session_failed_keeps_dropping">Connection keeps dropping. Check that the computer is awake and on a good network, then try again.</string>
 </resources>

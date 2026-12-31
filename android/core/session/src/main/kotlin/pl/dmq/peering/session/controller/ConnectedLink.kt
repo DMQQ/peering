@@ -77,7 +77,7 @@ internal class ConnectedLink(
     private val pictureCount = AtomicLong()
     private val readyAtSeconds = clock.monotonicSeconds()
     private val silence = SilenceWatch(clock, liveness, readyAtSeconds)
-    private val descriptionAsk = DescriptionAsk(clock, readyAtSeconds, mark, ::requestKeyframe)
+    private val descriptionAsk = DescriptionAsk(clock, mark, ::requestKeyframe)
     val commands = SessionCommands(hello)
     val hostSound = HostSoundRequest(commands::offer)
 
@@ -88,10 +88,10 @@ internal class ConnectedLink(
         }
     }
     @Volatile
-    private var firstPictureMarked = false
+    private var firstPictureAtSeconds: Double? = null
     private val seen: () -> Unit = {
-        if (!firstPictureMarked) {
-            firstPictureMarked = true
+        if (firstPictureAtSeconds == null) {
+            firstPictureAtSeconds = clock.monotonicSeconds()
             mark("first picture frame reached the decoder")
         }
         // Told once per picture that starts, not per frame: publishing copies the whole session state, and the tick publishes the rest within a quarter of a second.
@@ -160,6 +160,12 @@ internal class ConnectedLink(
         return true
     }
 
+    /** The picture's part runs from the first one to the last: one that stopped at ten seconds does not count for the minute after it. */
+    val run: LinkRun get() = LinkRun(
+        seconds = clock.monotonicSeconds() - readyAtSeconds,
+        pictureSeconds = firstPictureAtSeconds?.let { first -> silence.lastPictureAtSeconds?.minus(first) } ?: 0.0,
+    )
+
     val latencyMillis: Int? get() = liveness.smoothedLatencyMillis()?.roundToInt()
 
     fun pictureState(paused: Boolean): PictureState = when {
@@ -185,25 +191,25 @@ internal class ConnectedLink(
     private fun judgeSilence(ended: CompletableDeferred<LinkEnd>) {
         when (silence.check(backgrounded)) {
             SilenceWatch.Outcome.Healthy -> Unit
-            SilenceWatch.Outcome.Quiet -> if (!direct.isMovingToRelay) ended.complete(LinkEnd.Lost)
+            SilenceWatch.Outcome.Quiet -> if (!direct.isMovingToRelay) ended.complete(LinkEnd.Lost(LostLink.Silent))
             SilenceWatch.Outcome.MoveUnanswered -> {
                 mark("the computer never answered after the connection moved, replacing it")
-                ended.complete(LinkEnd.Lost)
+                ended.complete(LinkEnd.Lost(LostLink.Silent))
             }
         }
     }
 
     private fun askForMissingDescription(ended: CompletableDeferred<LinkEnd>) {
         val applies = !picture.isPausedOnPurpose && !backgrounded
-        if (descriptionAsk.tick(streamRecord.config != null, applies, picture.hasLane)) ended.complete(LinkEnd.Lost)
+        descriptionAsk.tick(streamRecord.config != null, picturesArrive = firstPictureAtSeconds != null, applies, picture.hasLane)?.let(ended::complete)
     }
 
     private fun escalatePicture(ended: CompletableDeferred<LinkEnd>) {
-        when (picture.takeEscalation()) {
+        when (picture.takeEscalation(isDescribed = streamRecord.config != null)) {
             PictureEscalation.NONE -> Unit
             PictureEscalation.KEYFRAME -> mark("no picture yet, asking the computer for a keyframe").also { requestKeyframe() }
             PictureEscalation.REOPEN -> mark("still no picture, reopening it").also { reopenPicture(automatic = true) }
-            PictureEscalation.RECONNECT -> mark("still no picture, replacing the connection").also { ended.complete(LinkEnd.Lost) }
+            PictureEscalation.RECONNECT -> mark("still no picture, replacing the connection").also { ended.complete(LinkEnd.Lost(LostLink.NoPicture)) }
         }
     }
 

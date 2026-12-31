@@ -420,4 +420,6 @@
     <string name="settings_background_footer">Mientras hay una sesión abierta, Peering se mantiene conectado tras una notificación fija y pide al ordenador que pause la imagen. Las notificaciones necesitan permiso.</string>
     <string name="settings_background_sessions">Mantener sesiones en segundo plano</string>
     <string name="settings_notifications">Notificaciones</string>
+    <string name="session_failed_no_picture">El ordenador está conectado, pero no envía su pantalla. Inténtalo de nuevo en un momento o reinicia Peering en el ordenador.</string>
+    <string name="session_failed_keeps_dropping">La conexión se corta una y otra vez. Comprueba que el ordenador está activo y tiene buena red, y vuelve a intentarlo.</string>
 </resources>

@@ -450,4 +450,6 @@
     <string name="settings_background_footer">Пока сеанс открыт, Peering остаётся на связи за постоянным уведомлением и просит компьютер приостановить картинку. Для уведомлений нужно разрешение.</string>
     <string name="settings_background_sessions">Держать сеансы в фоне</string>
     <string name="settings_notifications">Уведомления</string>
+    <string name="session_failed_no_picture">Компьютер подключён, но не передаёт свой экран. Повторите попытку через минуту или перезапустите Peering на компьютере.</string>
+    <string name="session_failed_keeps_dropping">Соединение постоянно обрывается. Убедитесь, что компьютер не спит и подключён к хорошей сети, затем повторите попытку.</string>
 </resources>

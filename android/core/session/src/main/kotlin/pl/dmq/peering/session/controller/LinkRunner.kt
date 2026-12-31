@@ -159,12 +159,12 @@ internal class LinkRunner(
                 writer.flush()
                 return LinkOutcome.Cancelled
             }
-            is HandshakeOutcome.Lost -> return terminalEnd(ended)?.let(LinkOutcome::Ended)
+            is HandshakeOutcome.Lost -> return terminalEnd(ended)?.let { LinkOutcome.Ended(it, run = null) }
                 ?: LinkOutcome.Unreachable(SessionFailure.ConnectionFailed(ConnectFailureKind.Closed, result.detail))
         }
         val live = startSession(hello, route, writer, frames)
         with(live) { serve(ended) { leaveLostSource(live) } }
-        return LinkOutcome.Ended(ended.await())
+        return LinkOutcome.Ended(ended.await(), live.run)
     }
 
     /** A window or app the Mac closed leaves the picture on the first display once its grace has passed, then the state is published as usual. */
