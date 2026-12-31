@@ -26,11 +26,30 @@ object AgentSpendingGuard {
         return if (percent >= capPercent) Overrun.Context(percent, capPercent) else null
     }
 
-    /** A cap typed on the phone, or null when the field is empty or not a positive number. */
+    /**
+     * A cap typed on the phone, or null when the field is empty or not a positive number. A mark that is not
+     * [decimalSeparator] separates thousands when groups of three follow it ("1,000"), and is taken for the decimal
+     * mark otherwise ("2,5").
+     */
     fun parsedCost(text: String, decimalSeparator: Char): Double? {
-        val normalised = text.trim().replace("$", "").replace(decimalSeparator, '.')
-        return normalised.toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() }
+        val halves = text.replace("$", "").trim().split(decimalSeparator)
+        if (halves.size > 2) return null
+        var whole = halves[0]
+        var fraction = halves.getOrElse(1) { "" }
+
+        val groups = whole.split(GROUPING_MARK)
+        if (groups.size > 1 && groups.drop(1).all { it.length == 3 }) {
+            whole = groups.joinToString("")
+        } else if (groups.size == 2 && halves.size == 1) {
+            whole = groups[0]
+            fraction = groups[1]
+        }
+        val digits = whole + fraction
+        if (digits.isEmpty() || !digits.all { it in '0'..'9' }) return null
+        return "$whole.${fraction}0".toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() }
     }
+
+    private val GROUPING_MARK = Regex("[.,'\u2019\\p{Zs}\\t]")
 
     /** 1 to 100, or null. */
     fun parsedPercent(text: String): Int? = text.trim().replace("%", "").toIntOrNull()?.takeIf { it in 1..100 }

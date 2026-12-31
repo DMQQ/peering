@@ -45,9 +45,23 @@ class AgentGuardTest {
         assertNull(AgentSpendingGuard.parsedCost("0", '.'))
         assertNull(AgentSpendingGuard.parsedCost("", '.'))
         assertNull(AgentSpendingGuard.parsedCost("Infinity", '.'))
+        assertNull(AgentSpendingGuard.parsedCost("-5", '.'))
+        assertNull(AgentSpendingGuard.parsedCost("1e9", '.'))
+        assertNull(AgentSpendingGuard.parsedCost("12,34,5", '.'))
         assertEquals(80, AgentSpendingGuard.parsedPercent("80%"))
         assertNull(AgentSpendingGuard.parsedPercent("0"))
         assertNull(AgentSpendingGuard.parsedPercent("101"))
+    }
+
+    /** Read as 1, a chat stops at a dollar; read as nothing, it has no limit though one was typed. */
+    @Test
+    fun aThousandsSeparatorIsNotTheDecimalMark() {
+        val expected = mapOf(
+            ("1,000" to '.') to 1000.0, ("$1,000.50" to '.') to 1000.5, ("1.000" to ',') to 1000.0, ("1.000,50" to ',') to 1000.5,
+            ("1 000" to ',') to 1000.0, ("1\u202F000" to ',') to 1000.0, ("1.000" to '.') to 1.0,
+            ("2.5" to ',') to 2.5, ("2,5" to '.') to 2.5,
+        )
+        assertEquals(expected, expected.mapValues { (typed, _) -> AgentSpendingGuard.parsedCost(typed.first, typed.second) })
     }
 
     @Test
