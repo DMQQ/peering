@@ -68,5 +68,17 @@ class ReceivedFilePresenter(private val port: ReceivedFilesPort, private val sco
         port.dismiss(offer.id)
     }
 
+    /** The transfer for the toast. From Save on, a download is the offer's own and its card reports it. */
+    fun toastTransfer(running: ActiveTransfer?): ActiveTransfer? = running?.takeUnless(::isOfTheOffer)
+
+    /** Cancel on the toast, whose line can outlast the moment Save was pressed. A download that is the offer's ends through it, or the card would go on saying it was fetching. False when the transfer is not the offer's. */
+    fun cancelledFromToast(transfer: ActiveTransfer): Boolean {
+        if (!isOfTheOffer(transfer)) return false
+        decline()
+        return true
+    }
+
+    private fun isOfTheOffer(transfer: ActiveTransfer): Boolean = transfer.isDownload && current.value?.stage == ReceivedFileStage.Fetching
+
     fun finish() = current.value?.offer?.let { port.dismiss(it.id) }
 }

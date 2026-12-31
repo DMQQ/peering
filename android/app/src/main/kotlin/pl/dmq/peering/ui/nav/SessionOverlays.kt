@@ -48,7 +48,7 @@ internal fun SessionOverlays(active: ActiveSession?) {
     FinishOnReturn(offer?.stage == ReceivedFileStage.Saved) { received.finish() }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxWidth().statusBarsPadding()) {
-            TransferToast(transfer, { cancel(it, browser, active) })
+            TransferToast(received.toastTransfer(transfer), { if (!received.cancelledFromToast(it)) cancel(it, browser, active) })
             var shown by remember(active) { mutableStateOf(offer) }
             if (offer != null) shown = offer
             AnimatedVisibility(

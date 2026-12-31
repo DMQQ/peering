@@ -94,6 +94,10 @@ private fun Header(ui: ReceivedFileUi, hostName: String?, progress: String?) {
                 color = if (ui.stage is ReceivedFileStage.Failed) PeeringColors.danger else PeeringColors.ink.copy(alpha = 0.6f),
                 maxLines = 3,
             )
+            // The toast that says this for other transfers leaves a saved offer's download to this card.
+            if (ui.stage == ReceivedFileStage.Fetching) {
+                Text(stringResource(R.string.files_keep_open), style = PeeringText.footnote.copy(fontSize = 12.5.sp), color = PeeringColors.ink.copy(alpha = 0.6f))
+            }
         }
     }
 }

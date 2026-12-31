@@ -84,6 +84,43 @@ class ReceivedFilePresenterTest {
     }
 
     @Test
+    fun `the download of a saved offer is left to its card and any other transfer to the toast`() = runTest(UnconfinedTestDispatcher()) {
+        val presenter = ReceivedFilePresenter(port, backgroundScope)
+        val download = ActiveTransfer.Download("report.pdf", 10)
+        val upload = ActiveTransfer.Upload("photo.jpg")
+        assertEquals(download, presenter.toastTransfer(download))
+
+        presenter.save()
+        assertNull(presenter.toastTransfer(download))
+        assertNull(presenter.toastTransfer(ActiveTransfer.Zipping("Folder")))
+        assertEquals(upload, presenter.toastTransfer(upload))
+
+        port.gate.complete(null)
+        assertEquals(download, presenter.toastTransfer(download))
+    }
+
+    @Test
+    fun `Cancel in the toast ends the offer whose file it was`() = runTest(UnconfinedTestDispatcher()) {
+        val presenter = ReceivedFilePresenter(port, backgroundScope)
+        presenter.save()
+
+        assertEquals(false, presenter.cancelledFromToast(ActiveTransfer.Upload("photo.jpg")))
+        assertEquals(emptyList<String>(), port.dismissed)
+
+        assertEquals(true, presenter.cancelledFromToast(ActiveTransfer.Download("report.pdf", 10)))
+        assertEquals(1, port.cancels)
+        assertEquals(listOf("o1"), port.dismissed)
+    }
+
+    @Test
+    fun `Cancel in the toast leaves an offer nobody answered`() = runTest(UnconfinedTestDispatcher()) {
+        val presenter = ReceivedFilePresenter(port, backgroundScope)
+
+        assertEquals(false, presenter.cancelledFromToast(ActiveTransfer.Download("other.pdf", 10)))
+        assertEquals(emptyList<String>(), port.dismissed)
+    }
+
+    @Test
     fun `a second Save while one is fetching does nothing`() = runTest(UnconfinedTestDispatcher()) {
         val presenter = ReceivedFilePresenter(port, backgroundScope)
         presenter.save()
