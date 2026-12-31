@@ -15,6 +15,6 @@ internal fun rememberPlainBrowsing(active: ActiveSession): PlainBrowsing {
     return remember(active) {
         val preferences = context.getSharedPreferences("peering_files", Context.MODE_PRIVATE)
         val memory = FolderMemory(PreferencesKeyValueStore(preferences, context.preferenceWrites()))
-        PlainBrowsing({ (active.controller.state.value.phase as? SessionPhase.Ready)?.hostName }, memory)
+        PlainBrowsing({ (active.controller.state.value.phase as? SessionPhase.Ready)?.hostId }, memory)
     }
 }

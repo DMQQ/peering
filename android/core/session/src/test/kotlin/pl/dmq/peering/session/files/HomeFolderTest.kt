@@ -51,11 +51,11 @@ class HomeFolderTest {
                 values[key] = value
             }
         })
-        memory.remember("$floor/Work", "Studio")
-        memory.remember("relative", "Studio")
-        assertEquals("$floor/Work", memory.folder("Studio"))
-        assertNull(memory.folder("Laptop"))
-        memory.forget("Studio")
-        assertNull(memory.folder("Studio"))
+        memory.remember("$floor/Work", "mac-studio")
+        memory.remember("relative", "mac-studio")
+        assertEquals("$floor/Work", memory.folder("mac-studio"))
+        assertNull(memory.folder("mac-laptop"))
+        memory.forget("mac-studio")
+        assertNull(memory.folder("mac-studio"))
     }
 }

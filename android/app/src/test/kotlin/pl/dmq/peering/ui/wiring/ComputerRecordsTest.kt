@@ -82,6 +82,7 @@ class ComputerRecordsTest {
         ApplicationUsage(store, hostId).record("app")
         guard.setCap(hostId, "chat", AgentSpendingCap(costUSD = 5.0))
         folders.remember("/work", name)
+        folders.remember("/work", hostId)
     }
 
     /** Every stored key or value that still names [text], so a store left out of the erase is caught once [fill] writes to it. */
@@ -95,7 +96,7 @@ class ComputerRecordsTest {
         lastActivity.save(LastActivity(LastActivity.Kind.Chat, "chat", "mac-gone", "t", 1))
         resume.opened("mac-gone")
         val keptBefore = traces("mac-kept")
-        assertTrue(traces("mac-gone").size >= 15)
+        assertTrue(traces("mac-gone").size >= 16)
 
         records.erase("mac-gone")
 
@@ -108,7 +109,7 @@ class ComputerRecordsTest {
         assertEquals(keptBefore, traces("mac-kept"))
         assertEquals("secret", passwords.password("mac-kept"))
         assertNotNull(wallpaperFiles.read("mac-kept"))
-        assertEquals("/work", folders.folder("Laptop"))
+        assertEquals("/work", folders.folder("mac-kept"))
     }
 
     @Test

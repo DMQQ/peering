@@ -43,7 +43,8 @@ internal class ComputerRecords(
         val sharedNames = pins.hostIds().filter { it != hostId }.mapNotNull { names.known.value[it]?.name }
         if (sessions.records.value.maxByOrNull { it.startedAt }?.hostId == hostId) clearRoutines()
 
-        // Folders are kept under the name the computer gives itself.
+        folders.forget(hostId)
+        // Earlier builds kept the Files folder under the name.
         if (name != null && name !in sharedNames) folders.forget(name)
         passwords.forget(hostId)
         addresses.forEach { it.forget(hostId) }

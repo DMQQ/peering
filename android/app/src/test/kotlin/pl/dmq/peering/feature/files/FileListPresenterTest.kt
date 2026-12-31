@@ -133,7 +133,7 @@ class FileListPresenterTest {
     }
 
     private fun plain(port: FakeFileBrowsingPort, memory: FolderMemory) =
-        FileListPresenter(port, CoroutineScope(UnconfinedTestDispatcher()), PlainBrowsing({ "Studio" }, memory))
+        FileListPresenter(port, CoroutineScope(UnconfinedTestDispatcher()), PlainBrowsing({ "mac-studio" }, memory))
 
     @Test
     fun aNewFolderClearsTheSearchAndTheFiltersButKeepsTheOrder() = runTest {
@@ -189,11 +189,11 @@ class FileListPresenterTest {
     @Test
     fun aRememberedFolderThatCannotBeListedIsForgottenForHome() = runTest {
         val memory = FolderMemory(MapStore())
-        memory.remember("/Users/me/Gone", "Studio")
+        memory.remember("/Users/me/Gone", "mac-studio")
         val port = FakeFileBrowsingPort()
         plain(port, memory).start()
         port.browser.value = FileBrowserState(browseFailure = "No such folder")
         assertEquals(listOf("open:/Users/me/Gone", "list:null"), port.calls)
-        assertEquals(null, memory.folder("Studio"))
+        assertEquals(null, memory.folder("mac-studio"))
     }
 }
