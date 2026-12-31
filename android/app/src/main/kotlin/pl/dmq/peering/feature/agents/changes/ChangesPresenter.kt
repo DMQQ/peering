@@ -154,7 +154,7 @@ class ChangesPresenter(
             entries = overview.entries.map { row(it, written) },
             added = overview.added,
             removed = overview.removed,
-            waiting = report == null && overview.entries.isEmpty() && overview.hiddenCount == 0,
+            waiting = overview.isAwaitingReport,
             message = report?.message,
             truncated = report?.truncated == true,
             canCommit = report?.isRepository == true,

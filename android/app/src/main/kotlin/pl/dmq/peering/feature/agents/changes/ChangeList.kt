@@ -39,11 +39,12 @@ import pl.dmq.peering.wire.AgentChangeKind
 @Composable
 internal fun ChangeList(ui: ChangesUi, changes: ChangesPresenter, onOpen: (String) -> Unit, onFilters: () -> Unit, modifier: Modifier) {
     LazyColumn(modifier, contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp)) {
-        item(key = "summary") { Summary(ui) }
+        // No count, and no "No changes", before the computer has said which.
         if (ui.waiting) {
             item(key = "waiting") { Waiting() }
             return@LazyColumn
         }
+        item(key = "summary") { Summary(ui) }
         if (ui.hidden > 0) item(key = "hidden") { HiddenByFiltersRow(ui.hidden, onFilters) }
         item(key = "mode") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

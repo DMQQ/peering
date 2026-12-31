@@ -78,6 +78,8 @@ data class ChangeOverview(
     val tree: ChangeTree,
     /** Changed files the filter took out, before the search narrowed anything. */
     val hiddenCount: Int,
+    /** The computer has not answered and the transcript names no edit either, so there is nothing to count yet. */
+    val isAwaitingReport: Boolean,
 ) {
     val added: Int get() = entries.sumOf { it.added }
     val removed: Int get() = entries.sumOf { it.removed }
@@ -90,7 +92,12 @@ data class ChangeOverview(
             val changed = all.map { it.path }.toSet()
             val unchanged = report?.paths.orEmpty()
                 .filter { it !in changed && filter.showsUnchanged(it) && ReviewFilter.matches(it, search) }
-            return ChangeOverview(entries, ChangeTree(unchanged, entries.map { it.path }.toSet()), all.size - allowed.size)
+            return ChangeOverview(
+                entries,
+                ChangeTree(unchanged, entries.map { it.path }.toSet()),
+                all.size - allowed.size,
+                isAwaitingReport = report == null && all.isEmpty(),
+            )
         }
     }
 }
