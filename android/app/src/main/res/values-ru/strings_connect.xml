@@ -11,6 +11,7 @@
     <string name="gate_yours_to_keep">Навсегда ваш</string>
     <string name="gate_start_trial">Начать бесплатно, дней: %1$d</string>
     <string name="gate_one_payment">Один платёж. Без продления.</string>
+    <string name="gate_one_payment_term">Один платёж</string>
     <string name="gate_then_monthly">Затем %1$s в месяц до отмены.</string>
     <string name="gate_renews">Продлевается ежемесячно. Отмена в любое время.</string>
     <string name="gate_benefit_network">Доступ к Mac из любой сети без дневного лимита</string>

@@ -51,8 +51,8 @@ internal fun PaywallHero(isCard: Boolean, modifier: Modifier = Modifier) {
 /** The reason as the title, one sentence under it, and the allowance bar when time is running low. */
 @Composable
 internal fun PaywallHeading(reason: PaywallReason, trialDays: Int?, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(paywallTitle(reason, trialDays).resolve(), style = PeeringText.display(size = 34f, tracking = -1.2f), color = PeeringColors.ink)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(paywallTitle(reason, trialDays).resolve(), style = PeeringText.display(size = 30f, tracking = -1f), color = PeeringColors.ink)
         Text(detailText(reason, trialDays), style = PeeringText.subheadline, color = PeeringColors.muted)
         if (reason is PaywallReason.RunningLow) RemainingMeter(runningLowFraction(reason.remainingSeconds, FREE_DAILY_RELAY_SECONDS))
     }

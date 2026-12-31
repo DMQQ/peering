@@ -11,6 +11,7 @@
     <string name="gate_yours_to_keep">Gehört dir für immer</string>
     <string name="gate_start_trial">%1$d Tage kostenlos testen</string>
     <string name="gate_one_payment">Eine Zahlung. Keine Verlängerung.</string>
+    <string name="gate_one_payment_term">Einmalzahlung</string>
     <string name="gate_then_monthly">Danach %1$s im Monat, bis du kündigst.</string>
     <string name="gate_renews">Verlängert sich monatlich. Jederzeit kündbar.</string>
     <string name="gate_benefit_network">Erreiche deinen Mac aus jedem Netzwerk, ohne Tageslimit</string>

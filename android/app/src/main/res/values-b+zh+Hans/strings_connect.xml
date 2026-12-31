@@ -11,6 +11,7 @@
     <string name="gate_yours_to_keep">永久拥有</string>
     <string name="gate_start_trial">开始 %1$d 天免费试用</string>
     <string name="gate_one_payment">一次付款，不会续订。</string>
+    <string name="gate_one_payment_term">一次付款</string>
     <string name="gate_then_monthly">之后每月 %1$s，直到取消。</string>
     <string name="gate_renews">按月自动续订，可随时取消。</string>
     <string name="gate_benefit_network">从任意网络访问你的 Mac，每日无限制</string>

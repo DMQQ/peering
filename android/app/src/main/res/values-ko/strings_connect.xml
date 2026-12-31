@@ -11,6 +11,7 @@
     <string name="gate_yours_to_keep">평생 소장</string>
     <string name="gate_start_trial">%1$d일 무료 체험 시작</string>
     <string name="gate_one_payment">한 번만 결제합니다. 갱신되지 않습니다.</string>
+    <string name="gate_one_payment_term">한 번 결제</string>
     <string name="gate_then_monthly">이후 해지할 때까지 월 %1$s입니다.</string>
     <string name="gate_renews">매월 갱신됩니다. 언제든 해지할 수 있습니다.</string>
     <string name="gate_benefit_network">어느 네트워크에서든 Mac에 연결, 하루 제한 없음</string>

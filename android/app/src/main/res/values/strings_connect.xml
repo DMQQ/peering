@@ -11,6 +11,7 @@
     <string name="gate_yours_to_keep">Yours to keep</string>
     <string name="gate_start_trial">Start %1$d-day free trial</string>
     <string name="gate_one_payment">One payment. It does not renew.</string>
+    <string name="gate_one_payment_term">One payment</string>
     <string name="gate_then_monthly">Then %1$s a month, until you cancel.</string>
     <string name="gate_renews">Renews every month. Cancel any time.</string>
     <string name="gate_benefit_network">Reach your Mac from any network, with no daily limit</string>

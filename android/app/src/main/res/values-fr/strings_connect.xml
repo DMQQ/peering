@@ -11,6 +11,7 @@
     <string name="gate_yours_to_keep">À vous pour toujours</string>
     <string name="gate_start_trial">Commencer l’essai gratuit de %1$d jours</string>
     <string name="gate_one_payment">Un seul paiement. Sans renouvellement.</string>
+    <string name="gate_one_payment_term">Un seul paiement</string>
     <string name="gate_then_monthly">Puis %1$s par mois, jusqu’à résiliation.</string>
     <string name="gate_renews">Renouvelé chaque mois. Résiliable à tout moment.</string>
     <string name="gate_benefit_network">Accédez à votre Mac depuis n’importe quel réseau, sans limite quotidienne</string>

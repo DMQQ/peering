@@ -66,7 +66,7 @@ class PaywallPresenter(
         val current = model.value
         if (!current.canBuy) return
         val product = current.products.firstOrNull { it.offer == current.selected } ?: return
-        model.update { it.copy(purchase = PurchaseState.PURCHASING) }
+        model.update { it.copy(purchase = PurchaseState.PURCHASING, restore = RestoreState.IDLE) }
         scope.launch {
             val outcome = billing.purchase(product.productID)
             model.update {
@@ -79,8 +79,8 @@ class PaywallPresenter(
     }
 
     fun restore() {
-        if (model.value.restore == RestoreState.RESTORING) return
-        model.update { it.copy(restore = RestoreState.RESTORING) }
+        if (!model.value.canRestore) return
+        model.update { it.copy(restore = RestoreState.RESTORING, purchase = if (it.purchase == PurchaseState.AWAITING_APPROVAL) it.purchase else PurchaseState.IDLE) }
         scope.launch {
             val outcome = billing.restore()
             model.update {

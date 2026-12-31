@@ -85,6 +85,30 @@ class PaywallPresenterTest {
         assertTrue(failed.ui.value.canBuy)
     }
 
+    /** Only one note is shown over the button, so an earlier answer must not outlive the next try. */
+    @Test
+    fun aNewTryClearsWhatTheLastOneCameTo() = runTest {
+        val billing = FakePaywallBilling(purchaseOutcome = PurchaseOutcome.FAILED, restoreOutcome = RestoreOutcome.NOTHING_TO_RESTORE)
+        val presenter = presenter(billing)
+        presenter.buy()
+        presenter.restore()
+        assertEquals(PurchaseState.IDLE, presenter.ui.value.purchase)
+        assertEquals(RestoreState.NOTHING_TO_RESTORE, presenter.ui.value.restore)
+
+        billing.purchaseOutcome = PurchaseOutcome.CANCELLED
+        presenter.buy()
+        assertEquals(PurchaseState.CANCELLED, presenter.ui.value.purchase)
+        assertEquals(RestoreState.IDLE, presenter.ui.value.restore)
+    }
+
+    @Test
+    fun aRestoreLeavesAPurchaseThatIsWaitingForApproval() = runTest {
+        val presenter = presenter(FakePaywallBilling(purchaseOutcome = PurchaseOutcome.PENDING, restoreOutcome = RestoreOutcome.NOTHING_TO_RESTORE))
+        presenter.buy()
+        presenter.restore()
+        assertEquals(PurchaseState.AWAITING_APPROVAL, presenter.ui.value.purchase)
+    }
+
     @Test
     fun aRestoreThatFindsAPurchaseUnlocksTheRelay() = runTest {
         val presenter = presenter(FakePaywallBilling(restoreOutcome = RestoreOutcome.RESTORED))

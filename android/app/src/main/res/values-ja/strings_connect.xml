@@ -11,6 +11,7 @@
     <string name="gate_yours_to_keep">買い切り</string>
     <string name="gate_start_trial">%1$d 日間の無料体験を始める</string>
     <string name="gate_one_payment">お支払いは一度だけ。自動更新はありません。</string>
+    <string name="gate_one_payment_term">一度だけのお支払い</string>
     <string name="gate_then_monthly">その後は解約するまで月額 %1$s です。</string>
     <string name="gate_renews">毎月自動更新。いつでも解約できます。</string>
     <string name="gate_benefit_network">どのネットワークからでもMacに接続、1日の上限なし</string>

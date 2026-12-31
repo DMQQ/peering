@@ -32,7 +32,11 @@ data class PaywallUi(
     /** Null when there is no free trial or this account has used it. */
     val freeTrialDays: Int? get() = products.firstOrNull { it.offer == PlanOffer.MONTHLY }?.freeTrialDays
 
-    val canBuy: Boolean get() = !entitled && selected != null && purchase != PurchaseState.PURCHASING
+    val canBuy: Boolean get() = !entitled && selected != null && !isAskingStore
+
+    val canRestore: Boolean get() = !isAskingStore
+
+    private val isAskingStore: Boolean get() = purchase == PurchaseState.PURCHASING || restore == RestoreState.RESTORING
 }
 
 /** Why the paywall was opened. The copy for each is chosen by the screen. */
