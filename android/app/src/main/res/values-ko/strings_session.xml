@@ -35,6 +35,7 @@
     <string name="dock_return">리턴</string>
     <string name="dock_close_panel">패널 닫기</string>
     <string name="dock_bring_up">앞으로 가져오기</string>
+    <string name="dock_back_to_desktop">데스크탑으로 돌아가기</string>
     <string name="dock_no_windows">열린 윈도우 없음</string>
     <string name="dock_close_all_windows">모든 윈도우 닫기</string>
     <string name="dock_quit_app">앱 종료</string>

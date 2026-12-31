@@ -35,6 +35,7 @@
     <string name="dock_return">Retour</string>
     <string name="dock_close_panel">Fermer le panneau</string>
     <string name="dock_bring_up">Mettre au premier plan</string>
+    <string name="dock_back_to_desktop">Revenir au bureau</string>
     <string name="dock_no_windows">Aucune fenêtre ouverte</string>
     <string name="dock_close_all_windows">Fermer toutes les fenêtres</string>
     <string name="dock_quit_app">Quitter l\'app</string>

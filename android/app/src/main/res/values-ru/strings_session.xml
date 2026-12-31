@@ -35,6 +35,7 @@
     <string name="dock_return">Ввод</string>
     <string name="dock_close_panel">Закрыть панель</string>
     <string name="dock_bring_up">На передний план</string>
+    <string name="dock_back_to_desktop">Вернуться на рабочий стол</string>
     <string name="dock_no_windows">Нет открытых окон</string>
     <string name="dock_close_all_windows">Закрыть все окна</string>
     <string name="dock_quit_app">Завершить приложение</string>

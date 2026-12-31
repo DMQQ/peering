@@ -39,6 +39,7 @@ import pl.dmq.peering.feature.remote.caret.reportsTypingCanvas
 import pl.dmq.peering.feature.remote.dictation.rememberVoiceDictation
 import pl.dmq.peering.feature.remote.notice.SessionNotices
 import pl.dmq.peering.feature.remote.dock.ApplicationLauncher
+import pl.dmq.peering.feature.remote.dock.CentredWindowPicker
 import pl.dmq.peering.feature.remote.dock.DockApps
 import pl.dmq.peering.feature.remote.dock.LocalDockApps
 import pl.dmq.peering.feature.remote.search.SearchOverlay
@@ -134,6 +135,7 @@ fun RemoteRoute(model: RemoteModel) {
             CaretFollowEffects(canvas, typingArea, state.hostField?.state?.caret, conditions)
             SessionTour(tour, anchors, tourReady, landscape)
             SearchOverlay(model, state, screen, actions, presenters.sources)
+            CentredWindowPicker(presenters.dockApps, ready = state.hostName != null)
             RemoteDialogs(model, screen, actions, customMacros, lastHostName)
         }
     }

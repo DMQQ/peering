@@ -157,6 +157,11 @@ data class CaptureCatalog(
         return standsAlone && (displays + applications + windows).none { it.id == sourceId }
     }
 
+    fun windowsOf(bundleIdentifier: String): List<CaptureSourceDescriptor> = windows.filter { it.bundleIdentifier == bundleIdentifier }
+
+    /** Raising such an app leaves it to the computer which window the picture lands on, so the person is asked. */
+    fun offersWindowChoice(bundleIdentifier: String): Boolean = windowsOf(bundleIdentifier).size > 1
+
     fun toJson(): String = WireJson.encodeToString(CaptureCatalog.serializer(), this)
 
     companion object {

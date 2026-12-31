@@ -4,6 +4,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import pl.dmq.peering.session.screen.dock.ApplicationUsage
@@ -164,4 +165,42 @@ class DockAppsTest {
     private fun DockApps.apps(perPage: Int): List<DockApp> = pages(perPage + 2, emptyList()).firstOrNull().orEmpty()
 
     private fun DockApps.first(bundleIdentifier: String): DockApp = apps(8).first { it.bundleIdentifier == bundleIdentifier }
+
+    @Test
+    fun anAppWithTwoWindowsIsAskedAboutAndOneWithOneIsNot() {
+        val apps = dock()
+
+        assertTrue(apps.askWhichWindow("com.apple.Safari"))
+        assertEquals("com.apple.Safari", apps.windowQuestion()?.bundleIdentifier)
+
+        apps.dropWindowQuestion()
+        assertNull(apps.windowQuestion())
+
+        state = state.copy(catalog = catalog.copy(windows = safariWindows.take(1)))
+        assertFalse(apps.askWhichWindow("com.apple.Safari"))
+        assertNull(apps.windowQuestion())
+    }
+
+    @Test
+    fun theQuestionGoesAwayWithTheAppsLastWindow() {
+        val apps = dock()
+        apps.askWhichWindow("com.apple.Safari")
+
+        state = state.copy(catalog = catalog.copy(applications = emptyList(), windows = emptyList()))
+
+        assertNull(apps.windowQuestion())
+    }
+
+    @Test
+    fun theCardOfTheAppInViewLeadsBackToTheDesktop() {
+        val safari = DockApp("com.apple.Safari", "Safari", null, isRunning = true)
+        val apps = dock()
+        state = state.copy(chosenSource = display.source)
+        assertFalse(AppActionKind.BACK_TO_DESKTOP in apps.cardActions(safari))
+
+        state = state.copy(chosenSource = safariWindows[0].source)
+        assertEquals(AppActionKind.BACK_TO_DESKTOP, apps.cardActions(safari).first())
+        apps.perform(safari, AppActionKind.BACK_TO_DESKTOP)
+        assertEquals(listOf(SetCaptureSource(display.source)), sink.sent)
+    }
 }

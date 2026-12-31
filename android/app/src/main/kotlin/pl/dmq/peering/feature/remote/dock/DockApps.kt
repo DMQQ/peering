@@ -1,5 +1,8 @@
 package pl.dmq.peering.feature.remote.dock
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import kotlinx.coroutines.flow.StateFlow
 import pl.dmq.peering.feature.remote.CommandSink
 import pl.dmq.peering.feature.remote.RemoteUiState
@@ -83,7 +86,7 @@ class DockApps(
 
     /** A second tap on the app already in view gives the whole screen back: a single app's window is hard to get out of otherwise. */
     fun tap(app: DockApp) {
-        val display = state().catalog?.displays?.firstOrNull()
+        val display = mainDisplay()
         if (isInView(app) && display != null) sink.send(SetCaptureSource(display.source)) else open(app)
     }
 
@@ -91,8 +94,38 @@ class DockApps(
     fun running(): List<DockApp> = state().catalog?.applications.orEmpty()
         .mapNotNull { source -> source.bundleIdentifier?.let { DockApp(it, source.title, source.iconPNGData, isRunning = true) } }
 
-    fun windows(app: DockApp): List<CaptureSourceDescriptor> =
-        state().catalog?.windows.orEmpty().filter { it.bundleIdentifier == app.bundleIdentifier }
+    fun windows(app: DockApp): List<CaptureSourceDescriptor> = state().catalog?.windowsOf(app.bundleIdentifier).orEmpty()
+
+    fun offersWindowChoice(app: DockApp): Boolean = state().catalog?.offersWindowChoice(app.bundleIdentifier) == true
+
+    /** The app picked away from the dock whose windows the middle of the screen asks about. */
+    private var asked by mutableStateOf<String?>(null)
+
+    /** Puts the question up and says so, when the app has more than one window. */
+    fun askWhichWindow(bundleIdentifier: String): Boolean {
+        if (state().catalog?.offersWindowChoice(bundleIdentifier) != true) return false
+        asked = bundleIdentifier
+        return true
+    }
+
+    fun dropWindowQuestion() {
+        asked = null
+    }
+
+    /** The app asked about, or null when nothing is or its last window has closed. */
+    fun windowQuestion(): DockApp? {
+        val bundle = asked ?: return null
+        val catalog = state().catalog ?: return null
+        val window = catalog.windowsOf(bundle).firstOrNull() ?: return null
+        val running = catalog.applications.firstOrNull { it.bundleIdentifier == bundle }
+        return DockApp(bundle, running?.title ?: window.subtitle ?: window.title, running?.iconPNGData ?: window.iconPNGData, isRunning = true)
+    }
+
+    /** What the card offers: [actions], and the way back for the app in view, whose own icon now asks for a window. */
+    fun cardActions(app: DockApp): List<AppActionKind> =
+        listOfNotNull(AppActionKind.BACK_TO_DESKTOP.takeIf { isInView(app) && mainDisplay() != null }) + actions(app)
+
+    private fun mainDisplay(): CaptureSourceDescriptor? = state().catalog?.displays?.firstOrNull()
 
     fun actions(app: DockApp): List<AppActionKind> {
         val features = state().sourcesFeatures
@@ -101,6 +134,7 @@ class DockApps(
 
     fun perform(app: DockApp, action: AppActionKind) {
         when (action) {
+            AppActionKind.BACK_TO_DESKTOP -> mainDisplay()?.let(::show)
             AppActionKind.BRING_UP -> bringUp(app)
             AppActionKind.OPEN -> open(app)
             AppActionKind.NEW_WINDOW -> sink.send(OpenNewWindow(app.bundleIdentifier))

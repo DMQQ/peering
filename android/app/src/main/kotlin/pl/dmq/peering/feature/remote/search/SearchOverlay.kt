@@ -38,6 +38,7 @@ import pl.dmq.peering.feature.remote.RemoteModel
 import pl.dmq.peering.feature.remote.RemoteUiState
 import pl.dmq.peering.feature.remote.SessionScreenState
 import pl.dmq.peering.feature.remote.SourcesPresenter
+import pl.dmq.peering.feature.remote.dock.LocalDockApps
 
 /** The search card over the session, and the note about what a pick is still opening. */
 @Composable
@@ -49,7 +50,10 @@ internal fun SearchOverlay(
     sources: SourcesPresenter,
 ) {
     val port = LocalSessionSearch.current
-    val performer = remember(model, actions, sources, port) { SearchPerformer(model, sources, actions, screen, port) }
+    val apps = LocalDockApps.current
+    val performer = remember(model, actions, sources, port, apps) {
+        SearchPerformer(model, sources, actions, screen, port) { apps?.askWhichWindow(it) == true }
+    }
     var opening by remember { mutableStateOf<Opening?>(null) }
     LaunchedEffect(state.hostName == null) { if (state.hostName == null) screen.closeSearch() }
     if (screen.searchShown) BackHandler(onBack = screen::closeSearch)

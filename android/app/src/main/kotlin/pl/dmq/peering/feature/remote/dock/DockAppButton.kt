@@ -54,8 +54,8 @@ private val IconSize = 40.dp
 
 /**
  * One of the Mac's apps in the dock: its icon with a dot under it while it runs, a ring while it is the picture, and a
- * spinner over it until the Mac has it in view. A tap opens it, or gives the whole screen back when it is already in view;
- * a hold opens its card, and the same finger can slide into the card and lift on what it wants.
+ * spinner over it until the Mac has it in view. A tap opens it, or gives the whole screen back when it is already in view,
+ * and asks which window when it has several; a hold opens its card, and the same finger can slide into the card and lift on what it wants.
  */
 @Composable
 internal fun DockAppButton(apps: DockApps, app: DockApp, card: DockCardState, modifier: Modifier = Modifier) {
@@ -69,16 +69,17 @@ internal fun DockAppButton(apps: DockApps, app: DockApp, card: DockCardState, mo
         app.isRunning -> stringResource(R.string.dock_app_is_open)
         else -> null
     }
+    val pick = { anchor: Float -> if (apps.offersWindowChoice(app)) card.show(app.bundleIdentifier, anchor) else apps.tap(app) }
     val windowsLabel = stringResource(R.string.dock_app_windows)
     Box(
         modifier
-            .holdForCard(app, card, haptics, enabled = !launching || inView) { apps.tap(app) }
+            .holdForCard(app, card, haptics, enabled = !launching || inView, onTap = pick)
             .semantics {
                 role = Role.Button
                 selected = inView
                 contentDescription = app.title
                 state?.let { stateDescription = it }
-                onClick { apps.tap(app); true }
+                onClick { pick(card.anchorX); true }
                 onLongClick(windowsLabel) { card.show(app.bundleIdentifier, card.anchorX); true }
             },
         contentAlignment = Alignment.Center,
@@ -96,9 +97,11 @@ internal fun DockAppButton(apps: DockApps, app: DockApp, card: DockCardState, mo
     }
 }
 
+private fun LayoutCoordinates.middleX(): Float = positionInRoot().x + size.width / 2f
+
 /** A tap, or a hold that opens the card and then reports where the finger goes until it lifts. */
 @Composable
-private fun Modifier.holdForCard(app: DockApp, card: DockCardState, haptics: HapticFeedback, enabled: Boolean, onTap: () -> Unit): Modifier {
+private fun Modifier.holdForCard(app: DockApp, card: DockCardState, haptics: HapticFeedback, enabled: Boolean, onTap: (anchor: Float) -> Unit): Modifier {
     var placed by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val tap by rememberUpdatedState(onTap)
     val enabledNow by rememberUpdatedState(enabled)
@@ -118,13 +121,13 @@ private fun Modifier.holdForCard(app: DockApp, card: DockCardState, haptics: Hap
             if (early != null) {
                 if (early && enabledNow) {
                     haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    tap()
+                    placed?.let { tap(it.middleX()) }
                 }
                 return@awaitEachGesture
             }
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             val at = placed ?: return@awaitEachGesture
-            card.show(app.bundleIdentifier, at.positionInRoot().x + at.size.width / 2f)
+            card.show(app.bundleIdentifier, at.middleX())
             var slid = false
             while (true) {
                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break

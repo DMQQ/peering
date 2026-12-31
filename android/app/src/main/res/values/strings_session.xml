@@ -35,6 +35,7 @@
     <string name="dock_return">Return</string>
     <string name="dock_close_panel">Close panel</string>
     <string name="dock_bring_up">Bring up</string>
+    <string name="dock_back_to_desktop">Back to desktop</string>
     <string name="dock_no_windows">No open windows</string>
     <string name="dock_close_all_windows">Close all windows</string>
     <string name="dock_quit_app">Quit app</string>

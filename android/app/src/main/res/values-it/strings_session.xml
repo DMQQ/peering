@@ -35,6 +35,7 @@
     <string name="dock_return">Invio</string>
     <string name="dock_close_panel">Chiudi pannello</string>
     <string name="dock_bring_up">Porta in primo piano</string>
+    <string name="dock_back_to_desktop">Torna alla scrivania</string>
     <string name="dock_no_windows">Nessuna finestra aperta</string>
     <string name="dock_close_all_windows">Chiudi tutte le finestre</string>
     <string name="dock_quit_app">Esci dall\'app</string>

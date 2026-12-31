@@ -35,6 +35,7 @@
     <string name="dock_return">Return</string>
     <string name="dock_close_panel">Fechar painel</string>
     <string name="dock_bring_up">Trazer para a frente</string>
+    <string name="dock_back_to_desktop">Voltar à mesa</string>
     <string name="dock_no_windows">Nenhuma janela aberta</string>
     <string name="dock_close_all_windows">Fechar todas as janelas</string>
     <string name="dock_quit_app">Encerrar app</string>

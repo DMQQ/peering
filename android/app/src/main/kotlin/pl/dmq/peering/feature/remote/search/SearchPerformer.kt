@@ -22,6 +22,8 @@ internal class SearchPerformer(
     private val actions: RemoteActions,
     private val screen: SessionScreenState,
     private val port: SessionSearchPort?,
+    /** Asks which window of an app to show, and says whether it did: true when it has more than one. */
+    private val askWhichWindow: (bundleIdentifier: String) -> Boolean,
 ) {
     /** Returns what the "Opening" note waits for, or null for a pick that shows at once. */
     fun perform(entry: SearchEntry): SearchOpening? {
@@ -50,7 +52,9 @@ internal class SearchPerformer(
         return launch(entry, bundle)
     }
 
-    private fun launch(entry: SearchEntry, bundleIdentifier: String): SearchOpening {
+    private fun launch(entry: SearchEntry, bundleIdentifier: String): SearchOpening? {
+        // A pick that asks which window has nothing to wait for yet.
+        if (askWhichWindow(bundleIdentifier)) return null
         sources.launch(InstalledApplication(bundleIdentifier, entry.item.title, entry.iconData), shownApplication())
         return SearchOpening.Application(bundleIdentifier)
     }

@@ -35,6 +35,7 @@
     <string name="dock_return">リターン</string>
     <string name="dock_close_panel">パネルを閉じる</string>
     <string name="dock_bring_up">手前に表示</string>
+    <string name="dock_back_to_desktop">デスクトップに戻る</string>
     <string name="dock_no_windows">開いているウインドウはありません</string>
     <string name="dock_close_all_windows">すべてのウインドウを閉じる</string>
     <string name="dock_quit_app">アプリを終了</string>

@@ -62,7 +62,7 @@ private fun TrayIcon(apps: DockApps, app: DockApp) {
     Box(
         Modifier
             .padding(2.dp)
-            .combinedClickable(onClick = { apps.tap(app) }, onLongClick = { menu = true })
+            .combinedClickable(onClick = { if (!apps.askWhichWindow(app.bundleIdentifier)) apps.tap(app) }, onLongClick = { menu = true })
             .semantics { contentDescription = app.title },
         contentAlignment = Alignment.Center,
     ) {
