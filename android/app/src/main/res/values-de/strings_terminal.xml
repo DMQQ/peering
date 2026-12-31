@@ -97,6 +97,8 @@
     <string name="terminal_launch_last_used">Zuletzt verwendet %1$s</string>
     <string name="terminal_launch_history">Verlauf</string>
     <string name="terminal_launch_clear">Verlauf löschen</string>
+    <string name="terminal_launch_clear_title">Terminalverlauf löschen?</string>
+    <string name="terminal_launch_clear_text">Dieses Telefon vergisst, welche Agenten du hier wann gestartet hast. Auf deinem Computer wird nichts geändert.</string>
     <string name="terminal_age_now">gerade eben</string>
     <string name="terminal_age_yesterday">gestern</string>
     <string name="terminal_age_last_week">letzte Woche</string>

@@ -97,6 +97,8 @@
     <string name="terminal_launch_last_used">最終使用 %1$s</string>
     <string name="terminal_launch_history">履歴</string>
     <string name="terminal_launch_clear">履歴を消去</string>
+    <string name="terminal_launch_clear_title">ターミナルの履歴を消去しますか？</string>
+    <string name="terminal_launch_clear_text">ここで起動したエージェントとその日時がこのスマートフォンから消去されます。コンピュータ上では何も変わりません。</string>
     <string name="terminal_age_now">たった今</string>
     <string name="terminal_age_yesterday">昨日</string>
     <string name="terminal_age_last_week">先週</string>

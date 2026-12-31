@@ -97,6 +97,8 @@
     <string name="terminal_launch_last_used">마지막 사용 %1$s</string>
     <string name="terminal_launch_history">기록</string>
     <string name="terminal_launch_clear">기록 지우기</string>
+    <string name="terminal_launch_clear_title">터미널 기록을 지울까요?</string>
+    <string name="terminal_launch_clear_text">여기서 시작한 에이전트와 시작한 시간이 이 휴대폰에서 지워집니다. 컴퓨터에서는 아무것도 바뀌지 않습니다.</string>
     <string name="terminal_age_now">방금</string>
     <string name="terminal_age_yesterday">어제</string>
     <string name="terminal_age_last_week">지난주</string>

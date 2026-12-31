@@ -19,6 +19,7 @@ import pl.dmq.peering.ui.kit.ControlLink
 import pl.dmq.peering.ui.kit.ControlToggle
 import pl.dmq.peering.ui.kit.ControlsCard
 import pl.dmq.peering.ui.kit.ControlsDivider
+import pl.dmq.peering.ui.kit.PeeringAlert
 import pl.dmq.peering.ui.kit.SessionIcons
 import pl.dmq.peering.ui.kit.TitleBarScreen
 import pl.dmq.peering.ui.kit.cardBackground
@@ -38,6 +39,7 @@ internal fun DockEditorScreen(
     modifier: Modifier = Modifier,
 ) {
     var addsShortcut by rememberSaveable { mutableStateOf(false) }
+    var asksToReset by rememberSaveable { mutableStateOf(false) }
     TitleBarScreen(stringResource(R.string.dock_editor_title), modifier.peeringBackdrop(), onBack = onBack) {
         DockButtonsCard(layout, onChange) { addsShortcut = true }
         DockAppsCard(layout, hostId, onChange, onChooseApps)
@@ -47,7 +49,21 @@ internal fun DockEditorScreen(
             color = PeeringColors.danger,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 36.dp).fillMaxWidth().cardBackground()
-                .tappable({ onChange { DockLayout() } }).padding(16.dp),
+                .tappable({ asksToReset = true }).padding(16.dp),
+        )
+    }
+    if (asksToReset) {
+        PeeringAlert(
+            title = stringResource(R.string.dock_editor_reset_title),
+            message = stringResource(R.string.dock_editor_reset_text),
+            confirm = stringResource(R.string.dock_editor_reset_confirm),
+            onConfirm = {
+                asksToReset = false
+                onChange { DockLayout() }
+            },
+            cancel = stringResource(R.string.settings_cancel),
+            onCancel = { asksToReset = false },
+            destructive = true,
         )
     }
     if (addsShortcut) {

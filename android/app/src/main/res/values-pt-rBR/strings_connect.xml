@@ -201,6 +201,9 @@
     <string name="settings_ai_setup">Configurar com a sua IA</string>
     <string name="settings_logs_export">Exportar registros</string>
     <string name="settings_logs_clear">Limpar registros</string>
+    <string name="settings_clear">Limpar</string>
+    <string name="settings_logs_clear_title">Limpar os registros?</string>
+    <string name="settings_logs_clear_text">O registro guardado neste dispositivo é apagado. Se você pretende relatar um problema, exporte-o antes.</string>
     <string name="settings_logs_cleared">Limpo</string>
     <string name="settings_logs_failed">Não foi possível gravar o arquivo</string>
     <string name="coach_first_title">Primeira conexão</string>

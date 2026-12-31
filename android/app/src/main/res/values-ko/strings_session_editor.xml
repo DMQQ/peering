@@ -4,6 +4,9 @@
     <string name="dock_editor_buttons">버튼</string>
     <string name="dock_editor_add_shortcut">단축키 추가</string>
     <string name="dock_editor_reset">Dock 재설정</string>
+    <string name="dock_editor_reset_title">Dock을 재설정할까요?</string>
+    <string name="dock_editor_reset_text">버튼 순서, 숨긴 버튼, 단축키, 선택한 앱이 모두 기본값으로 돌아갑니다.</string>
+    <string name="dock_editor_reset_confirm">재설정</string>
     <string name="dock_editor_apps_heading">첫 페이지의 앱</string>
     <string name="dock_editor_app_actions">화면에 있는 앱의 버튼</string>
     <string name="dock_editor_choose_apps">앱 선택</string>

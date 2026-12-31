@@ -201,6 +201,9 @@
     <string name="settings_ai_setup">让你的 AI 助手来设置</string>
     <string name="settings_logs_export">导出日志</string>
     <string name="settings_logs_clear">清除日志</string>
+    <string name="settings_clear">清除</string>
+    <string name="settings_logs_clear_title">清除日志？</string>
+    <string name="settings_logs_clear_text">保存在此设备上的日志将被删除。如果你正要报告问题，请先导出日志。</string>
     <string name="settings_logs_cleared">已清除</string>
     <string name="settings_logs_failed">无法写入文件</string>
     <string name="coach_first_title">首次连接</string>

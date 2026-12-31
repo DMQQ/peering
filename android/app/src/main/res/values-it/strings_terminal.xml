@@ -97,6 +97,8 @@
     <string name="terminal_launch_last_used">Ultimo uso %1$s</string>
     <string name="terminal_launch_history">Cronologia</string>
     <string name="terminal_launch_clear">Cancella cronologia</string>
+    <string name="terminal_launch_clear_title">Cancellare la cronologia dei terminali?</string>
+    <string name="terminal_launch_clear_text">Questo telefono dimentica quali agenti hai avviato qui e quando. Sul tuo computer non cambia nulla.</string>
     <string name="terminal_age_now">proprio ora</string>
     <string name="terminal_age_yesterday">ieri</string>
     <string name="terminal_age_last_week">la settimana scorsa</string>

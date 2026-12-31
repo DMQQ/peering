@@ -201,6 +201,9 @@
     <string name="settings_ai_setup">Configurar con tu IA</string>
     <string name="settings_logs_export">Exportar registros</string>
     <string name="settings_logs_clear">Borrar registros</string>
+    <string name="settings_clear">Borrar</string>
+    <string name="settings_logs_clear_title">¿Borrar los registros?</string>
+    <string name="settings_logs_clear_text">Se elimina el registro guardado en este dispositivo. Si vas a informar de un problema, expórtalo antes.</string>
     <string name="settings_logs_cleared">Borrado</string>
     <string name="settings_logs_failed">No se pudo escribir el archivo</string>
     <string name="coach_first_title">Primera conexión</string>

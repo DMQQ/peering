@@ -201,6 +201,9 @@
     <string name="settings_ai_setup">Настроить с помощью ИИ</string>
     <string name="settings_logs_export">Экспортировать журналы</string>
     <string name="settings_logs_clear">Очистить журналы</string>
+    <string name="settings_clear">Очистить</string>
+    <string name="settings_logs_clear_title">Очистить журналы?</string>
+    <string name="settings_logs_clear_text">Журнал, хранящийся на этом устройстве, будет удалён. Если вы собираетесь сообщить о проблеме, сначала экспортируйте его.</string>
     <string name="settings_logs_cleared">Очищено</string>
     <string name="settings_logs_failed">Не удалось записать файл</string>
     <string name="coach_first_title">Первое подключение</string>

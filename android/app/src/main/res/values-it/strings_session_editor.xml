@@ -4,6 +4,9 @@
     <string name="dock_editor_buttons">Pulsanti</string>
     <string name="dock_editor_add_shortcut">Aggiungi scorciatoia</string>
     <string name="dock_editor_reset">Ripristina il Dock</string>
+    <string name="dock_editor_reset_title">Ripristinare il Dock?</string>
+    <string name="dock_editor_reset_text">L\'ordine dei pulsanti, i pulsanti nascosti, le tue scorciatoie e le app scelte tornano tutti ai valori predefiniti.</string>
+    <string name="dock_editor_reset_confirm">Ripristina</string>
     <string name="dock_editor_apps_heading">App nella prima pagina</string>
     <string name="dock_editor_app_actions">Pulsanti per l’app sullo schermo</string>
     <string name="dock_editor_choose_apps">Scegli le app</string>

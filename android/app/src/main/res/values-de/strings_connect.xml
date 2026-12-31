@@ -201,6 +201,9 @@
     <string name="settings_ai_setup">Mit deiner KI einrichten</string>
     <string name="settings_logs_export">Protokolle exportieren</string>
     <string name="settings_logs_clear">Protokolle löschen</string>
+    <string name="settings_clear">Löschen</string>
+    <string name="settings_logs_clear_title">Protokolle löschen?</string>
+    <string name="settings_logs_clear_text">Das auf diesem Gerät gespeicherte Protokoll wird gelöscht. Wenn du gleich ein Problem melden willst, exportiere es vorher.</string>
     <string name="settings_logs_cleared">Gelöscht</string>
     <string name="settings_logs_failed">Die Datei konnte nicht geschrieben werden</string>
     <string name="coach_first_title">Erste Verbindung</string>

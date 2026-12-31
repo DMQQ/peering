@@ -4,6 +4,9 @@
     <string name="dock_editor_buttons">按钮</string>
     <string name="dock_editor_add_shortcut">添加快捷键</string>
     <string name="dock_editor_reset">重置程序坞</string>
+    <string name="dock_editor_reset_title">重置程序坞？</string>
+    <string name="dock_editor_reset_text">按钮顺序、隐藏的按钮、你的快捷键和所选的 App 都会恢复为默认设置。</string>
+    <string name="dock_editor_reset_confirm">重置</string>
     <string name="dock_editor_apps_heading">第一页的应用</string>
     <string name="dock_editor_app_actions">当前应用的按钮</string>
     <string name="dock_editor_choose_apps">选择应用</string>

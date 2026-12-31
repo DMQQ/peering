@@ -97,6 +97,8 @@
     <string name="terminal_launch_last_used">Dernière utilisation %1$s</string>
     <string name="terminal_launch_history">Historique</string>
     <string name="terminal_launch_clear">Effacer l\'historique</string>
+    <string name="terminal_launch_clear_title">Effacer l\'historique des terminaux ?</string>
+    <string name="terminal_launch_clear_text">Ce téléphone oublie quels agents vous avez lancés ici et quand. Rien ne change sur votre ordinateur.</string>
     <string name="terminal_age_now">à l\'instant</string>
     <string name="terminal_age_yesterday">hier</string>
     <string name="terminal_age_last_week">la semaine dernière</string>

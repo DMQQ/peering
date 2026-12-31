@@ -201,6 +201,9 @@
     <string name="settings_ai_setup">Configurer avec ton IA</string>
     <string name="settings_logs_export">Exporter les journaux</string>
     <string name="settings_logs_clear">Effacer les journaux</string>
+    <string name="settings_clear">Effacer</string>
+    <string name="settings_logs_clear_title">Effacer les journaux ?</string>
+    <string name="settings_logs_clear_text">Le journal conservé sur cet appareil est supprimé. Si vous comptez signaler un problème, exportez-le d\'abord.</string>
     <string name="settings_logs_cleared">Effacé</string>
     <string name="settings_logs_failed">Impossible d’écrire le fichier</string>
     <string name="coach_first_title">Première connexion</string>

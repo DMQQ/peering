@@ -4,6 +4,9 @@
     <string name="dock_editor_buttons">Buttons</string>
     <string name="dock_editor_add_shortcut">Add shortcut</string>
     <string name="dock_editor_reset">Reset dock</string>
+    <string name="dock_editor_reset_title">Reset the dock?</string>
+    <string name="dock_editor_reset_text">The button order, hidden buttons, your shortcuts and the chosen apps all go back to the defaults.</string>
+    <string name="dock_editor_reset_confirm">Reset</string>
     <string name="dock_editor_apps_heading">Apps on the first page</string>
     <string name="dock_editor_app_actions">Buttons for the app on screen</string>
     <string name="dock_editor_choose_apps">Choose apps</string>

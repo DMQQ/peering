@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -23,6 +24,7 @@ import pl.dmq.peering.ui.kit.ControlLink
 import pl.dmq.peering.ui.kit.ControlRow
 import pl.dmq.peering.ui.kit.ControlsCard
 import pl.dmq.peering.ui.kit.ControlsDivider
+import pl.dmq.peering.ui.kit.PeeringAlert
 import pl.dmq.peering.ui.kit.PeeringSpinner
 import pl.dmq.peering.ui.kit.SessionIcons
 import pl.dmq.peering.ui.kit.rowPress
@@ -58,10 +60,11 @@ internal fun HelpCard(actions: SettingsActions, state: SettingsUiState) {
 private enum class LogNote { None, Failed, Cleared }
 
 @Composable
-private fun LogRows(logs: LogActions, header: () -> String) {
+internal fun LogRows(logs: LogActions, header: () -> String) {
     val scope = rememberCoroutineScope()
     var exporting by remember { mutableStateOf(false) }
     var note by remember { mutableStateOf(LogNote.None) }
+    var asksToClear by rememberSaveable { mutableStateOf(false) }
     val export = {
         if (!exporting) {
             exporting = true
@@ -79,9 +82,23 @@ private fun LogRows(logs: LogActions, header: () -> String) {
     ControlRow(
         stringResource(R.string.settings_logs_clear),
         Icons.Outlined.DeleteOutline,
-        Modifier.rowPress { note = if (logs.clear()) LogNote.Cleared else LogNote.Failed },
+        Modifier.rowPress { asksToClear = true },
     ) {
         if (note == LogNote.Cleared) Note(R.string.settings_logs_cleared)
+    }
+    if (asksToClear) {
+        PeeringAlert(
+            title = stringResource(R.string.settings_logs_clear_title),
+            message = stringResource(R.string.settings_logs_clear_text),
+            confirm = stringResource(R.string.settings_clear),
+            onConfirm = {
+                asksToClear = false
+                note = if (logs.clear()) LogNote.Cleared else LogNote.Failed
+            },
+            cancel = stringResource(R.string.settings_cancel),
+            onCancel = { asksToClear = false },
+            destructive = true,
+        )
     }
 }
 

@@ -4,6 +4,9 @@
     <string name="dock_editor_buttons">ボタン</string>
     <string name="dock_editor_add_shortcut">ショートカットを追加</string>
     <string name="dock_editor_reset">Dockをリセット</string>
+    <string name="dock_editor_reset_title">Dockをリセットしますか？</string>
+    <string name="dock_editor_reset_text">ボタンの並び順、非表示のボタン、ショートカット、選択したアプリがすべてデフォルトに戻ります。</string>
+    <string name="dock_editor_reset_confirm">リセット</string>
     <string name="dock_editor_apps_heading">最初のページのアプリ</string>
     <string name="dock_editor_app_actions">画面のアプリ用ボタン</string>
     <string name="dock_editor_choose_apps">アプリを選択</string>

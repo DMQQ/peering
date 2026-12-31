@@ -97,6 +97,8 @@
     <string name="terminal_launch_last_used">上次使用 %1$s</string>
     <string name="terminal_launch_history">历史记录</string>
     <string name="terminal_launch_clear">清除历史记录</string>
+    <string name="terminal_launch_clear_title">清除终端历史记录？</string>
+    <string name="terminal_launch_clear_text">此手机会忘记你在这里启动过哪些智能体以及启动时间。你的电脑上不会有任何更改。</string>
     <string name="terminal_age_now">刚刚</string>
     <string name="terminal_age_yesterday">昨天</string>
     <string name="terminal_age_last_week">上周</string>

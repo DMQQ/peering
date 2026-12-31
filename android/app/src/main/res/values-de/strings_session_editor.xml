@@ -4,6 +4,9 @@
     <string name="dock_editor_buttons">Tasten</string>
     <string name="dock_editor_add_shortcut">Kurzbefehl hinzufügen</string>
     <string name="dock_editor_reset">Dock zurücksetzen</string>
+    <string name="dock_editor_reset_title">Dock zurücksetzen?</string>
+    <string name="dock_editor_reset_text">Die Reihenfolge der Schaltflächen, ausgeblendete Schaltflächen, deine Kurzbefehle und die gewählten Apps werden alle auf die Standardwerte zurückgesetzt.</string>
+    <string name="dock_editor_reset_confirm">Zurücksetzen</string>
     <string name="dock_editor_apps_heading">Apps auf der ersten Seite</string>
     <string name="dock_editor_app_actions">Tasten für die App auf dem Bildschirm</string>
     <string name="dock_editor_choose_apps">Apps wählen</string>

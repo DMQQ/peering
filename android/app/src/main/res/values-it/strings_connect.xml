@@ -201,6 +201,9 @@
     <string name="settings_ai_setup">Configura con la tua IA</string>
     <string name="settings_logs_export">Esporta i log</string>
     <string name="settings_logs_clear">Cancella i log</string>
+    <string name="settings_clear">Cancella</string>
+    <string name="settings_logs_clear_title">Cancellare i log?</string>
+    <string name="settings_logs_clear_text">Il log conservato su questo dispositivo viene eliminato. Se stai per segnalare un problema, esportalo prima.</string>
     <string name="settings_logs_cleared">Cancellati</string>
     <string name="settings_logs_failed">Impossibile scrivere il file</string>
     <string name="coach_first_title">Prima connessione</string>

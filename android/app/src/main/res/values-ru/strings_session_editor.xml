@@ -4,6 +4,9 @@
     <string name="dock_editor_buttons">Кнопки</string>
     <string name="dock_editor_add_shortcut">Добавить сочетание</string>
     <string name="dock_editor_reset">Сбросить Dock</string>
+    <string name="dock_editor_reset_title">Сбросить Dock?</string>
+    <string name="dock_editor_reset_text">Порядок кнопок, скрытые кнопки, ваши сочетания и выбранные программы вернутся к значениям по умолчанию.</string>
+    <string name="dock_editor_reset_confirm">Сбросить</string>
     <string name="dock_editor_apps_heading">Приложения на первой странице</string>
     <string name="dock_editor_app_actions">Кнопки для приложения на экране</string>
     <string name="dock_editor_choose_apps">Выбрать приложения</string>

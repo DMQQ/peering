@@ -97,6 +97,8 @@
     <string name="terminal_launch_last_used">Последний раз: %1$s</string>
     <string name="terminal_launch_history">История</string>
     <string name="terminal_launch_clear">Очистить историю</string>
+    <string name="terminal_launch_clear_title">Очистить историю терминалов?</string>
+    <string name="terminal_launch_clear_text">Этот телефон забудет, какие агенты вы здесь запускали и когда. На компьютере ничего не изменится.</string>
     <string name="terminal_age_now">только что</string>
     <string name="terminal_age_yesterday">Вчера</string>
     <string name="terminal_age_last_week">на прошлой неделе</string>

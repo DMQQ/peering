@@ -97,6 +97,8 @@
     <string name="terminal_launch_last_used">Usado por última vez %1$s</string>
     <string name="terminal_launch_history">Historial</string>
     <string name="terminal_launch_clear">Borrar historial</string>
+    <string name="terminal_launch_clear_title">¿Borrar el historial de terminales?</string>
+    <string name="terminal_launch_clear_text">Este teléfono olvida qué agentes iniciaste aquí y cuándo. En tu ordenador no cambia nada.</string>
     <string name="terminal_age_now">ahora mismo</string>
     <string name="terminal_age_yesterday">ayer</string>
     <string name="terminal_age_last_week">la semana pasada</string>

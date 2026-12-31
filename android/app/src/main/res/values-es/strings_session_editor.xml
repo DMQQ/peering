@@ -4,6 +4,9 @@
     <string name="dock_editor_buttons">Botones</string>
     <string name="dock_editor_add_shortcut">Añadir atajo</string>
     <string name="dock_editor_reset">Restablecer el Dock</string>
+    <string name="dock_editor_reset_title">¿Restablecer el Dock?</string>
+    <string name="dock_editor_reset_text">El orden de los botones, los botones ocultos, tus atajos y las apps elegidas vuelven a los valores predeterminados.</string>
+    <string name="dock_editor_reset_confirm">Restablecer</string>
     <string name="dock_editor_apps_heading">Apps en la primera página</string>
     <string name="dock_editor_app_actions">Botones para la app en pantalla</string>
     <string name="dock_editor_choose_apps">Elegir apps</string>

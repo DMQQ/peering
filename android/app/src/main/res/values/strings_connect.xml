@@ -201,6 +201,9 @@
     <string name="settings_ai_setup">Set up with your AI</string>
     <string name="settings_logs_export">Export logs</string>
     <string name="settings_logs_clear">Clear logs</string>
+    <string name="settings_clear">Clear</string>
+    <string name="settings_logs_clear_title">Clear the logs?</string>
+    <string name="settings_logs_clear_text">The log kept on this device is deleted. If you are about to report a problem, export it first.</string>
     <string name="settings_logs_cleared">Cleared</string>
     <string name="settings_logs_failed">Could not write the file</string>
     <string name="coach_first_title">First connection</string>

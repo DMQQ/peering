@@ -4,6 +4,9 @@
     <string name="dock_editor_buttons">Boutons</string>
     <string name="dock_editor_add_shortcut">Ajouter un raccourci</string>
     <string name="dock_editor_reset">Réinitialiser le Dock</string>
+    <string name="dock_editor_reset_title">Réinitialiser le Dock ?</string>
+    <string name="dock_editor_reset_text">L\'ordre des boutons, les boutons masqués, vos raccourcis et les apps choisies reviennent tous aux réglages par défaut.</string>
+    <string name="dock_editor_reset_confirm">Réinitialiser</string>
     <string name="dock_editor_apps_heading">Apps sur la première page</string>
     <string name="dock_editor_app_actions">Boutons pour l’app à l’écran</string>
     <string name="dock_editor_choose_apps">Choisir des apps</string>
