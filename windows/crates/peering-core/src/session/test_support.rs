@@ -46,6 +46,7 @@ impl Random for FixedRandom {
 pub struct MemoryPins {
     devices: Mutex<HashMap<String, PairedDevice>>,
     fail_writes: AtomicBool,
+    unreadable: AtomicBool,
 }
 
 impl MemoryPins {
@@ -58,9 +59,17 @@ impl MemoryPins {
     pub fn set_fail_writes(&self, fail: bool) {
         self.fail_writes.store(fail, Ordering::SeqCst);
     }
+
+    pub fn set_unreadable(&self, unreadable: bool) {
+        self.unreadable.store(unreadable, Ordering::SeqCst);
+    }
 }
 
 impl PinStore for MemoryPins {
+    fn is_readable(&self) -> bool {
+        !self.unreadable.load(Ordering::SeqCst)
+    }
+
     fn pin_for(&self, client_id: &str) -> Option<Vec<u8>> {
         lock(&self.devices).get(client_id).map(|device| device.public_key.clone())
     }

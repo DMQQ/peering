@@ -22,6 +22,9 @@ pub struct PairedDevice {
 
 /// The paired clients, keyed by device id. `record` and `revoke` report whether the change was stored.
 pub trait PinStore: Send + Sync {
+    /// False when a stored list is there but could not be read. Then a missing pin says nothing about the phone: treated as
+    /// unpaired, it would be walked through a pairing that cannot be saved, over pins that may be intact.
+    fn is_readable(&self) -> bool;
     fn pin_for(&self, client_id: &str) -> Option<Vec<u8>>;
     fn record(&self, device: &PairedDevice) -> bool;
     fn mark_seen(&self, client_id: &str, unix_seconds: u64);

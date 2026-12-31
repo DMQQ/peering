@@ -194,6 +194,8 @@ pub struct ErrorPayload {
 impl ErrorPayload {
     /// The user pressed Stop on the host. The client must not reconnect.
     pub const HOST_STOPPED_CODE: &'static str = "hostStopped";
+    /// Every failure a client has no special answer for.
+    pub const SESSION_CODE: &'static str = "session";
 
     /// The frame that tells a client hosting stopped, so it ends instead of reconnecting in a loop.
     pub fn host_stopped_frame() -> Frame {

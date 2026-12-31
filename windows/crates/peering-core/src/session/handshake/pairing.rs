@@ -4,9 +4,10 @@ use peering_wire::framing::{Frame, MessageKind};
 use peering_wire::handshake::{PairConfirm, PairResult, PairingCommit, PairingReveal};
 use peering_wire::sas::{self, PairingTranscript};
 
-use super::{decode_control, send_json, Exchange, HostSession, Verification, PROTOCOL_VERSION};
+use super::{Exchange, HostSession, Verification, PROTOCOL_VERSION};
 use crate::session::actions::{CloseReason, HostEvent, SessionAction};
 use crate::session::deps::PairedDevice;
+use crate::session::frames::{decode_control, send_json};
 use crate::session::state::HandshakeState;
 
 const NONCE_BYTES: usize = 32;

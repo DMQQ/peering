@@ -8,12 +8,11 @@ use peering_wire::framing::{ConnectionRole, Frame, MessageKind};
 use peering_wire::handshake::{ClientHello, ServerHello};
 use peering_wire::source::CaptureSource;
 use peering_wire::tolerance::known_value;
-use serde::de::DeserializeOwned;
-use serde::Serialize;
 use serde_json::Value;
 
 use super::actions::{CloseReason, HostEvent, SessionAction};
 use super::deps::HostDeps;
+use super::frames::{decode_control, send_json};
 use super::state::HandshakeState;
 
 pub use super::deps::{PairedDevice, PinStore, Random};
@@ -161,6 +160,9 @@ impl HostSession {
     fn settle(&mut self, result: Result<(), CloseReason>, out: &mut Vec<SessionAction>) {
         if let Err(reason) = result {
             self.state = HandshakeState::Failed;
+            if let Some(refusal) = reason.refusal() {
+                send_json(out, MessageKind::Error, &refusal);
+            }
             out.push(SessionAction::Close(reason));
         }
     }
@@ -195,6 +197,9 @@ impl HostSession {
         }
         let resume_source = parse_resume_source(hello.resume_source.as_ref())?;
         let peer_key = self.config.peer_public_key.clone().ok_or(CloseReason::NoPeerKey)?;
+        if !self.deps.pins.is_readable() {
+            return Err(CloseReason::PairedDevicesUnreadable);
+        }
         let pinned = self.deps.pins.pin_for(&hello.client_id);
         if pinned.as_deref().is_some_and(|pin| !same_key(pin, &peer_key)) {
             return Err(CloseReason::ClientKeyMismatch { client_id: hello.client_id });
@@ -269,24 +274,6 @@ impl HostSession {
 fn parse_resume_source(value: Option<&Value>) -> Result<Option<CaptureSource>, CloseReason> {
     let Some(value) = value else { return Ok(None) };
     known_value(value.clone()).map_err(|_| CloseReason::MalformedHello)
-}
-
-/// Checks the kind and size before decoding, so an oversized or misrouted payload never reaches the parser.
-pub(super) fn decode_control<T: DeserializeOwned>(frame: &Frame, kind: MessageKind) -> Result<T, CloseReason> {
-    if frame.kind != kind {
-        return Err(CloseReason::UnexpectedFrame(frame.kind));
-    }
-    if frame.payload.len() > MAX_CONTROL_PAYLOAD {
-        return Err(CloseReason::MalformedPayload(kind));
-    }
-    serde_json::from_slice(&frame.payload).map_err(|_| CloseReason::MalformedPayload(kind))
-}
-
-pub(super) fn send_json<T: Serialize>(out: &mut Vec<SessionAction>, kind: MessageKind, value: &T) {
-    // Protocol messages hold only strings, numbers, bools, options and byte arrays, which always serialise.
-    // Every message type here is a derived Serialize with string keys, so what a peer sent cannot make it fail.
-    let payload = serde_json::to_vec(value).expect("protocol messages always serialise to JSON");
-    out.push(SessionAction::Send(Frame::new(kind, payload)));
 }
 
 /// Compares without an early exit on the first differing byte.
