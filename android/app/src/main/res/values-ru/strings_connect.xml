@@ -130,6 +130,7 @@
     <string name="landing_video">Видео %1$d</string>
     <string name="clip_play_again">Смотреть снова</string>
     <string name="tour_next_button">Далее</string>
+    <string name="tour_step_of">Шаг %1$d из %2$d</string>
     <string name="tour_done_button">Начать</string>
     <string name="tour_p0_body">Экран Mac в реальном времени на телефоне. Поставьте его рядом или возьмите с собой в город. Трансляцией занимается бесплатное приложение Peering на Mac.</string>
     <string name="tour_p1_body">Поверните телефон горизонтально, чтобы увеличить картинку: приложения с одной стороны, клавиши с другой. Нажимайте, печатайте, прокручивайте и масштабируйте.</string>

@@ -130,6 +130,7 @@
     <string name="landing_video">동영상 %1$d</string>
     <string name="clip_play_again">다시 재생</string>
     <string name="tour_next_button">다음</string>
+    <string name="tour_step_of">%1$d/%2$d단계</string>
     <string name="tour_done_button">시작하기</string>
     <string name="tour_p0_body">Mac 화면을 휴대전화에서 실시간으로 봅니다. 옆에 세워 두거나 밖으로 가지고 나가세요. 공유는 Mac의 무료 Peering 앱이 맡습니다.</string>
     <string name="tour_p1_body">휴대전화를 가로로 들면 화면이 커지고, 한쪽에는 앱이, 다른 쪽에는 키가 놓입니다. 탭, 입력, 스크롤, 확대가 가능합니다.</string>

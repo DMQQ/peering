@@ -130,6 +130,7 @@
     <string name="landing_video">Video %1$d</string>
     <string name="clip_play_again">Play again</string>
     <string name="tour_next_button">Next</string>
+    <string name="tour_step_of">Step %1$d of %2$d</string>
     <string name="tour_done_button">Get started</string>
     <string name="tour_p0_body">Your Mac\'s screen, live on your phone. Stand it up beside you or take it across town. A free Peering app on the Mac does the sharing.</string>
     <string name="tour_p1_body">Hold your phone sideways for a bigger picture, with your apps on one side and keys on the other. Tap, type, scroll and zoom.</string>

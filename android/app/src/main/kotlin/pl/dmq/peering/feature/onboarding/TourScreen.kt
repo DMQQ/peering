@@ -91,8 +91,9 @@ private fun PagerState.offsetOf(slot: Int): Float = (slot - currentPage) - curre
 
 /** One bar a step, filled as far as the story has got. */
 @Composable
-private fun Progress(count: Int, index: Int, modifier: Modifier) {
-    Row(modifier.clearAndSetSemantics { contentDescription = "" }, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+internal fun Progress(count: Int, index: Int, modifier: Modifier) {
+    val step = stringResource(R.string.tour_step_of, index + 1, count)
+    Row(modifier.clearAndSetSemantics { contentDescription = step }, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         repeat(count) { number ->
             val tone by animateColorAsState(PeeringColors.ink.copy(alpha = if (number <= index) 0.95f else 0.35f), label = "step")
             Box(Modifier.weight(1f).height(3.dp).clip(PillShape).background(tone))

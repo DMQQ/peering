@@ -130,6 +130,7 @@
     <string name="landing_video">動画 %1$d</string>
     <string name="clip_play_again">もう一度再生</string>
     <string name="tour_next_button">次へ</string>
+    <string name="tour_step_of">ステップ %1$d/%2$d</string>
     <string name="tour_done_button">はじめる</string>
     <string name="tour_p0_body">Mac の画面を スマートフォンにリアルタイムで表示。そばに立てて置いても、街へ持ち出しても使えます。共有は Mac 上の無料の Peering アプリが行います。</string>
     <string name="tour_p1_body">スマートフォンを横向きにすると画面が大きくなり、片側にアプリ、反対側にキーが並びます。タップ、入力、スクロール、ズームができます。</string>

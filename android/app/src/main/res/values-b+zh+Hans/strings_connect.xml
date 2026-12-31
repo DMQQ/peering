@@ -130,6 +130,7 @@
     <string name="landing_video">视频 %1$d</string>
     <string name="clip_play_again">重新播放</string>
     <string name="tour_next_button">下一步</string>
+    <string name="tour_step_of">第 %1$d 步，共 %2$d 步</string>
     <string name="tour_done_button">开始使用</string>
     <string name="tour_p0_body">Mac 屏幕实时显示在手机上。可以立在手边，也可以带出门。共享由 Mac 上的免费 Peering App 完成。</string>
     <string name="tour_p1_body">横握 手机，画面更大，一侧是 App，另一侧是按键。可以点按、输入、滚动和缩放。</string>

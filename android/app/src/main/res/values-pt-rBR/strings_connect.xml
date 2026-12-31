@@ -130,6 +130,7 @@
     <string name="landing_video">Vídeo %1$d</string>
     <string name="clip_play_again">Reproduzir novamente</string>
     <string name="tour_next_button">Avançar</string>
+    <string name="tour_step_of">Etapa %1$d de %2$d</string>
     <string name="tour_done_button">Começar</string>
     <string name="tour_p0_body">A tela do Mac, ao vivo no celular. Deixe-o em pé ao seu lado ou leve-o pela cidade. Um app Peering gratuito no Mac faz o compartilhamento.</string>
     <string name="tour_p1_body">Segure o celular na horizontal para uma imagem maior, com os apps de um lado e as teclas do outro. Toque, digite, role e amplie.</string>

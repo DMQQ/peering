@@ -130,6 +130,7 @@
     <string name="landing_video">Video %1$d</string>
     <string name="clip_play_again">Erneut abspielen</string>
     <string name="tour_next_button">Weiter</string>
+    <string name="tour_step_of">Schritt %1$d von %2$d</string>
     <string name="tour_done_button">Los geht\'s</string>
     <string name="tour_p0_body">Der Bildschirm deines Mac, live auf dem Smartphone. Stell es neben dich oder nimm es mit in die Stadt. Eine kostenlose Peering-App auf dem Mac übernimmt das Teilen.</string>
     <string name="tour_p1_body">Halte das Smartphone quer für ein größeres Bild, mit deinen Apps auf der einen Seite und Tasten auf der anderen. Tippen, schreiben, scrollen und zoomen.</string>
