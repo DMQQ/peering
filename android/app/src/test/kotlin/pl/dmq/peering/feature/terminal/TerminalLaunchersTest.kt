@@ -35,7 +35,7 @@ class TerminalLaunchersTest {
     @Test
     fun everyAgentIsOfferedUntilTheComputerHasAList() {
         val cards = TerminalListPresenter.launchers(TerminalsState(), emptyList(), now)
-        assertEquals(TerminalAgent.all, cards.map { it.agent })
+        assertEquals(listOf("claude", "codex", "opencode", "hermes", "cursor-agent", "aider"), cards.map { it.agent.id })
         assertNull(cards.first().lastUsed)
     }
 
@@ -46,10 +46,10 @@ class TerminalLaunchersTest {
 
     @Test
     fun onlyInstalledAgentsAreOfferedWithTheirLastUse() {
-        val state = TerminalsState(installedAgents = setOf("codex", "aider"))
+        val state = TerminalsState(installedAgents = setOf("codex", "gemini", "cursor-agent"))
         val launches = listOf(AgentLaunch("codex", now - day - hour, "Mac"), AgentLaunch("codex", now - 9 * day, "Mac"))
         val cards = TerminalListPresenter.launchers(state, launches, now)
-        assertEquals(listOf("codex", "aider"), cards.map { it.agent.id })
+        assertEquals(listOf("codex", "cursor-agent"), cards.map { it.agent.id })
         assertEquals(LaunchAge.Yesterday, cards[0].lastUsed)
         assertNull(cards[1].lastUsed)
     }

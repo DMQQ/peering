@@ -18,7 +18,7 @@ import pl.dmq.peering.wire.AgentResumableSession
  */
 class AgentsHubPresenter(
     private val port: AgentsPort,
-    declaredAgentIDs: List<String>,
+    private val declaredAgentIDs: List<String>,
     private val folders: FolderPicker,
     private val recents: FolderRecents,
     clock: Clock,
@@ -169,8 +169,7 @@ class AgentsHubPresenter(
     }
 
     private fun resumableCards(listed: List<AgentResumableSession>): List<ResumableCard> {
-        val agentIDs = agents.map { it.id }.toSet()
-        return listed.filter { it.agentID in agentIDs }
+        return listed.filter { it.agentID in declaredAgentIDs }
             .sortedByDescending { it.modifiedAt }
             .map {
                 ResumableCard(

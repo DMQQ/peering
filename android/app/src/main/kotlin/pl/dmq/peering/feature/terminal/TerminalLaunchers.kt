@@ -39,7 +39,7 @@ private fun TerminalAgent.icon(): ImageVector = when (id) {
     "codex" -> AppIcons.code
     "opencode" -> TerminalGlyphs.curlyBraces
     "hermes" -> TerminalGlyphs.paperPlane
-    "gemini" -> TerminalGlyphs.diamond
+    "cursor-agent" -> TerminalGlyphs.pointer
     else -> TerminalGlyphs.wand
 }
 

@@ -123,9 +123,9 @@ class TerminalListPresenter(
         fun launchers(state: TerminalsState, launches: List<AgentLaunch>, nowMillis: Long): List<LauncherCard> {
             val installed = state.installedAgents
             val shown = when {
-                installed != null -> TerminalAgent.all.filter { it.command in installed }
+                installed != null -> TerminalAgent.offered.filter { it.command in installed }
                 state.agentListPending -> emptyList()
-                else -> TerminalAgent.all
+                else -> TerminalAgent.offered
             }
             return shown.map { agent ->
                 val last = launches.firstOrNull { it.agentID == agent.id }

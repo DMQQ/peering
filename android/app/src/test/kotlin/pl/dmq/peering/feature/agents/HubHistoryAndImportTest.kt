@@ -29,10 +29,10 @@ class HubHistoryAndImportTest {
         return AgentChatSession(info(id, state), transcript = TranscriptState(rows = rows))
     }
 
-    private fun hub(port: FakeAgentsPort): AgentsHubPresenter {
+    private fun hub(port: FakeAgentsPort, declared: List<String> = listOf("claude", "codex")): AgentsHubPresenter {
         val scope = CoroutineScope(UnconfinedTestDispatcher())
         val folders = FolderPicker({}, scope)
-        return AgentsHubPresenter(port, listOf("claude", "codex"), folders, FolderRecents(InMemoryFolderRecentsStore(), "mac"), FakeClock(), scope)
+        return AgentsHubPresenter(port, declared, folders, FolderRecents(InMemoryFolderRecentsStore(), "mac"), FakeClock(), scope)
     }
 
     private fun resumable(mayBeOpen: Boolean = false, agentID: String = "claude") =
@@ -92,6 +92,15 @@ class HubHistoryAndImportTest {
         assertFalse(presenter.resume("claude:cli2"))
         assertTrue(presenter.resume("claude:cli1"))
         assertEquals(listOf("resume:claude:cli1"), port.calls)
+    }
+
+    @Test
+    fun oldChatsOfADiscontinuedAgentAreStillListed() {
+        val port = FakeAgentsPort()
+        port.resumableList.value = listOf(resumable(agentID = "gemini"))
+        val ui = hub(port, declared = listOf("claude", "gemini")).ui.value
+        assertEquals(listOf("claude"), ui.agents.map { it.id })
+        assertEquals(listOf("Gemini CLI"), ui.resumable.map { it.agentName })
     }
 
     @Test

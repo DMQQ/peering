@@ -18,6 +18,12 @@ class AgentCatalogTest {
     }
 
     @Test
+    fun aDiscontinuedAgentIsNotOfferedAndKeepsItsName() {
+        assertEquals(listOf("codex"), AgentCatalog.options(listOf("gemini", "codex")).map { it.id })
+        assertEquals("Gemini CLI", AgentCatalog.name("gemini"))
+    }
+
+    @Test
     fun declaredOrderIsKeptAndDuplicatesDropped() {
         val ids = AgentCatalog.options(listOf("opencode", "claude", "opencode")).map { it.id }
         assertEquals(listOf("opencode", "claude"), ids)
