@@ -78,6 +78,8 @@ data class ServerHello(
      * Absent means no: such a host ends the session on one, so a new command or kind goes to it only behind a capability flag.
      */
     val skipsUnknownMessages: Boolean? = null,
+    /** Whether the host unpairs a phone that sends [MessageKind.Unpair]. Absent means no: an older host does not know the kind. */
+    val unpairsOnRequest: Boolean? = null,
 )
 
 @Serializable

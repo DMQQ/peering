@@ -54,6 +54,11 @@ class SessionHistory private constructor(private val limit: Int, initial: List<S
         return true
     }
 
+    /** Drops every session with a computer the person forgot. */
+    fun forget(hostId: String) {
+        entries.removeAll { it.hostId == hostId }
+    }
+
     fun toJson(): String = toJson(records)
 
     companion object {

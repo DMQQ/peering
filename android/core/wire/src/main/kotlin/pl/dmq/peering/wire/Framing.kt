@@ -50,7 +50,10 @@ enum class MessageKind(val byte: Int) {
     PathPong(0x2C),
     Wallpaper(0x2D),
     FileOffer(0x2E),
-    HostSettings(0x2F);
+    HostSettings(0x2F),
+
+    /** Carries nothing: the person forgot the computer, so it unpairs this phone too. Sent only to a host that set [ServerHello.unpairsOnRequest]. */
+    Unpair(0x30);
 
     companion object {
         private val byByte: Map<Int, MessageKind> = entries.associateBy { it.byte }

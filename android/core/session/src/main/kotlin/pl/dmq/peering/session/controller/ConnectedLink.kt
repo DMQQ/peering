@@ -142,6 +142,9 @@ internal class ConnectedLink(
     /** Sends a picture to the computer's clipboard and keeps it in the history when it went. */
     fun sendClipboardImage(png: ByteArray): ClipboardPush = clipboardImages.send(png)
 
+    /** Asks the computer to forget this phone; whether the request left. */
+    suspend fun askToForget(): Boolean = ForgetRequest.send(hello, writer)
+
     /** Asks the connection to follow the phone onto its new network; false when it cannot and the usual reconnect applies. */
     fun followNetwork(): Boolean {
         direct.followNetwork()?.let { return it }

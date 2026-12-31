@@ -19,6 +19,8 @@ class AgentGuardStore(private val store: KeyValueStore) {
         }
     }
 
+    fun forgetCaps(hostID: String) = store.remove("$CAPS_KEY.$hostID")
+
     fun keepCaps(hostID: String, sessionIDs: Set<String>) {
         val stored = caps(hostID)
         val kept = stored.filterKeys { it in sessionIDs }

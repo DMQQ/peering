@@ -15,6 +15,8 @@ class ApplicationUsage(private val store: KeyValueStore, hostId: String) {
         store.write(key, next.entries.joinToString("\n") { "${it.key}$SEPARATOR${it.value}" })
     }
 
+    fun clear() = store.remove(key)
+
     private fun parse(line: String): Pair<String, Int>? {
         val at = line.lastIndexOf(SEPARATOR)
         if (at <= 0) return null

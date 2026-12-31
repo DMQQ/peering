@@ -23,12 +23,13 @@ class FramingTest {
             0x27 to MessageKind.ControlPipe,
             0x28 to MessageKind.Stream,
             0x29 to MessageKind.Goodbye,
+            0x30 to MessageKind.Unpair,
         )
         for ((byte, kind) in expected) {
             assertEquals(kind, MessageKind.fromByte(byte))
             assertEquals(byte, kind.byte)
         }
-        assertNull(MessageKind.fromByte(0x30))
+        assertNull(MessageKind.fromByte(0x31))
     }
 
     @Test

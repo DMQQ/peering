@@ -10,7 +10,7 @@ class FolderMemory(private val store: KeyValueStore) {
         if (path.startsWith('/') && folder(computer) != path) store.write(key(computer), path)
     }
 
-    fun forget(computer: String) = store.write(key(computer), "")
+    fun forget(computer: String) = store.remove(key(computer))
 
     private fun key(computer: String) = "files.folder.$computer"
 }

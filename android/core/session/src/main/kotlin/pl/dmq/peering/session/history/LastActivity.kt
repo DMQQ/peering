@@ -26,7 +26,11 @@ class LastActivityStore(private val store: KeyValueStore) {
 
     /** A closed chat or shell is not worth offering: only its own record is cleared. */
     fun clear(id: String) {
-        if (load()?.id == id) store.write(KEY, "")
+        if (load()?.id == id) store.remove(KEY)
+    }
+
+    fun forgetComputer(hostId: String) {
+        if (load()?.hostId == hostId) store.remove(KEY)
     }
 
     /** What the home screen offers: recent, and on a computer that is still paired. */

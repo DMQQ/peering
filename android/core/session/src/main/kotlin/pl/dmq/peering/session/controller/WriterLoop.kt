@@ -19,21 +19,31 @@ internal class WriterLoop(
     private val tally: ByteTally,
     private val onDropped: (Frame) -> Unit = {},
 ) {
-    private val outbound = Channel<Frame>(Channel.UNLIMITED)
+    private class Queued(val frame: Frame, val written: CompletableDeferred<Unit>? = null)
+
+    private val outbound = Channel<Queued>(Channel.UNLIMITED)
 
     /** A payload over the control limit is dropped here: the Mac treats it as malformed and ends the session, and the resume then replays it. */
     fun enqueue(frame: Frame) {
         if (!ControlPayloadSize.fits(frame.payload)) return onDropped(frame)
-        outbound.trySend(frame)
+        outbound.trySend(Queued(frame))
+    }
+
+    /** Queues [frame] and waits until the connection took it. False when it did not within [FLUSH_LIMIT]. */
+    suspend fun write(frame: Frame): Boolean {
+        val written = CompletableDeferred<Unit>()
+        outbound.trySend(Queued(frame, written))
+        return withTimeoutOrNull(FLUSH_LIMIT) { written.await() } != null
     }
 
     private val drained = CompletableDeferred<Unit>()
 
     suspend fun run() {
         try {
-            for (frame in outbound) {
-                val bytes = FrameEncoder.encode(frame.kind, frame.payload)
+            for (queued in outbound) {
+                val bytes = FrameEncoder.encode(queued.frame.kind, queued.frame.payload)
                 transport.send(bytes)
+                queued.written?.complete(Unit)
                 tally.addSent(bytes.size)
             }
         } finally {

@@ -286,8 +286,4 @@ internal class LinkRunner(
         quicPath = RelayedQuicPath.over(hello, route, ports, writer::enqueue, recorder::note),
         onWallpaper = { ports.wallpaperReceived(hello.serverID, it) },
     )
-
-    private companion object {
-        const val CLIENT_PLATFORM = "android"
-    }
 }

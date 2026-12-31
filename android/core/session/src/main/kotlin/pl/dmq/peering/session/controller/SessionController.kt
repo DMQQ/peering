@@ -54,6 +54,7 @@ class SessionController(
     private var handoverJob: Job? = null
     private var pictureEnabled = true
     private var backgrounded = false
+    private var isLeaving = false
     private val returnProbe = ReturnProbe()
     private val recorder = SessionRecorder(ports, history)
     private val prompt = PairingPrompt(target, ::update)
@@ -84,6 +85,7 @@ class SessionController(
     /** Starts the session. Does nothing while one is already running. [takingOver] asks a paired computer to drop the phone using it. */
     fun connect(takingOver: Boolean = false) {
         if (job?.isActive == true) return
+        isLeaving = false
         runner.takesOverNextDial = takingOver
         runner.forgetReadiness()
         reconnect = ReconnectSupervisor(ports.clock)
@@ -228,6 +230,18 @@ class SessionController(
     /** Ends the session now. The phone does not reconnect afterwards. */
     fun disconnect() = stop(SessionPhase.Ended)
 
+    /** Ends the session as [disconnect] does, after asking the computer to unpair this phone. False when it was not told, as while no session is ready. */
+    suspend fun disconnectForgetting(): Boolean {
+        val live = link
+        isLeaving = true
+        try {
+            return live?.askToForget() == true
+        } finally {
+            disconnect()
+            isLeaving = false
+        }
+    }
+
     /**
      * Abandons a connection or pairing that has not become a session: the host is told when it waits on this phone, the
      * connection is closed, and the phase returns to [SessionPhase.Idle]. Does nothing once a session is ready or failed.
@@ -238,7 +252,7 @@ class SessionController(
     }
 
     private fun stop(phase: SessionPhase) {
-        if (job?.isActive != true) return
+        if (job?.isActive != true && !isLeaving) return
         // The handshake tells the host and ends the link itself, so its decline is written before the close.
         if (!runner.cancelHandshake()) job?.cancel()
         handoverJob?.cancel()
@@ -249,7 +263,10 @@ class SessionController(
 
     private suspend fun lifecycle() {
         while (true) {
-            when (val outcome = runner.run()) {
+            val outcome = runner.run()
+            // A computer asked to forget this phone hangs up, and a redial would ask it for a new pairing.
+            if (isLeaving) return
+            when (outcome) {
                 LinkOutcome.Cancelled -> return
                 LinkOutcome.Redial -> continue
                 is LinkOutcome.Refused -> return fail(outcome.failure)

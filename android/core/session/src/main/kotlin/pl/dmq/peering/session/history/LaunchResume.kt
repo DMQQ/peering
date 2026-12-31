@@ -8,7 +8,11 @@ class LaunchResume(private val store: KeyValueStore) {
     fun opened(hostId: String) = store.write(KEY, hostId)
 
     /** Ended on purpose. */
-    fun ended() = store.write(KEY, "")
+    fun ended() = store.remove(KEY)
+
+    fun forget(hostId: String) {
+        if (store.read(KEY) == hostId) ended()
+    }
 
     /** A lost connection is what the system does to a backgrounded app, so only other failures give the computer up. */
     fun failed(reason: SessionFailure) {
