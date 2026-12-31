@@ -107,8 +107,9 @@ fn a_queue_on_the_link_drops_the_encoder_below_what_was_delivered() {
 
         let after = harness.runtime.bitrate_ceiling_kbps().expect("still capped");
         assert!(after < before, "{after} not below {before}");
-        // 500 kB/s is 4 Mbit/s; the backoff keeps 70 % of what was delivered.
-        assert_eq!(after, 2_800);
+        // 500 kB/s is 4 Mbit/s and the backoff keeps 70 % of what was delivered, 2 800. The queue is still there at the second of
+        // the two decisions, which keeps 85 % of that.
+        assert_eq!(after, 2_380);
     });
 }
 
