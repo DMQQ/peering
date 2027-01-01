@@ -164,7 +164,7 @@ publish() {
     grep -q "<sparkle:version>$VERSION<" "$SITE_DIR/updates/appcast.xml" || fail "the feed carries the wrong sparkle:version"
 
     step "deploying the site"
-    "$REPO_DIR/relay/tools/deploy-site.sh" --yes
+    "$REPO_DIR/relay/tools/deploy-site.sh" --yes --release-mac
     verify_live
 }
 

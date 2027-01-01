@@ -14,6 +14,7 @@
 #
 #   relay/tools/deploy-site.sh
 #   relay/tools/deploy-site.sh --yes
+#   relay/tools/deploy-site.sh --yes --release-mac    also publish a new Mac build (release-host.sh)
 #
 # Environment overrides, as in deploy-relay.sh: PEERINGD_SSH, PEERINGD_SSH_PORT,
 # PEERINGD_REMOTE_SITE, PEERINGD_PUBLIC.
@@ -26,14 +27,40 @@ SSH_TARGET="${PEERINGD_SSH:-root@pro01.mikr.us}"
 SSH_ARGS=(-p "${PEERINGD_SSH_PORT:-10190}")
 SCP_ARGS=(-P "${PEERINGD_SSH_PORT:-10190}")
 REMOTE_SITE="${PEERINGD_REMOTE_SITE:-/srv/peering/site}"
+REMOTE_UPLOAD="/tmp/peering-site-new"
 PUBLIC="${PEERINGD_PUBLIC:-https://getpeering.app}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SITE_DIR="$REPO_DIR/site"
 
-YES="${1:-}"
-if [ -n "$YES" ] && [ "$YES" != "--yes" ]; then
-    echo "usage: $(basename "$0") [--yes]" >&2
-    exit 1
+YES=""
+RELEASE_MAC=""
+for argument in "$@"; do
+    case "$argument" in
+        --yes) YES=yes ;;
+        --release-mac) RELEASE_MAC=yes ;;
+        *) echo "usage: $(basename "$0") [--yes] [--release-mac]" >&2; exit 1 ;;
+    esac
+done
+
+# download/ and updates/ travel with the pages, so a build waiting in them is offered to every Mac
+# by a change to a stylesheet. Asked of the box because the edge may answer with an older file.
+if [ -z "$RELEASE_MAC" ]; then
+    echo "==> checking that the Mac build here is the live one"
+    live="$(ssh "${SSH_ARGS[@]}" "$SSH_TARGET" "cd '$REMOTE_SITE' && sha256sum download/Peering.dmg updates/appcast.xml")"
+    for file in download/Peering.dmg updates/appcast.xml; do
+        here=missing
+        if [ -f "$SITE_DIR/$file" ]; then
+            here="$(shasum -a 256 "$SITE_DIR/$file" | cut -d' ' -f1)"
+        fi
+        case "$live" in
+            *"$here  $file"*) ;;
+            *)
+                echo "!! site/$file is not the one that is live, so nothing was uploaded." >&2
+                echo "   Put the live file back, or pass --release-mac to publish this Mac build." >&2
+                exit 1
+                ;;
+        esac
+    done
 fi
 
 STAGE="$(mktemp -d)"
@@ -136,14 +163,17 @@ if grep -qE '/assets/[A-Za-z0-9._-]+"' "$STAGE"/site/*.html "$STAGE"/site/*/*.ht
     exit 1
 fi
 
-if [ "$YES" != "--yes" ]; then
+if [ -z "$YES" ]; then
     printf 'upload to %s:%s and swap into place? [y/N] ' "$SSH_TARGET" "$REMOTE_SITE"
     read -r answer
     case "$answer" in [yY]*) ;; *) echo "left alone."; exit 1 ;; esac
 fi
 
 echo "==> uploading to $SSH_TARGET"
-scp -q -r "${SCP_ARGS[@]}" "$STAGE/site" "$SSH_TARGET:/tmp/peering-site-new"
+# What an interrupted deploy left behind has to go first: scp copies into a folder that exists, so
+# the new site would land inside the old upload and the old upload would go live.
+ssh "${SSH_ARGS[@]}" "$SSH_TARGET" "rm -rf '$REMOTE_UPLOAD'"
+scp -q -r "${SCP_ARGS[@]}" "$STAGE/site" "$SSH_TARGET:$REMOTE_UPLOAD"
 
 # The staging directory is swapped in rather than rsynced over directly, so the site is never
 # half a revision while it is being read. `--delete` then takes the files of the old revision
@@ -152,7 +182,7 @@ echo "==> installing"
 ssh "${SSH_ARGS[@]}" "$SSH_TARGET" bash -euo pipefail <<REMOTE
 mkdir -p "$REMOTE_SITE"
 rm -rf "$REMOTE_SITE.new"
-mv /tmp/peering-site-new "$REMOTE_SITE.new"
+mv "$REMOTE_UPLOAD" "$REMOTE_SITE.new"
 rsync -a --delete --exclude '.impeccable' "$REMOTE_SITE.new/" "$REMOTE_SITE/"
 rm -rf "$REMOTE_SITE.new"
 REMOTE
